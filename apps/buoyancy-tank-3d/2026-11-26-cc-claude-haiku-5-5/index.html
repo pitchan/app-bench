@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Claude Haiku 5.5</title>
+<style>
+:root{--ink:#e7edf4;--mute:#9aa7b6;--panel:rgba(12,16,22,.82);--line:rgba(255,255,255,.12);--accent:#7fd3ff}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#161b22;color:var(--ink);font:13px/1.4 system-ui,"Segoe UI",sans-serif}
+#scene{position:fixed;inset:0}
+#scene canvas{display:block;width:100%;height:100%;touch-action:none}
+#labels{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.label{position:absolute;left:0;top:0;white-space:nowrap;padding:4px 7px;border-radius:6px;background:rgba(10,14,20,.8);border:1px solid var(--line);font-size:12px;transform:translate(-50%,-100%)}
+.label b{color:var(--accent);font-weight:600}
+.panel{position:fixed;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;backdrop-filter:blur(8px);max-height:calc(100vh - 24px);overflow:auto}
+h1{font-size:16px;margin:0 0 2px;font-weight:650;letter-spacing:.2px}
+h2{font-size:11px;text-transform:uppercase;letter-spacing:.8px;color:var(--mute);margin:12px 0 6px;font-weight:600}
+#head{left:14px;top:12px;width:250px}
+#palette{left:14px;top:92px;width:250px}
+#readout{right:14px;top:12px;width:320px}
+#bar{left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center;padding:8px 10px}
+button{background:#1f2730;color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:6px 10px;font:inherit;cursor:pointer}
+button:hover{border-color:var(--accent)}
+button.on{background:#244a63;border-color:var(--accent)}
+button.pick{background:#4a3a1c;border-color:#e0b050}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+label.row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:6px 0;color:var(--mute)}
+label.row input[type=range]{flex:1}
+label.row span{min-width:52px;text-align:right;color:var(--ink)}
+select{background:#1f2730;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:4px}
+table{width:100%;border-collapse:collapse;font-size:12px}
+td{padding:3px 2px;border-bottom:1px solid var(--line)}
+#hint,#boatInfo{color:var(--mute);font-size:12px;margin-top:6px}
+#status{color:var(--mute);font-size:12px}
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/",
+    "cannon-es": "https://unpkg.com/cannon-es@0.20.0/dist/cannon-es.js"
+  }
+}
+</script>
+</head>
+<body>
+<div id="scene"></div>
+<div id="labels"></div>
+
+<header class="panel" id="head">
+  <h1>Claude Haiku 5.5</h1>
+  <div id="status">starting</div>
+</header>
+
+<aside class="panel" id="palette">
+  <h2>Drop an object</h2>
+  <div class="grid">
+    <button data-kind="cork">Cork 240</button>
+    <button data-kind="pine">Pine 500</button>
+    <button data-kind="plank">Pine plank 500</button>
+    <button data-kind="ice">Ice 917</button>
+    <button data-kind="alu">Aluminium 2700</button>
+    <button data-kind="steel">Steel 7850</button>
+    <button data-kind="custom" id="customBtn">Custom</button>
+    <button data-kind="boat">Steel boat</button>
+  </div>
+  <div id="hint">Pick an item, then click above the tank.</div>
+
+  <h2>Settings</h2>
+  <label class="row">Liquid
+    <select id="liquid">
+      <option value="fresh">Fresh water 1000</option>
+      <option value="sea">Sea water 1025</option>
+      <option value="oil">Oil 880</option>
+    </select>
+  </label>
+  <label class="row">Gravity <input id="grav" type="range" min="1" max="25" step="0.01" value="9.81"><span id="gravV">9.81</span></label>
+  <label class="row">Custom density <input id="cdens" type="range" min="100" max="3000" step="10" value="1500"><span id="cdensV">1500</span></label>
+  <label class="row">Liquid drag <input id="drag" type="range" min="0" max="4" step="0.05" value="1"><span id="dragV">1.00</span></label>
+  <button id="reset" style="width:100%;margin-top:6px">Reset sequence</button>
+</aside>
+
+<aside class="panel" id="readout">
+  <h2>Boat</h2>
+  <div id="boatInfo">No boat in the tank.</div>
+  <h2>Objects</h2>
+  <table id="objTable"></table>
+</aside>
+
+<nav class="panel" id="bar">
+  <button id="pause">Pause</button>
+  <button class="spd" data-speed="0.25">0.25×</button>
+  <button class="spd" data-speed="0.5">0.5×</button>
+  <button class="spd on" data-speed="1">1×</button>
+  <button class="cam on" data-cam="side">Side</button>
+  <button class="cam" data-cam="top">Top</button>
+  <button class="cam" data-cam="orbit">Orbit</button>
+  <button id="waves">Make waves</button>
+  <button id="addw">Add weight</button>
+</nav>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import * as CANNON from 'cannon-es';
+
+// ---------- constants ----------
+const DT = 1 / 240;                 // fixed physics step (s)
+const MAX_STEPS = 8;                // cap on physics steps per rendered frame
+const CELL = 0.03;                  // buoyancy sample spacing (m)
+const HX = 1.5, HZ = 0.75;          // tank inner half-length and half-width (m)
+const TANK_H = 1.2, WATER_Y = 0.8;  // tank height and rest waterline (m)
+const DROP_Y = 1.6;                 // height at which palette drops are placed
+const LIQUIDS = {
+  fresh: { name: 'Fresh water', density: 1000, drag: 1.0, color: 0x2f7fcf, surf: 0x7cc2f0, opacity: 0.2 },
+  sea:   { name: 'Sea water', density: 1025, drag: 1.2, color: 0x1f8c7a, surf: 0x6fd2bd, opacity: 0.24 },
+  oil:   { name: 'Oil', density: 880, drag: 2.5, color: 0xc98a22, surf: 0xf0c060, opacity: 0.34 },
+};
+const WAVE = { speed: 1.2, k: 2 * Math.PI / 0.8, amp: 0.035, dur: 8 };
+WAVE.w = WAVE.speed * WAVE.k;
+const INT_VOL = 0.56 * 0.36 * 0.18; // steel boat interior: water standing in it once flooded
+const KINDS = {
+  cork:  { name: 'Cork', density: 240, size: [0.2, 0.2, 0.2] },
+  pine:  { name: 'Pine', density: 500, size: [0.2, 0.2, 0.2] },
+  plank: { name: 'Pine plank', density: 500, size: [0.2, 1.0, 0.1] },
+  ice:   { name: 'Ice', density: 917, size: [0.2, 0.2, 0.2] },
+  alu:   { name: 'Aluminium', density: 2700, size: [0.2, 0.2, 0.2] },
+  steel: { name: 'Steel', density: 7850, size: [0.2, 0.2, 0.2] },
+  custom:{ name: 'Custom', density: 0, size: [0.2, 0.2, 0.2] },
+};
+const S = { liquid: 'fresh', gravity: 9.81, customDensity: 1500, drag: 1, paused: false, speed: 1, cam: 'side' };
+
+let world, simTime = 0, objects = [], boat = null, ripples = [], waveT0 = null;
+let schedule = [], pendingKind = null, nextId = 1, dragState = null;
+
+const $ = id => document.getElementById(id);
+const labelsEl = $('labels');
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+
+// ---------- renderer, scene, camera ----------
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+$('scene').appendChild(renderer.domElement);
+const dom = renderer.domElement;
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x1a1f27);
+scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
+scene.add(new THREE.HemisphereLight(0xdfe8ff, 0x203040, 0.35));
+const sun = new THREE.DirectionalLight(0xfff1dd, 1.5);
+sun.position.set(2.5, 5, 3.5);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left: -3, right: 3, top: 3, bottom: -3, near: 1, far: 14 });
+sun.shadow.camera.updateProjectionMatrix();
+sun.shadow.bias = -0.0005;
+scene.add(sun);
+
+const camera = new THREE.PerspectiveCamera(40, innerWidth / innerHeight, 0.05, 60);
+const orbit = new OrbitControls(camera, dom);
+orbit.target.set(0, 0.55, 0);
+orbit.enableDamping = true;
+orbit.enabled = false;
+const CAMS = { side: [[0, 0.85, 5.4], [0, 0.55, 0]], top: [[0, 6.5, 0.001], [0, 0, 0]], orbit: [[3.2, 2.2, 4.2], [0, 0.5, 0]] };
+function setCam(name) {
+  S.cam = name;
+  const [p, t] = CAMS[name];
+  camera.position.set(...p);
+  orbit.target.set(...t);
+  camera.lookAt(...t);
+  orbit.enabled = name === 'orbit';
+  document.querySelectorAll('.cam').forEach(b => b.classList.toggle('on', b.dataset.cam === name));
+}
+
+// ---------- materials ----------
+function rng(seed) { let s = seed >>> 0; return () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296; }
+function canvasTex(draw) {
+  const c = document.createElement('canvas');
+  c.width = c.height = 256;
+  draw(c.getContext('2d'), 256);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  return t;
+}
+const TEX = {
+  cork: canvasTex((g, n) => {
+    g.fillStyle = '#b98352'; g.fillRect(0, 0, n, n);
+    const r = rng(7);
+    for (let i = 0; i < 900; i++) {
+      g.fillStyle = r() < 0.5 ? '#8a5a33' : '#d6a46e';
+      g.beginPath(); g.arc(r() * n, r() * n, 0.6 + r() * 2.2, 0, 7); g.fill();
+    }
+  }),
+  pine: canvasTex((g, n) => {
+    g.fillStyle = '#d9b07a'; g.fillRect(0, 0, n, n);
+    for (let y = 0; y < n; y += 2) {
+      g.strokeStyle = `rgba(140,90,40,${0.12 + 0.2 * Math.abs(Math.sin(y * 0.37))})`;
+      g.beginPath(); g.moveTo(0, y);
+      for (let x = 0; x <= n; x += 16) g.lineTo(x, y + 3 * Math.sin(x * 0.05 + y * 0.1));
+      g.stroke();
+    }
+  }),
+};
+const customColor = d => new THREE.Color().setHSL(0.62 - 0.6 * (d - 100) / 2900, 0.55, 0.5);
+function materialFor(kind, density) {
+  if (kind === 'cork') return new THREE.MeshStandardMaterial({ map: TEX.cork, roughness: 0.9 });
+  if (kind === 'pine' || kind === 'plank') return new THREE.MeshStandardMaterial({ map: TEX.pine, roughness: 0.7 });
+  if (kind === 'ice') return new THREE.MeshPhysicalMaterial({ color: 0xd8f3ff, transmission: 0.9, thickness: 0.2, roughness: 0.05, ior: 1.31 });
+  if (kind === 'alu') return new THREE.MeshStandardMaterial({ color: 0xd9dee4, metalness: 1, roughness: 0.32 });
+  if (kind === 'steel') return new THREE.MeshStandardMaterial({ color: 0x4b5058, metalness: 1, roughness: 0.45 });
+  return new THREE.MeshStandardMaterial({ color: customColor(density), roughness: 0.6 });
+}
+
+// ---------- tank, glass, water, paddle ----------
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(30, 30), new THREE.MeshStandardMaterial({ color: 0x2a2f36, roughness: 0.9 }));
+floor.rotation.x = -Math.PI / 2; floor.position.y = -0.22; floor.receiveShadow = true; scene.add(floor);
+const plinth = new THREE.Mesh(new THREE.BoxGeometry(3.3, 0.2, 1.8), new THREE.MeshStandardMaterial({ color: 0x5b4636, roughness: 0.7 }));
+plinth.position.y = -0.12; plinth.castShadow = plinth.receiveShadow = true; scene.add(plinth);
+const sand = new THREE.Mesh(new THREE.PlaneGeometry(2 * HX, 2 * HZ), new THREE.MeshStandardMaterial({ color: 0xc9b48a, roughness: 0.95 }));
+sand.rotation.x = -Math.PI / 2; sand.position.y = 0.004; sand.receiveShadow = true; scene.add(sand);
+
+const glassMat = new THREE.MeshPhysicalMaterial({ color: 0xf2fbff, roughness: 0.04, transparent: true, opacity: 0.16, envMapIntensity: 1.6, clearcoat: 1, depthWrite: false });
+const edgeMat = new THREE.LineBasicMaterial({ color: 0x9fd8ff, transparent: true, opacity: 0.8 });
+function pane(w, x, z, ry) {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, TANK_H, 0.012), glassMat);
+  m.position.set(x, TANK_H / 2, z); m.rotation.y = ry; m.renderOrder = 4; scene.add(m);
+  const e = new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry), edgeMat);
+  e.position.copy(m.position); e.rotation.copy(m.rotation); scene.add(e);
+}
+pane(2 * HX + 0.024, 0, -HZ - 0.006, 0);
+pane(2 * HX + 0.024, 0, HZ + 0.006, 0);
+pane(2 * HZ + 0.024, -HX - 0.006, 0, Math.PI / 2);
+pane(2 * HZ + 0.024, HX + 0.006, 0, Math.PI / 2);
+
+const waterLine = new THREE.LineLoop(
+  new THREE.BufferGeometry().setFromPoints([[-1.515, -0.765], [1.515, -0.765], [1.515, 0.765], [-1.515, 0.765]].map(([x, z]) => new THREE.Vector3(x, WATER_Y, z))),
+  new THREE.LineBasicMaterial({ color: 0xe6f7ff })
+);
+scene.add(waterLine);
+
+const waterMat = new THREE.MeshPhysicalMaterial({ color: 0x2f7fcf, transparent: true, opacity: 0.2, roughness: 0.05, side: THREE.DoubleSide, depthWrite: false });
+const hiddenMat = new THREE.MeshBasicMaterial({ visible: false });
+const waterBody = new THREE.Mesh(
+  new THREE.BoxGeometry(2 * HX - 0.02, WATER_Y, 2 * HZ - 0.02),
+  [waterMat, waterMat, hiddenMat, waterMat, waterMat, waterMat]   // top face hidden: the wave mesh replaces it
+);
+waterBody.position.y = WATER_Y / 2; waterBody.renderOrder = 2; scene.add(waterBody);
+
+const surfGeo = new THREE.PlaneGeometry(2 * HX - 0.02, 2 * HZ - 0.02, 120, 60).rotateX(-Math.PI / 2);
+const surfMat = new THREE.MeshPhysicalMaterial({ color: 0x7cc2f0, transparent: true, opacity: 0.5, roughness: 0.02, clearcoat: 1, side: THREE.DoubleSide, depthWrite: false });
+const surface = new THREE.Mesh(surfGeo, surfMat);
+surface.renderOrder = 3; scene.add(surface);
+
+const paddle = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.9, 1.4), new THREE.MeshStandardMaterial({ color: 0x9aa3ad, metalness: 0.6, roughness: 0.4 }));
+paddle.position.set(-HX + 0.02, 0.45, 0); paddle.castShadow = true; scene.add(paddle);
+
+function applyLiquidLook() {
+  const L = LIQUIDS[S.liquid];
+  waterMat.color.setHex(L.color); waterMat.opacity = L.opacity;
+  surfMat.color.setHex(L.surf);
+}
+
+// ---------- physics world with static tank walls ----------
+function makeWorld() {
+  const w = new CANNON.World({ gravity: new CANNON.Vec3(0, -S.gravity, 0) });
+  w.broadphase = new CANNON.SAPBroadphase(w);
+  w.allowSleep = false;
+  w.solver.iterations = 15;
+  w.defaultContactMaterial.friction = 0.4;
+  w.defaultContactMaterial.restitution = 0.05;
+  const wall = (hx, hy, hz, x, y, z) => w.addBody(new CANNON.Body({ mass: 0, shape: new CANNON.Box(new CANNON.Vec3(hx, hy, hz)), position: new CANNON.Vec3(x, y, z) }));
+  wall(1.6, 0.05, 0.9, 0, -0.05, 0);
+  wall(0.05, 0.6, 0.9, -HX - 0.05, 0.6, 0);
+  wall(0.05, 0.6, 0.9, HX + 0.05, 0.6, 0);
+  wall(1.6, 0.6, 0.05, 0, 0.6, -HZ - 0.05);
+  wall(1.6, 0.6, 0.05, 0, 0.6, HZ + 0.05);
+  return w;
+}
+
+// ---------- water surface: travelling crests and splash ripples ----------
+function surfaceY(x, z, t) {
+  let h = WATER_Y + 0.002 * Math.sin(2.3 * x + 1.1 * t) + 0.0015 * Math.sin(4.1 * z - 0.9 * t + 1.7 * x);
+  if (waveT0 !== null) {
+    const te = t - waveT0 - (x + HX) / WAVE.speed; // time since the paddle emitted the crest now at x
+    if (te > 0 && te < WAVE.dur) {
+      h += WAVE.amp * Math.min(1, te / 0.5) * Math.min(1, (WAVE.dur - te) / 0.5) * Math.sin(WAVE.w * te);
+    }
+  }
+  for (const r of ripples) {
+    const age = t - r.t0;
+    if (age < 0) continue;
+    const d = Math.hypot(x - r.x, z - r.z);
+    const f = d - 0.45 * age;
+    h += r.amp * Math.exp(-f * f / 0.004) * Math.exp(-0.5 * age) / (1 + 4 * d);
+  }
+  return h;
+}
+function addRipple(x, z, amp) {
+  ripples.push({ x, z, t0: simTime, amp });
+  if (ripples.length > 12) ripples.shift();
+}
+
+// ---------- buoyancy sample grid (local points, equal cells) ----------
+function sampleGrid(sx, sy, sz, inside) {
+  const nx = Math.max(2, Math.round(sx / CELL)), ny = Math.max(2, Math.round(sy / CELL)), nz = Math.max(2, Math.round(sz / CELL));
+  const pts = [];
+  for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) for (let k = 0; k < nz; k++) {
+    const x = -sx / 2 + (i + 0.5) * sx / nx, y = -sy / 2 + (j + 0.5) * sy / ny, z = -sz / 2 + (k + 0.5) * sz / nz;
+    pts.push({ x, y, z, inside: inside ? inside(x, y, z) : false });
+  }
+  return { pts, cell: sx * sy * sz / pts.length };
+}
+
+// ---------- bodies ----------
+function makeRecord(kind, name, density, half, vol, samples, body, mesh) {
+  const label = document.createElement('div');
+  label.className = 'label';
+  labelsEl.appendChild(label);
+  return { id: nextId++, kind, name, density, half, vol, samples, body, mesh, label, sub: 0, wet: false, lowY: 0,
+    speedT: 0, settled: false, state: 'floating', buoyant: true };
+}
+function addBlock(kind, name, density, size, pos) {
+  const [sx, sy, sz] = size;
+  const body = new CANNON.Body({
+    mass: density * sx * sy * sz,
+    shape: new CANNON.Box(new CANNON.Vec3(sx / 2, sy / 2, sz / 2)),
+    position: new CANNON.Vec3(...pos),
+    linearDamping: 0.01, angularDamping: 0.01,
+  });
+  world.addBody(body);
+  const mesh = new THREE.Mesh(new THREE.BoxGeometry(sx, sy, sz), materialFor(kind, density));
+  mesh.castShadow = mesh.receiveShadow = true;
+  scene.add(mesh);
+  const rec = makeRecord(kind, name, density, [sx / 2, sy / 2, sz / 2], sx * sy * sz, sampleGrid(sx, sy, sz), body, mesh);
+  mesh.userData.owner = rec;
+  objects.push(rec);
+  return rec;
+}
+function spawnBoat(x, y, z) {
+  if (boat) removeBoat();
+  const body = new CANNON.Body({ mass: 10.5, position: new CANNON.Vec3(x, y, z), linearDamping: 0.01, angularDamping: 0.02 });
+  // open hull: bottom plate and four thin walls, outer 0.6 x 0.4 x 0.2 m
+  const parts = [[0.3, 0.01, 0.2, 0, -0.09, 0], [0.3, 0.1, 0.01, 0, 0, 0.19], [0.3, 0.1, 0.01, 0, 0, -0.19],
+                 [0.01, 0.1, 0.18, 0.29, 0, 0], [0.01, 0.1, 0.18, -0.29, 0, 0]];
+  const group = new THREE.Group();
+  const steel = materialFor('steel');
+  for (const [hx, hy, hz, ox, oy, oz] of parts) {
+    body.addShape(new CANNON.Box(new CANNON.Vec3(hx, hy, hz)), new CANNON.Vec3(ox, oy, oz));
+    const m = new THREE.Mesh(new THREE.BoxGeometry(2 * hx, 2 * hy, 2 * hz), steel);
+    m.position.set(ox, oy, oz); m.castShadow = m.receiveShadow = true;
+    group.add(m);
+  }
+  world.addBody(body);
+  scene.add(group);
+  const inside = (x, y, z) => Math.abs(x) < 0.28 && Math.abs(z) < 0.18 && y > -0.08;
+  boat = makeRecord('boat', 'Steel boat', 0, [0.3, 0.1, 0.2], 0.048, sampleGrid(0.6, 0.2, 0.4, inside), body, group);
+  boat.buoyant = true;
+  boat.flooded = false;
+  boat.weights = [];
+  boat.mesh = group;
+  group.children.forEach(m => { m.userData.owner = boat; });
+}
+function removeBoat() {
+  if (!boat) return;
+  scene.remove(boat.mesh);
+  boat.label.remove();
+  for (const w of boat.weights) scene.remove(w.mesh);
+  boat = null;
+}
+function addWeight() {
+  if (!boat) return;
+  const p = boat.body.position;
+  const body = new CANNON.Body({
+    mass: 5, shape: new CANNON.Box(new CANNON.Vec3(0.06, 0.05, 0.06)),
+    position: new CANNON.Vec3(p.x, p.y + 0.15, p.z), linearDamping: 0.2, angularDamping: 0.2,
+  });
+  world.addBody(body);
+  const mesh = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.1, 0.12), materialFor('steel'));
+  mesh.castShadow = true;
+  mesh.userData.owner = { body };
+  scene.add(mesh);
+  boat.weights.push({ body, mesh });
+}
+function spawn(kind, x, y, z) {
+  if (kind === 'boat') return spawnBoat(x, y, z);
+  const k = KINDS[kind];
+  const density = kind === 'custom' ? S.customDensity : k.density;
+  return addBlock(kind, k.name, density, k.size, [x, y, z]);
+}
+function setDensity(rec, d) {
+  rec.density = d;
+  rec.body.mass = d * rec.vol;
+  rec.body.updateMassProperties();
+  rec.mesh.material.color.copy(customColor(d));
+}
+
+// ---------- buoyancy: measure the submerged part of each body every step ----------
+function measure(rec, t, skipInside) {
+  const b = rec.body, p = b.position, q = b.quaternion;
+  const qx = q.x, qy = q.y, qz = q.z, qw = q.w;
+  let n = 0, cx = 0, cy = 0, cz = 0;
+  for (const s of rec.samples.pts) {
+    if (skipInside && s.inside) continue;
+    const tx = 2 * (qy * s.z - qz * s.y), ty = 2 * (qz * s.x - qx * s.z), tz = 2 * (qx * s.y - qy * s.x);
+    const wx = p.x + s.x + qw * tx + (qy * tz - qz * ty);
+    const wy = p.y + s.y + qw * ty + (qz * tx - qx * tz);
+    const wz = p.z + s.z + qw * tz + (qx * ty - qy * tx);
+    if (wy < surfaceY(wx, wz, t)) { n++; cx += wx; cy += wy; cz += wz; }
+  }
+  return { n, vol: n * rec.samples.cell, cx: n ? cx / n : 0, cy: n ? cy / n : 0, cz: n ? cz / n : 0 };
+}
+function applyWater(rec, env, skipInside) {
+  const b = rec.body, m = measure(rec, env.t, skipInside);
+  rec.sub = m.vol / rec.vol;
+  if (m.n === 0) { rec.wet = false; return m; }
+  if (!rec.wet) {
+    rec.wet = true;
+    addRipple(b.position.x, b.position.z, clamp(Math.abs(b.velocity.y) * 0.02, 0.003, 0.02));
+  }
+  // Archimedes: rho * g * submerged volume, applied at the centre of that volume (torque when tilted)
+  if (rec.buoyant) {
+    b.applyForce(new CANNON.Vec3(0, env.rho * env.g * m.vol, 0),
+      new CANNON.Vec3(m.cx - b.position.x, m.cy - b.position.y, m.cz - b.position.z));
+  }
+  // liquid drag, linear and angular, proportional to the submerged volume
+  const k = env.lin * m.vol, kr = env.ang * m.vol, v = b.velocity, w = b.angularVelocity;
+  b.force.x -= k * v.x; b.force.y -= k * v.y; b.force.z -= k * v.z;
+  b.torque.x -= kr * w.x; b.torque.y -= kr * w.y; b.torque.z -= kr * w.z;
+  return m;
+}
+function worldPoint(b, x, y, z) {
+  const q = b.quaternion, p = b.position;
+  const tx = 2 * (q.y * z - q.z * y), ty = 2 * (q.z * x - q.x * z), tz = 2 * (q.x * y - q.y * x);
+  return [p.x + x + q.w * tx + (q.y * tz - q.z * ty), p.y + y + q.w * ty + (q.z * tx - q.x * tz), p.z + z + q.w * tz + (q.x * ty - q.y * tx)];
+}
+function boatStep(env) {
+  const b = boat.body;
+  if (!boat.flooded) {
+    // flood latch: once a rim corner is under the surface, the hull fills
+    for (const [x, z] of [[-0.3, -0.2], [0.3, -0.2], [0.3, 0.2], [-0.3, 0.2]]) {
+      const [wx, wy, wz] = worldPoint(b, x, 0.1, z);
+      if (wy < surfaceY(wx, wz, env.t)) { boat.flooded = true; addRipple(b.position.x, b.position.z, 0.03); break; }
+    }
+  }
+  applyWater(boat, env, boat.flooded);
+  if (boat.flooded) b.force.y -= env.rho * env.g * INT_VOL; // water standing in the hull
+}
+
+// ---------- dragging: the grabbed body follows the pointer, release hands it back to physics ----------
+function followDrag() {
+  if (!dragState) return;
+  const p = dragState.body.position, t = dragState.target;
+  const vx = clamp((t.x - p.x) * 20, -4, 4), vy = clamp((t.y - p.y) * 20, -4, 4), vz = clamp((t.z - p.z) * 20, -4, 4);
+  dragState.body.velocity.set(vx, vy, vz);
+  dragState.body.angularVelocity.set(0, 0, 0);
+  dragState.vel = [vx, vy, vz];
+  dragState.rec.speedT = 0;
+}
+
+// ---------- readings from the simulated body ----------
+function lowestY(rec) {
+  const q = rec.body.quaternion;
+  const r10 = 2 * (q.x * q.y + q.z * q.w), r11 = 1 - 2 * (q.x * q.x + q.z * q.z), r12 = 2 * (q.y * q.z - q.x * q.w);
+  const [hx, hy, hz] = rec.half;
+  return rec.body.position.y - (Math.abs(r10) * hx + Math.abs(r11) * hy + Math.abs(r12) * hz);
+}
+function settleUpdate(rec) {
+  const v = rec.body.velocity;
+  rec.speedT = Math.hypot(v.x, v.y, v.z) < 0.02 ? rec.speedT + DT : 0;
+  rec.settled = rec.speedT >= 1;
+}
+
+// ---------- one fixed physics step ----------
+function physicsStep() {
+  const L = LIQUIDS[S.liquid];
+  const env = { t: simTime, rho: L.density, g: S.gravity, lin: 2000 * S.drag * L.drag, ang: 25 * S.drag * L.drag };
+  for (const rec of objects) applyWater(rec, env, false);
+  if (boat) boatStep(env);
+  followDrag();
+  world.step(DT);
+  simTime += DT;
+  ripples = ripples.filter(r => simTime - r.t0 < 12);
+  if (waveT0 !== null && simTime - waveT0 > 20) waveT0 = null;
+  while (schedule.length && schedule[0].t <= simTime + 1e-9) schedule.shift().run();
+  const all = boat ? [...objects, boat] : objects;
+  for (const rec of all) {
+    settleUpdate(rec);
+    rec.lowY = lowestY(rec);
+    rec.state = rec.lowY < 0.012 ? 'bottom' : rec.density > L.density ? 'sinking' : 'floating';
+  }
+}
+
+// ---------- default sequence and reset ----------
+function reset() {
+  dragState = null;
+  pendingKind = null;
+  for (const o of objects) { scene.remove(o.mesh); o.label.remove(); }
+  objects = [];
+  removeBoat();
+  world = makeWorld();
+  ripples = [];
+  waveT0 = null;
+  simTime = 0;
+  schedule = [
+    { t: 1, run: () => spawn('cork', -1.2, 1.5, 0) },
+    { t: 2, run: () => spawn('pine', -0.6, 1.5, 0) },
+    { t: 3, run: () => spawn('ice', 0, 1.5, 0) },
+    { t: 4, run: () => spawn('alu', 0.6, 1.5, 0) },
+    { t: 5, run: () => spawn('steel', 1.2, 1.5, 0) },
+    { t: 7, run: () => spawn('plank', -0.9, 1.6, -0.3) },
+    { t: 9, run: () => spawn('boat', -0.1, 1.25, 0.35) },
+  ];
+  applyLiquidLook();
+}
+
+// ---------- boat metrics, labels, readout ----------
+function boatMetrics() {
+  const p = boat.body.position, ys = surfaceY(p.x, p.z, simTime);
+  return {
+    draftCm: Math.max(0, (ys - (p.y - 0.1)) * 100),
+    freeboardCm: (p.y + 0.1 - ys) * 100,
+    sunk: boat.flooded && boat.lowY < 0.02,
+  };
+}
+function place(el, p, up) {
+  const v = new THREE.Vector3(p.x, p.y + up, p.z).project(camera);
+  el.style.display = v.z < 1 ? '' : 'none';
+  el.style.left = (v.x + 1) / 2 * innerWidth + 'px';
+  el.style.top = (1 - v.y) / 2 * innerHeight + 'px';
+}
+function updateLabels() {
+  for (const o of objects) {
+    place(o.label, o.body.position, 0.2);
+    const head = `<b>${o.name}</b> · ${o.density} kg/m³`;
+    o.label.innerHTML = o.settled ? `${head}<br>${(o.sub * 100).toFixed(0)}% submerged · ${o.state}` : `${head}<br>settling`;
+  }
+  if (boat) {
+    place(boat.label, boat.body.position, 0.2);
+    const m = boatMetrics();
+    boat.label.innerHTML = boat.settled
+      ? `<b>Steel boat</b><br>draft ${m.draftCm.toFixed(1)} cm · freeboard ${m.freeboardCm.toFixed(1)} cm · ${boat.weights.length} weights${m.sunk ? '<br>sunk' : ''}`
+      : '<b>Steel boat</b><br>settling';
+  }
+}
+function updateReadout() {
+  const L = LIQUIDS[S.liquid];
+  $('status').textContent = `${L.name} · ${L.density} kg/m³ · t = ${simTime.toFixed(1)} s · ${S.paused ? 'paused' : 'running'}`;
+  let html = '<tr><td><b>Object</b></td><td><b>kg/m³</b></td><td><b>submerged</b></td><td><b>state</b></td></tr>';
+  for (const o of objects) {
+    html += `<tr><td>${o.name}</td><td>${o.density}</td><td>${o.settled ? (o.sub * 100).toFixed(0) + '%' : 'settling'}</td><td>${o.settled ? o.state : 'settling'}</td></tr>`;
+  }
+  $('objTable').innerHTML = html;
+  if (!boat) { $('boatInfo').textContent = 'No boat in the tank.'; return; }
+  if (!boat.settled) { $('boatInfo').textContent = 'settling'; return; }
+  const m = boatMetrics();
+  $('boatInfo').textContent = `Draft ${m.draftCm.toFixed(1)} cm · freeboard ${m.freeboardCm.toFixed(1)} cm · ` +
+    `${boat.weights.length} weights · ${m.sunk ? 'sunk' : boat.flooded ? 'flooded' : 'afloat'}`;
+}
+
+// ---------- pointer: palette drops and grabbing ----------
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), hitPt = new THREE.Vector3();
+const dropPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -DROP_Y);
+function setRay(ev) {
+  const r = dom.getBoundingClientRect();
+  ndc.set((ev.clientX - r.left) / r.width * 2 - 1, -(ev.clientY - r.top) / r.height * 2 + 1);
+  ray.setFromCamera(ndc, camera);
+}
+function grabbable() {
+  const list = objects.map(o => o.mesh);
+  if (boat) { list.push(...boat.mesh.children); for (const w of boat.weights) list.push(w.mesh); }
+  return list;
+}
+function highlightPick() {
+  document.querySelectorAll('#palette button[data-kind]').forEach(b => b.classList.toggle('pick', b.dataset.kind === pendingKind));
+}
+dom.addEventListener('pointerdown', ev => {
+  setRay(ev);
+  if (pendingKind) {
+    if (ray.ray.intersectPlane(dropPlane, hitPt) && Math.abs(hitPt.x) < HX - 0.15 && Math.abs(hitPt.z) < HZ - 0.15) {
+      spawn(pendingKind, hitPt.x, DROP_Y, hitPt.z);
+      pendingKind = null;
+      highlightPick();
+    }
+    return;
+  }
+  const hits = ray.intersectObjects(grabbable(), false);
+  if (!hits.length) return;
+  const hit = hits[0], owner = hit.object.userData.owner, body = owner.body, p = body.position;
+  const plane = new THREE.Plane().setFromNormalAndCoplanarPoint(camera.getWorldDirection(new THREE.Vector3()), hit.point);
+  dragState = {
+    body, rec: owner, plane, vel: [0, 0, 0],
+    offset: new THREE.Vector3(hit.point.x - p.x, hit.point.y - p.y, hit.point.z - p.z),
+    target: new THREE.Vector3(p.x, p.y, p.z),
+  };
+  orbit.enabled = false;
+  dom.setPointerCapture(ev.pointerId);
+});
+dom.addEventListener('pointermove', ev => {
+  if (!dragState) return;
+  setRay(ev);
+  if (ray.ray.intersectPlane(dragState.plane, hitPt)) {
+    const t = dragState.target, o = dragState.offset;
+    t.set(clamp(hitPt.x - o.x, -1.3, 1.3), clamp(hitPt.y - o.y, 0.05, 1.9), clamp(hitPt.z - o.z, -0.6, 0.6));
+  }
+});
+const endDrag = () => {
+  if (!dragState) return;
+  dragState.body.velocity.set(...dragState.vel); // release: physics takes over with the last drag velocity
+  dragState.rec.speedT = 0;
+  dragState = null;
+  orbit.enabled = S.cam === 'orbit';
+};
+dom.addEventListener('pointerup', endDrag);
+dom.addEventListener('pointercancel', endDrag);
+
+// ---------- controls ----------
+document.querySelectorAll('#palette button[data-kind]').forEach(btn => {
+  btn.onclick = () => {
+    pendingKind = pendingKind === btn.dataset.kind ? null : btn.dataset.kind;
+    highlightPick();
+  };
+});
+function togglePause() {
+  S.paused = !S.paused;
+  $('pause').textContent = S.paused ? 'Play' : 'Pause';
+}
+$('pause').onclick = togglePause;
+document.querySelectorAll('.spd').forEach(b => b.onclick = () => {
+  S.speed = +b.dataset.speed;
+  document.querySelectorAll('.spd').forEach(x => x.classList.toggle('on', x === b));
+});
+document.querySelectorAll('.cam').forEach(b => b.onclick = () => setCam(b.dataset.cam));
+$('waves').onclick = () => { waveT0 = simTime; };
+$('addw').onclick = addWeight;
+$('reset').onclick = reset;
+$('liquid').onchange = e => { S.liquid = e.target.value; reset(); };
+$('grav').oninput = e => {
+  S.gravity = +e.target.value;
+  $('gravV').textContent = S.gravity.toFixed(2);
+  world.gravity.set(0, -S.gravity, 0);
+};
+const updateCustomUi = () => { $('cdensV').textContent = S.customDensity; $('customBtn').textContent = `Custom ${S.customDensity}`; };
+$('cdens').oninput = e => {
+  S.customDensity = +e.target.value;
+  updateCustomUi();
+  for (const o of objects) if (o.kind === 'custom') setDensity(o, S.customDensity);
+};
+$('drag').oninput = e => {
+  S.drag = +e.target.value;
+  $('dragV').textContent = S.drag.toFixed(2);
+};
+addEventListener('keydown', e => {
+  if (e.code !== 'Space') return;
+  const el = document.activeElement;
+  if (el && (el.tagName === 'INPUT' || el.tagName === 'SELECT' || el.tagName === 'TEXTAREA')) return;
+  e.preventDefault();
+  if (el && el.tagName === 'BUTTON') el.blur();
+  togglePause();
+});
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+
+// ---------- frame loop ----------
+function syncMesh(mesh, body) {
+  mesh.position.set(body.position.x, body.position.y, body.position.z);
+  mesh.quaternion.set(body.quaternion.x, body.quaternion.y, body.quaternion.z, body.quaternion.w);
+}
+let last = performance.now(), acc = 0, frameNo = 0;
+function frame(now) {
+  requestAnimationFrame(frame);
+  const dt = Math.min(0.05, (now - last) / 1000);
+  last = now;
+  frameNo++;
+  if (!S.paused) {
+    acc += dt * S.speed;
+    let n = 0;
+    while (acc >= DT && n < MAX_STEPS) { physicsStep(); acc -= DT; n++; }
+    if (n === MAX_STEPS) acc = 0;
+  }
+  for (const o of objects) syncMesh(o.mesh, o.body);
+  if (boat) {
+    syncMesh(boat.mesh, boat.body);
+    for (const w of boat.weights) syncMesh(w.mesh, w.body);
+  }
+  const sp = surfGeo.attributes.position;
+  for (let i = 0; i < sp.count; i++) sp.setY(i, surfaceY(sp.getX(i), sp.getZ(i), simTime));
+  sp.needsUpdate = true;
+  surfGeo.computeVertexNormals();
+  const tw = waveT0 === null ? -1 : simTime - waveT0;
+  paddle.position.x = -HX + 0.02 + (tw >= 0 && tw < WAVE.dur ? 0.03 + 0.03 * Math.sin(WAVE.w * tw) : 0);
+  updateLabels();
+  if (frameNo % 6 === 0) updateReadout();
+  orbit.update();
+  renderer.render(scene, camera);
+}
+
+// ---------- inspection hook ----------
+window.tankState = () => {
+  const L = LIQUIDS[S.liquid];
+  const m = boat ? boatMetrics() : null;
+  return {
+    liquid: { name: L.name, density: L.density },
+    objects: objects.map(o => ({
+      id: o.id, name: o.name, density: o.density,
+      submergedFraction: +o.sub.toFixed(4), state: o.state,
+      position: { x: o.body.position.x, y: o.body.position.y, z: o.body.position.z },
+      settled: o.settled,
+    })),
+    boat: boat
+      ? { draftCm: +m.draftCm.toFixed(2), freeboardCm: +m.freeboardCm.toFixed(2), weights: boat.weights.length, sunk: m.sunk }
+      : { draftCm: 0, freeboardCm: 0, weights: 0, sunk: false },
+    settings: {
+      liquid: S.liquid, gravity: S.gravity, customDensity: S.customDensity, liquidDrag: S.drag,
+      paused: S.paused, speed: S.speed, camera: S.cam, simTime: +simTime.toFixed(3),
+    },
+  };
+};
+
+// ---------- start ----------
+$('gravV').textContent = S.gravity.toFixed(2);
+updateCustomUi();
+setCam('side');
+reset();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

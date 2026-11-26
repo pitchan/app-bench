@@ -1,9 +1,10 @@
 {
- "genereLe": "2026-11-19",
+ "genereLe": "2026-11-26",
  "essais": [
   {
    "id": "bluey-house-3d/2026-10-28-cc-claude-opus-5-5-2",
    "epreuve": "bluey-house-3d",
+   "version": "v1",
    "modele": "claude-opus-5-5",
    "modeleNom": "Claude Opus 5.5",
    "outil": "Claude Code",
@@ -23,11 +24,22 @@
     "verification": 9.8
    },
    "app": "apps/bluey-house-3d/2026-10-28-cc-claude-opus-5-5-2/index.html",
-   "vignette": "vignettes/bluey-house-3d/2026-10-28-cc-claude-opus-5-5-2.webp"
+   "vignette": "vignettes/bluey-house-3d/2026-10-28-cc-claude-opus-5-5-2.webp",
+   "technos": [
+    {
+     "nom": "Three.js",
+     "famille": "bibliotheque"
+    },
+    {
+     "nom": "Canvas 2D",
+     "famille": "rendu"
+    }
+   ]
   },
   {
    "id": "bluey-house-3d/2026-10-28-codex-gpt-6-1-sol-3",
    "epreuve": "bluey-house-3d",
+   "version": "v1",
    "modele": "gpt-6.1-sol",
    "modeleNom": "GPT-6.1 Sol",
    "outil": "Codex",
@@ -47,11 +59,18 @@
     "verification": 50
    },
    "app": "apps/bluey-house-3d/2026-10-28-codex-gpt-6-1-sol-3/index.html",
-   "vignette": "vignettes/bluey-house-3d/2026-10-28-codex-gpt-6-1-sol-3.webp"
+   "vignette": "vignettes/bluey-house-3d/2026-10-28-codex-gpt-6-1-sol-3.webp",
+   "technos": [
+    {
+     "nom": "Three.js",
+     "famille": "bibliotheque"
+    }
+   ]
   },
   {
    "id": "roller-coaster-3d/2026-10-31-cc-claude-opus-5-5",
    "epreuve": "roller-coaster-3d",
+   "version": "v1",
    "modele": "claude-opus-5-5",
    "modeleNom": "Claude Opus 5.5",
    "outil": "Claude Code",
@@ -71,11 +90,22 @@
     "verification": 27.3
    },
    "app": "apps/roller-coaster-3d/2026-10-31-cc-claude-opus-5-5/index.html",
-   "vignette": "vignettes/roller-coaster-3d/2026-10-31-cc-claude-opus-5-5.webp"
+   "vignette": "vignettes/roller-coaster-3d/2026-10-31-cc-claude-opus-5-5.webp",
+   "technos": [
+    {
+     "nom": "Three.js",
+     "famille": "bibliotheque"
+    },
+    {
+     "nom": "Canvas 2D",
+     "famille": "rendu"
+    }
+   ]
   },
   {
    "id": "roller-coaster-3d/2026-10-31-codex-gpt-6-1-sol",
    "epreuve": "roller-coaster-3d",
+   "version": "v1",
    "modele": "gpt-6.1-sol",
    "modeleNom": "GPT-6.1 Sol",
    "outil": "Codex",
@@ -95,11 +125,18 @@
     "verification": 20.4
    },
    "app": "apps/roller-coaster-3d/2026-10-31-codex-gpt-6-1-sol/index.html",
-   "vignette": "vignettes/roller-coaster-3d/2026-10-31-codex-gpt-6-1-sol.webp"
+   "vignette": "vignettes/roller-coaster-3d/2026-10-31-codex-gpt-6-1-sol.webp",
+   "technos": [
+    {
+     "nom": "Three.js",
+     "famille": "bibliotheque"
+    }
+   ]
   },
   {
    "id": "roller-coaster-3d/2026-10-31-cc-claude-haiku-5-5",
    "epreuve": "roller-coaster-3d",
+   "version": "v1",
    "modele": "claude-haiku-5-5",
    "modeleNom": "Claude Haiku 5.5",
    "outil": "Claude Code",
@@ -119,11 +156,18 @@
     "verification": 24
    },
    "app": "apps/roller-coaster-3d/2026-10-31-cc-claude-haiku-5-5/index.html",
-   "vignette": "vignettes/roller-coaster-3d/2026-10-31-cc-claude-haiku-5-5.webp"
+   "vignette": "vignettes/roller-coaster-3d/2026-10-31-cc-claude-haiku-5-5.webp",
+   "technos": [
+    {
+     "nom": "Three.js",
+     "famille": "bibliotheque"
+    }
+   ]
   },
   {
    "id": "roller-coaster-3d/2026-10-31-codex-gpt-6-luna",
    "epreuve": "roller-coaster-3d",
+   "version": "v1",
    "modele": "gpt-6-luna",
    "modeleNom": "GPT-6 Luna",
    "outil": "Codex",
@@ -143,11 +187,18 @@
     "verification": 10.8
    },
    "app": "apps/roller-coaster-3d/2026-10-31-codex-gpt-6-luna/index.html",
-   "vignette": "vignettes/roller-coaster-3d/2026-10-31-codex-gpt-6-luna.webp"
+   "vignette": "vignettes/roller-coaster-3d/2026-10-31-codex-gpt-6-luna.webp",
+   "technos": [
+    {
+     "nom": "Three.js",
+     "famille": "bibliotheque"
+    }
+   ]
   },
   {
    "id": "foucault-pendulum-3d/2026-11-05-cc-claude-opus-5-5",
    "epreuve": "foucault-pendulum-3d",
+   "version": "v1",
    "modele": "claude-opus-5-5",
    "modeleNom": "Claude Opus 5.5",
    "outil": "Claude Code",
@@ -167,11 +218,26 @@
     "verification": 4.1
    },
    "app": "apps/foucault-pendulum-3d/2026-11-05-cc-claude-opus-5-5/index.html",
-   "vignette": "vignettes/foucault-pendulum-3d/2026-11-05-cc-claude-opus-5-5.webp"
+   "vignette": "vignettes/foucault-pendulum-3d/2026-11-05-cc-claude-opus-5-5.webp",
+   "technos": [
+    {
+     "nom": "Three.js",
+     "famille": "bibliotheque"
+    },
+    {
+     "nom": "Canvas 2D",
+     "famille": "rendu"
+    },
+    {
+     "nom": "SVG",
+     "famille": "rendu"
+    }
+   ]
   },
   {
    "id": "foucault-pendulum-3d/2026-11-05-codex-gpt-6-1-sol",
    "epreuve": "foucault-pendulum-3d",
+   "version": "v1",
    "modele": "gpt-6.1-sol",
    "modeleNom": "GPT-6.1 Sol",
    "outil": "Codex",
@@ -191,11 +257,22 @@
     "verification": 74.1
    },
    "app": "apps/foucault-pendulum-3d/2026-11-05-codex-gpt-6-1-sol/index.html",
-   "vignette": "vignettes/foucault-pendulum-3d/2026-11-05-codex-gpt-6-1-sol.webp"
+   "vignette": "vignettes/foucault-pendulum-3d/2026-11-05-codex-gpt-6-1-sol.webp",
+   "technos": [
+    {
+     "nom": "Three.js",
+     "famille": "bibliotheque"
+    },
+    {
+     "nom": "Canvas 2D",
+     "famille": "rendu"
+    }
+   ]
   },
   {
    "id": "foucault-pendulum-3d/2026-11-05-cc-claude-haiku-5-5",
    "epreuve": "foucault-pendulum-3d",
+   "version": "v1",
    "modele": "claude-haiku-5-5",
    "modeleNom": "Claude Haiku 5.5",
    "outil": "Claude Code",
@@ -215,11 +292,22 @@
     "verification": 0
    },
    "app": "apps/foucault-pendulum-3d/2026-11-05-cc-claude-haiku-5-5/index.html",
-   "vignette": "vignettes/foucault-pendulum-3d/2026-11-05-cc-claude-haiku-5-5.webp"
+   "vignette": "vignettes/foucault-pendulum-3d/2026-11-05-cc-claude-haiku-5-5.webp",
+   "technos": [
+    {
+     "nom": "Three.js",
+     "famille": "bibliotheque"
+    },
+    {
+     "nom": "Canvas 2D",
+     "famille": "rendu"
+    }
+   ]
   },
   {
    "id": "foucault-pendulum-3d/2026-11-05-codex-gpt-6-luna",
    "epreuve": "foucault-pendulum-3d",
+   "version": "v1",
    "modele": "gpt-6-luna",
    "modeleNom": "GPT-6 Luna",
    "outil": "Codex",
@@ -239,11 +327,22 @@
     "verification": 13.1
    },
    "app": "apps/foucault-pendulum-3d/2026-11-05-codex-gpt-6-luna/index.html",
-   "vignette": "vignettes/foucault-pendulum-3d/2026-11-05-codex-gpt-6-luna.webp"
+   "vignette": "vignettes/foucault-pendulum-3d/2026-11-05-codex-gpt-6-luna.webp",
+   "technos": [
+    {
+     "nom": "Three.js",
+     "famille": "bibliotheque"
+    },
+    {
+     "nom": "Canvas 2D",
+     "famille": "rendu"
+    }
+   ]
   },
   {
    "id": "rube-goldberg-3d/2026-11-11-cc-claude-fable-5-2",
    "epreuve": "rube-goldberg-3d",
+   "version": "v2",
    "modele": "claude-fable-5-2",
    "modeleNom": "Claude Fable 5.2",
    "outil": "Claude Code",
@@ -263,11 +362,30 @@
     "verification": 43
    },
    "app": "apps/rube-goldberg-3d/2026-11-11-cc-claude-fable-5-2/index.html",
-   "vignette": "vignettes/rube-goldberg-3d/2026-11-11-cc-claude-fable-5-2.webp"
+   "vignette": "vignettes/rube-goldberg-3d/2026-11-11-cc-claude-fable-5-2.webp",
+   "technos": [
+    {
+     "nom": "Three.js",
+     "famille": "bibliotheque"
+    },
+    {
+     "nom": "Rapier",
+     "famille": "bibliotheque"
+    },
+    {
+     "nom": "Canvas 2D",
+     "famille": "rendu"
+    },
+    {
+     "nom": "Web Audio",
+     "famille": "navigateur"
+    }
+   ]
   },
   {
    "id": "rube-goldberg-3d/2026-11-11-cc-claude-opus-5-5",
    "epreuve": "rube-goldberg-3d",
+   "version": "v2",
    "modele": "claude-opus-5-5",
    "modeleNom": "Claude Opus 5.5",
    "outil": "Claude Code",
@@ -287,11 +405,30 @@
     "verification": 17.9
    },
    "app": "apps/rube-goldberg-3d/2026-11-11-cc-claude-opus-5-5/index.html",
-   "vignette": "vignettes/rube-goldberg-3d/2026-11-11-cc-claude-opus-5-5.webp"
+   "vignette": "vignettes/rube-goldberg-3d/2026-11-11-cc-claude-opus-5-5.webp",
+   "technos": [
+    {
+     "nom": "Three.js",
+     "famille": "bibliotheque"
+    },
+    {
+     "nom": "cannon-es",
+     "famille": "bibliotheque"
+    },
+    {
+     "nom": "Canvas 2D",
+     "famille": "rendu"
+    },
+    {
+     "nom": "Web Audio",
+     "famille": "navigateur"
+    }
+   ]
   },
   {
    "id": "rube-goldberg-3d/2026-11-11-codex-gpt-6-1-sol",
    "epreuve": "rube-goldberg-3d",
+   "version": "v2",
    "modele": "gpt-6.1-sol",
    "modeleNom": "GPT-6.1 Sol",
    "outil": "Codex",
@@ -311,11 +448,30 @@
     "verification": 43.3
    },
    "app": "apps/rube-goldberg-3d/2026-11-11-codex-gpt-6-1-sol/index.html",
-   "vignette": "vignettes/rube-goldberg-3d/2026-11-11-codex-gpt-6-1-sol.webp"
+   "vignette": "vignettes/rube-goldberg-3d/2026-11-11-codex-gpt-6-1-sol.webp",
+   "technos": [
+    {
+     "nom": "Three.js",
+     "famille": "bibliotheque"
+    },
+    {
+     "nom": "cannon-es",
+     "famille": "bibliotheque"
+    },
+    {
+     "nom": "Canvas 2D",
+     "famille": "rendu"
+    },
+    {
+     "nom": "Web Audio",
+     "famille": "navigateur"
+    }
+   ]
   },
   {
    "id": "rube-goldberg-3d/2026-11-11-codex-gpt-6-luna",
    "epreuve": "rube-goldberg-3d",
+   "version": "v2",
    "modele": "gpt-6-luna",
    "modeleNom": "GPT-6 Luna",
    "outil": "Codex",
@@ -335,11 +491,26 @@
     "verification": 19.7
    },
    "app": "apps/rube-goldberg-3d/2026-11-11-codex-gpt-6-luna/index.html",
-   "vignette": "vignettes/rube-goldberg-3d/2026-11-11-codex-gpt-6-luna.webp"
+   "vignette": "vignettes/rube-goldberg-3d/2026-11-11-codex-gpt-6-luna.webp",
+   "technos": [
+    {
+     "nom": "Three.js",
+     "famille": "bibliotheque"
+    },
+    {
+     "nom": "Rapier",
+     "famille": "bibliotheque"
+    },
+    {
+     "nom": "Web Audio",
+     "famille": "navigateur"
+    }
+   ]
   },
   {
    "id": "bike-configurator/2026-11-14-cc-claude-haiku-5-5",
    "epreuve": "bike-configurator",
+   "version": "v1",
    "modele": "claude-haiku-5-5",
    "modeleNom": "Claude Haiku 5.5",
    "outil": "Claude Code",
@@ -360,6 +531,12 @@
    },
    "app": "apps/bike-configurator/2026-11-14-cc-claude-haiku-5-5/index.html",
    "vignette": "vignettes/bike-configurator/2026-11-14-cc-claude-haiku-5-5.webp",
+   "technos": [
+    {
+     "nom": "SVG",
+     "famille": "rendu"
+    }
+   ],
    "score": {
     "exigences": 67,
     "exigencesTenues": 65,
@@ -374,6 +551,7 @@
   {
    "id": "bike-configurator/2026-11-14-cc-claude-sonnet-5-5",
    "epreuve": "bike-configurator",
+   "version": "v1",
    "modele": "claude-sonnet-5-5",
    "modeleNom": "Claude Sonnet 5.5",
    "outil": "Claude Code",
@@ -394,6 +572,12 @@
    },
    "app": "apps/bike-configurator/2026-11-14-cc-claude-sonnet-5-5/index.html",
    "vignette": "vignettes/bike-configurator/2026-11-14-cc-claude-sonnet-5-5.webp",
+   "technos": [
+    {
+     "nom": "SVG",
+     "famille": "rendu"
+    }
+   ],
    "score": {
     "exigences": 67,
     "exigencesTenues": 66,
@@ -407,6 +591,7 @@
   {
    "id": "bike-configurator/2026-11-14-codex-gpt-6-1-sol-2",
    "epreuve": "bike-configurator",
+   "version": "v1",
    "modele": "gpt-6.1-sol",
    "modeleNom": "GPT-6.1 Sol",
    "outil": "Codex",
@@ -427,6 +612,12 @@
    },
    "app": "apps/bike-configurator/2026-11-14-codex-gpt-6-1-sol-2/index.html",
    "vignette": "vignettes/bike-configurator/2026-11-14-codex-gpt-6-1-sol-2.webp",
+   "technos": [
+    {
+     "nom": "SVG",
+     "famille": "rendu"
+    }
+   ],
    "score": {
     "exigences": 67,
     "exigencesTenues": 67,
@@ -438,6 +629,7 @@
   {
    "id": "bike-configurator/2026-11-14-cc-claude-fable-5-2",
    "epreuve": "bike-configurator",
+   "version": "v1",
    "modele": "claude-fable-5-2",
    "modeleNom": "Claude Fable 5.2",
    "outil": "Claude Code",
@@ -458,6 +650,12 @@
    },
    "app": "apps/bike-configurator/2026-11-14-cc-claude-fable-5-2/index.html",
    "vignette": "vignettes/bike-configurator/2026-11-14-cc-claude-fable-5-2.webp",
+   "technos": [
+    {
+     "nom": "SVG",
+     "famille": "rendu"
+    }
+   ],
    "score": {
     "exigences": 67,
     "exigencesTenues": 66,
@@ -471,6 +669,7 @@
   {
    "id": "bike-configurator/2026-11-14-cc-claude-opus-5-5",
    "epreuve": "bike-configurator",
+   "version": "v1",
    "modele": "claude-opus-5-5",
    "modeleNom": "Claude Opus 5.5",
    "outil": "Claude Code",
@@ -491,6 +690,12 @@
    },
    "app": "apps/bike-configurator/2026-11-14-cc-claude-opus-5-5/index.html",
    "vignette": "vignettes/bike-configurator/2026-11-14-cc-claude-opus-5-5.webp",
+   "technos": [
+    {
+     "nom": "SVG",
+     "famille": "rendu"
+    }
+   ],
    "score": {
     "exigences": 67,
     "exigencesTenues": 67,
@@ -502,6 +707,7 @@
   {
    "id": "bike-configurator/2026-11-14-codex-gpt-6-astra",
    "epreuve": "bike-configurator",
+   "version": "v1",
    "modele": "gpt-6-astra",
    "modeleNom": "GPT-6 Astra",
    "outil": "Codex",
@@ -522,6 +728,12 @@
    },
    "app": "apps/bike-configurator/2026-11-14-codex-gpt-6-astra/index.html",
    "vignette": "vignettes/bike-configurator/2026-11-14-codex-gpt-6-astra.webp",
+   "technos": [
+    {
+     "nom": "SVG",
+     "famille": "rendu"
+    }
+   ],
    "score": {
     "exigences": 67,
     "exigencesTenues": 67,
@@ -533,6 +745,7 @@
   {
    "id": "bike-configurator/2026-11-15-codex-gpt-6-luna-2",
    "epreuve": "bike-configurator",
+   "version": "v1",
    "modele": "gpt-6-luna",
    "modeleNom": "GPT-6 Luna",
    "outil": "Codex",
@@ -553,6 +766,12 @@
    },
    "app": "apps/bike-configurator/2026-11-15-codex-gpt-6-luna-2/index.html",
    "vignette": "vignettes/bike-configurator/2026-11-15-codex-gpt-6-luna-2.webp",
+   "technos": [
+    {
+     "nom": "SVG",
+     "famille": "rendu"
+    }
+   ],
    "score": {
     "exigences": 67,
     "exigencesTenues": 66,
@@ -566,6 +785,7 @@
   {
    "id": "rocket-landing-3d/2026-11-16-cc-claude-opus-5-5",
    "epreuve": "rocket-landing-3d",
+   "version": "v1",
    "modele": "claude-opus-5-5",
    "modeleNom": "Claude Opus 5.5",
    "outil": "Claude Code",
@@ -585,11 +805,22 @@
     "verification": 12.2
    },
    "app": "apps/rocket-landing-3d/2026-11-16-cc-claude-opus-5-5/index.html",
-   "vignette": "vignettes/rocket-landing-3d/2026-11-16-cc-claude-opus-5-5.webp"
+   "vignette": "vignettes/rocket-landing-3d/2026-11-16-cc-claude-opus-5-5.webp",
+   "technos": [
+    {
+     "nom": "Three.js",
+     "famille": "bibliotheque"
+    },
+    {
+     "nom": "Canvas 2D",
+     "famille": "rendu"
+    }
+   ]
   },
   {
    "id": "rocket-landing-3d/2026-11-16-cc-claude-sonnet-5-5",
    "epreuve": "rocket-landing-3d",
+   "version": "v1",
    "modele": "claude-sonnet-5-5",
    "modeleNom": "Claude Sonnet 5.5",
    "outil": "Claude Code",
@@ -609,11 +840,22 @@
     "verification": 2.5
    },
    "app": "apps/rocket-landing-3d/2026-11-16-cc-claude-sonnet-5-5/index.html",
-   "vignette": "vignettes/rocket-landing-3d/2026-11-16-cc-claude-sonnet-5-5.webp"
+   "vignette": "vignettes/rocket-landing-3d/2026-11-16-cc-claude-sonnet-5-5.webp",
+   "technos": [
+    {
+     "nom": "Three.js",
+     "famille": "bibliotheque"
+    },
+    {
+     "nom": "Canvas 2D",
+     "famille": "rendu"
+    }
+   ]
   },
   {
    "id": "rocket-landing-3d/2026-11-16-codex-gpt-6-luna",
    "epreuve": "rocket-landing-3d",
+   "version": "v1",
    "modele": "gpt-6-luna",
    "modeleNom": "GPT-6 Luna",
    "outil": "Codex",
@@ -633,11 +875,18 @@
     "verification": 0
    },
    "app": "apps/rocket-landing-3d/2026-11-16-codex-gpt-6-luna/index.html",
-   "vignette": "vignettes/rocket-landing-3d/2026-11-16-codex-gpt-6-luna.webp"
+   "vignette": "vignettes/rocket-landing-3d/2026-11-16-codex-gpt-6-luna.webp",
+   "technos": [
+    {
+     "nom": "Three.js",
+     "famille": "bibliotheque"
+    }
+   ]
   },
   {
    "id": "rocket-landing-3d/2026-11-16-codex-gpt-6-1-sol",
    "epreuve": "rocket-landing-3d",
+   "version": "v1",
    "modele": "gpt-6.1-sol",
    "modeleNom": "GPT-6.1 Sol",
    "outil": "Codex",
@@ -657,11 +906,22 @@
     "verification": 31.8
    },
    "app": "apps/rocket-landing-3d/2026-11-16-codex-gpt-6-1-sol/index.html",
-   "vignette": "vignettes/rocket-landing-3d/2026-11-16-codex-gpt-6-1-sol.webp"
+   "vignette": "vignettes/rocket-landing-3d/2026-11-16-codex-gpt-6-1-sol.webp",
+   "technos": [
+    {
+     "nom": "Three.js",
+     "famille": "bibliotheque"
+    },
+    {
+     "nom": "Canvas 2D",
+     "famille": "rendu"
+    }
+   ]
   },
   {
    "id": "rocket-landing-3d/2026-11-16-cc-claude-haiku-5-5",
    "epreuve": "rocket-landing-3d",
+   "version": "v1",
    "modele": "claude-haiku-5-5",
    "modeleNom": "Claude Haiku 5.5",
    "outil": "Claude Code",
@@ -681,11 +941,18 @@
     "verification": 0
    },
    "app": "apps/rocket-landing-3d/2026-11-16-cc-claude-haiku-5-5/index.html",
-   "vignette": "vignettes/rocket-landing-3d/2026-11-16-cc-claude-haiku-5-5.webp"
+   "vignette": "vignettes/rocket-landing-3d/2026-11-16-cc-claude-haiku-5-5.webp",
+   "technos": [
+    {
+     "nom": "Three.js",
+     "famille": "bibliotheque"
+    }
+   ]
   },
   {
    "id": "rocket-landing-3d/2026-11-16-codex-gpt-6-astra",
    "epreuve": "rocket-landing-3d",
+   "version": "v1",
    "modele": "gpt-6-astra",
    "modeleNom": "GPT-6 Astra",
    "outil": "Codex",
@@ -705,11 +972,18 @@
     "verification": 25.3
    },
    "app": "apps/rocket-landing-3d/2026-11-16-codex-gpt-6-astra/index.html",
-   "vignette": "vignettes/rocket-landing-3d/2026-11-16-codex-gpt-6-astra.webp"
+   "vignette": "vignettes/rocket-landing-3d/2026-11-16-codex-gpt-6-astra.webp",
+   "technos": [
+    {
+     "nom": "Three.js",
+     "famille": "bibliotheque"
+    }
+   ]
   },
   {
    "id": "rocket-landing-3d/2026-11-17-cc-claude-fable-5-2",
    "epreuve": "rocket-landing-3d",
+   "version": "v1",
    "modele": "claude-fable-5-2",
    "modeleNom": "Claude Fable 5.2",
    "outil": "Claude Code",
@@ -729,274 +1003,22 @@
     "verification": 10.5
    },
    "app": "apps/rocket-landing-3d/2026-11-17-cc-claude-fable-5-2/index.html",
-   "vignette": "vignettes/rocket-landing-3d/2026-11-17-cc-claude-fable-5-2.webp"
-  },
-  {
-   "id": "bike-shop/2026-11-17-cc-claude-fable-5-2",
-   "epreuve": "bike-shop",
-   "modele": "claude-fable-5-2",
-   "modeleNom": "Claude Fable 5.2",
-   "outil": "Claude Code",
-   "effort": "medium",
-   "date": "2026-11-17",
-   "dureeMs": 359863,
-   "coutUsd": 3.4427521999999997,
-   "coutEstime": false,
-   "jetonsTotal": 1108120,
-   "jetonsSortie": 37685,
-   "tours": 26,
-   "verifie": true,
-   "repartition": {
-    "contexte": 39.2,
-    "plan": 0,
-    "implementation": 44,
-    "verification": 16.8
-   },
-   "app": "apps/bike-shop/2026-11-17-cc-claude-fable-5-2/index.html",
-   "vignette": "vignettes/bike-shop/2026-11-17-cc-claude-fable-5-2.webp",
-   "score": {
-    "exigences": 42,
-    "exigencesTenues": 42,
-    "tests": 452,
-    "testsVerts": 452,
-    "ratees": []
-   }
-  },
-  {
-   "id": "bike-shop/2026-11-17-cc-claude-haiku-5-5",
-   "epreuve": "bike-shop",
-   "modele": "claude-haiku-5-5",
-   "modeleNom": "Claude Haiku 5.5",
-   "outil": "Claude Code",
-   "effort": "medium",
-   "date": "2026-11-17",
-   "dureeMs": 624245,
-   "coutUsd": 0.4829803800000001,
-   "coutEstime": false,
-   "jetonsTotal": 4864446,
-   "jetonsSortie": 126586,
-   "tours": 43,
-   "verifie": true,
-   "repartition": {
-    "contexte": 19.2,
-    "plan": 0,
-    "implementation": 58.7,
-    "verification": 22.1
-   },
-   "app": "apps/bike-shop/2026-11-17-cc-claude-haiku-5-5/index.html",
-   "vignette": "vignettes/bike-shop/2026-11-17-cc-claude-haiku-5-5.webp",
-   "score": {
-    "exigences": 42,
-    "exigencesTenues": 42,
-    "tests": 452,
-    "testsVerts": 452,
-    "ratees": []
-   }
-  },
-  {
-   "id": "bike-shop/2026-11-17-cc-claude-opus-5-5",
-   "epreuve": "bike-shop",
-   "modele": "claude-opus-5-5",
-   "modeleNom": "Claude Opus 5.5",
-   "outil": "Claude Code",
-   "effort": "medium",
-   "date": "2026-11-17",
-   "dureeMs": 319667,
-   "coutUsd": 1.7727506000000004,
-   "coutEstime": false,
-   "jetonsTotal": 1251037,
-   "jetonsSortie": 35951,
-   "tours": 19,
-   "verifie": true,
-   "repartition": {
-    "contexte": 13.2,
-    "plan": 0,
-    "implementation": 44.4,
-    "verification": 42.4
-   },
-   "app": "apps/bike-shop/2026-11-17-cc-claude-opus-5-5/index.html",
-   "vignette": "vignettes/bike-shop/2026-11-17-cc-claude-opus-5-5.webp",
-   "score": {
-    "exigences": 42,
-    "exigencesTenues": 42,
-    "tests": 452,
-    "testsVerts": 452,
-    "ratees": []
-   }
-  },
-  {
-   "id": "bike-shop/2026-11-17-cc-claude-sonnet-5-5",
-   "epreuve": "bike-shop",
-   "modele": "claude-sonnet-5-5",
-   "modeleNom": "Claude Sonnet 5.5",
-   "outil": "Claude Code",
-   "effort": "medium",
-   "date": "2026-11-17",
-   "dureeMs": 146877,
-   "coutUsd": 0.4757654,
-   "coutEstime": false,
-   "jetonsTotal": 338986,
-   "jetonsSortie": 21562,
-   "tours": 14,
-   "verifie": true,
-   "repartition": {
-    "contexte": 43.3,
-    "plan": 0,
-    "implementation": 28.4,
-    "verification": 28.3
-   },
-   "app": "apps/bike-shop/2026-11-17-cc-claude-sonnet-5-5/index.html",
-   "vignette": "vignettes/bike-shop/2026-11-17-cc-claude-sonnet-5-5.webp",
-   "score": {
-    "exigences": 42,
-    "exigencesTenues": 41,
-    "tests": 452,
-    "testsVerts": 449,
-    "ratees": [
-     "FR-OPT-05"
-    ]
-   }
-  },
-  {
-   "id": "bike-shop/2026-11-17-codex-gpt-6-1-sol",
-   "epreuve": "bike-shop",
-   "modele": "gpt-6.1-sol",
-   "modeleNom": "GPT-6.1 Sol",
-   "outil": "Codex",
-   "effort": "medium",
-   "date": "2026-11-17",
-   "dureeMs": 407826,
-   "coutUsd": 0.324736,
-   "coutEstime": true,
-   "jetonsTotal": 789225,
-   "jetonsSortie": 16505,
-   "tours": 16,
-   "verifie": true,
-   "repartition": {
-    "contexte": 36.3,
-    "plan": 0,
-    "implementation": 14.6,
-    "verification": 49.1
-   },
-   "app": "apps/bike-shop/2026-11-17-codex-gpt-6-1-sol/index.html",
-   "vignette": "vignettes/bike-shop/2026-11-17-codex-gpt-6-1-sol.webp",
-   "score": {
-    "exigences": 42,
-    "exigencesTenues": 41,
-    "tests": 452,
-    "testsVerts": 451,
-    "ratees": [
-     "FR-LIN-04"
-    ]
-   }
-  },
-  {
-   "id": "bike-shop/2026-11-17-codex-gpt-6-astra",
-   "epreuve": "bike-shop",
-   "modele": "gpt-6-astra",
-   "modeleNom": "GPT-6 Astra",
-   "outil": "Codex",
-   "effort": "medium",
-   "date": "2026-11-17",
-   "dureeMs": 224330,
-   "coutUsd": 1.12976,
-   "coutEstime": true,
-   "jetonsTotal": 369124,
-   "jetonsSortie": 8683,
-   "tours": 9,
-   "verifie": true,
-   "repartition": {
-    "contexte": 30,
-    "plan": 0,
-    "implementation": 21,
-    "verification": 49
-   },
-   "app": "apps/bike-shop/2026-11-17-codex-gpt-6-astra/index.html",
-   "vignette": "vignettes/bike-shop/2026-11-17-codex-gpt-6-astra.webp",
-   "score": {
-    "exigences": 42,
-    "exigencesTenues": 41,
-    "tests": 452,
-    "testsVerts": 451,
-    "ratees": [
-     "FR-LIN-04"
-    ]
-   }
-  },
-  {
-   "id": "bike-shop/2026-11-17-codex-gpt-6-luna",
-   "epreuve": "bike-shop",
-   "modele": "gpt-6-luna",
-   "modeleNom": "GPT-6 Luna",
-   "outil": "Codex",
-   "effort": "medium",
-   "date": "2026-11-17",
-   "dureeMs": 245282,
-   "coutUsd": 0.017443,
-   "coutEstime": true,
-   "jetonsTotal": 667877,
-   "jetonsSortie": 11567,
-   "tours": 15,
-   "verifie": true,
-   "repartition": {
-    "contexte": 38.9,
-    "plan": 0,
-    "implementation": 14.9,
-    "verification": 46.2
-   },
-   "app": "apps/bike-shop/2026-11-17-codex-gpt-6-luna/index.html",
-   "vignette": "vignettes/bike-shop/2026-11-17-codex-gpt-6-luna.webp",
-   "score": {
-    "exigences": 42,
-    "exigencesTenues": 3,
-    "tests": 452,
-    "testsVerts": 204,
-    "ratees": [
-     "FR-FIT-02",
-     "FR-FIT-03",
-     "FR-OPT-01",
-     "FR-OPT-02",
-     "FR-OPT-03",
-     "FR-OPT-05",
-     "FR-OPT-06",
-     "FR-OPT-07",
-     "FR-UND-01",
-     "FR-UND-02",
-     "FR-LIN-01",
-     "FR-LIN-02",
-     "FR-LIN-03",
-     "FR-LIN-04",
-     "FR-LIN-05",
-     "FR-LIN-06",
-     "FR-LIN-07",
-     "FR-LIN-08",
-     "FR-PRM-02",
-     "FR-PRM-03",
-     "FR-AMT-01",
-     "FR-AMT-02",
-     "FR-AMT-03",
-     "FR-DLV-01",
-     "FR-CHK-01",
-     "FR-CHK-02",
-     "FR-CHK-03",
-     "FR-CHK-04",
-     "DR-LAY-01",
-     "DR-LAY-02",
-     "DR-FOC-01",
-     "DR-CON-01",
-     "DR-ANI-01",
-     "NFR-PKG-01",
-     "NFR-NET-01",
-     "NFR-DLG-01",
-     "NFR-ERR-01",
-     "NFR-A11Y-01",
-     "NFR-A11Y-02"
-    ]
-   }
+   "vignette": "vignettes/rocket-landing-3d/2026-11-17-cc-claude-fable-5-2.webp",
+   "technos": [
+    {
+     "nom": "Three.js",
+     "famille": "bibliotheque"
+    },
+    {
+     "nom": "Canvas 2D",
+     "famille": "rendu"
+    }
+   ]
   },
   {
    "id": "tally-grid/2026-11-18-cc-claude-fable-5-2-4",
    "epreuve": "tally-grid",
+   "version": "v1",
    "modele": "claude-fable-5-2",
    "modeleNom": "Claude Fable 5.2",
    "outil": "Claude Code",
@@ -1016,11 +1038,13 @@
     "verification": 16.2
    },
    "app": "apps/tally-grid/2026-11-18-cc-claude-fable-5-2-4/index.html",
-   "vignette": "vignettes/tally-grid/2026-11-18-cc-claude-fable-5-2-4.webp"
+   "vignette": "vignettes/tally-grid/2026-11-18-cc-claude-fable-5-2-4.webp",
+   "technos": []
   },
   {
    "id": "tally-grid/2026-11-18-cc-claude-haiku-5-5-4",
    "epreuve": "tally-grid",
+   "version": "v1",
    "modele": "claude-haiku-5-5",
    "modeleNom": "Claude Haiku 5.5",
    "outil": "Claude Code",
@@ -1040,11 +1064,13 @@
     "verification": 25.6
    },
    "app": "apps/tally-grid/2026-11-18-cc-claude-haiku-5-5-4/index.html",
-   "vignette": "vignettes/tally-grid/2026-11-18-cc-claude-haiku-5-5-4.webp"
+   "vignette": "vignettes/tally-grid/2026-11-18-cc-claude-haiku-5-5-4.webp",
+   "technos": []
   },
   {
    "id": "tally-grid/2026-11-18-cc-claude-opus-5-5-4",
    "epreuve": "tally-grid",
+   "version": "v1",
    "modele": "claude-opus-5-5",
    "modeleNom": "Claude Opus 5.5",
    "outil": "Claude Code",
@@ -1064,11 +1090,13 @@
     "verification": 51.1
    },
    "app": "apps/tally-grid/2026-11-18-cc-claude-opus-5-5-4/index.html",
-   "vignette": "vignettes/tally-grid/2026-11-18-cc-claude-opus-5-5-4.webp"
+   "vignette": "vignettes/tally-grid/2026-11-18-cc-claude-opus-5-5-4.webp",
+   "technos": []
   },
   {
    "id": "tally-grid/2026-11-18-cc-claude-sonnet-5-5-4",
    "epreuve": "tally-grid",
+   "version": "v1",
    "modele": "claude-sonnet-5-5",
    "modeleNom": "Claude Sonnet 5.5",
    "outil": "Claude Code",
@@ -1088,11 +1116,13 @@
     "verification": 23.9
    },
    "app": "apps/tally-grid/2026-11-18-cc-claude-sonnet-5-5-4/index.html",
-   "vignette": "vignettes/tally-grid/2026-11-18-cc-claude-sonnet-5-5-4.webp"
+   "vignette": "vignettes/tally-grid/2026-11-18-cc-claude-sonnet-5-5-4.webp",
+   "technos": []
   },
   {
    "id": "tally-grid/2026-11-18-codex-gpt-6-1-sol-4",
    "epreuve": "tally-grid",
+   "version": "v1",
    "modele": "gpt-6.1-sol",
    "modeleNom": "GPT-6.1 Sol",
    "outil": "Codex",
@@ -1112,11 +1142,13 @@
     "verification": 58.9
    },
    "app": "apps/tally-grid/2026-11-18-codex-gpt-6-1-sol-4/index.html",
-   "vignette": "vignettes/tally-grid/2026-11-18-codex-gpt-6-1-sol-4.webp"
+   "vignette": "vignettes/tally-grid/2026-11-18-codex-gpt-6-1-sol-4.webp",
+   "technos": []
   },
   {
    "id": "tally-grid/2026-11-18-codex-gpt-6-astra-4",
    "epreuve": "tally-grid",
+   "version": "v1",
    "modele": "gpt-6-astra",
    "modeleNom": "GPT-6 Astra",
    "outil": "Codex",
@@ -1136,11 +1168,13 @@
     "verification": 77.3
    },
    "app": "apps/tally-grid/2026-11-18-codex-gpt-6-astra-4/index.html",
-   "vignette": "vignettes/tally-grid/2026-11-18-codex-gpt-6-astra-4.webp"
+   "vignette": "vignettes/tally-grid/2026-11-18-codex-gpt-6-astra-4.webp",
+   "technos": []
   },
   {
    "id": "tally-grid/2026-11-18-codex-gpt-6-luna-4",
    "epreuve": "tally-grid",
+   "version": "v1",
    "modele": "gpt-6-luna",
    "modeleNom": "GPT-6 Luna",
    "outil": "Codex",
@@ -1160,11 +1194,13 @@
     "verification": 27.7
    },
    "app": "apps/tally-grid/2026-11-18-codex-gpt-6-luna-4/index.html",
-   "vignette": "vignettes/tally-grid/2026-11-18-codex-gpt-6-luna-4.webp"
+   "vignette": "vignettes/tally-grid/2026-11-18-codex-gpt-6-luna-4.webp",
+   "technos": []
   },
   {
    "id": "tally-book/2026-11-18-cc-claude-fable-5-2-2",
-   "epreuve": "tally-book",
+   "epreuve": "tally-grid",
+   "version": "v2",
    "modele": "claude-fable-5-2",
    "modeleNom": "Claude Fable 5.2",
    "outil": "Claude Code",
@@ -1184,11 +1220,18 @@
     "verification": 9.6
    },
    "app": "apps/tally-book/2026-11-18-cc-claude-fable-5-2-2/index.html",
-   "vignette": "vignettes/tally-book/2026-11-18-cc-claude-fable-5-2-2.webp"
+   "vignette": "vignettes/tally-book/2026-11-18-cc-claude-fable-5-2-2.webp",
+   "technos": [
+    {
+     "nom": "localStorage",
+     "famille": "navigateur"
+    }
+   ]
   },
   {
    "id": "tally-book/2026-11-18-cc-claude-haiku-5-5-2",
-   "epreuve": "tally-book",
+   "epreuve": "tally-grid",
+   "version": "v2",
    "modele": "claude-haiku-5-5",
    "modeleNom": "Claude Haiku 5.5",
    "outil": "Claude Code",
@@ -1208,11 +1251,18 @@
     "verification": 13
    },
    "app": "apps/tally-book/2026-11-18-cc-claude-haiku-5-5-2/index.html",
-   "vignette": "vignettes/tally-book/2026-11-18-cc-claude-haiku-5-5-2.webp"
+   "vignette": "vignettes/tally-book/2026-11-18-cc-claude-haiku-5-5-2.webp",
+   "technos": [
+    {
+     "nom": "localStorage",
+     "famille": "navigateur"
+    }
+   ]
   },
   {
    "id": "tally-book/2026-11-18-cc-claude-opus-5-5-2",
-   "epreuve": "tally-book",
+   "epreuve": "tally-grid",
+   "version": "v2",
    "modele": "claude-opus-5-5",
    "modeleNom": "Claude Opus 5.5",
    "outil": "Claude Code",
@@ -1232,11 +1282,18 @@
     "verification": 24.4
    },
    "app": "apps/tally-book/2026-11-18-cc-claude-opus-5-5-2/index.html",
-   "vignette": "vignettes/tally-book/2026-11-18-cc-claude-opus-5-5-2.webp"
+   "vignette": "vignettes/tally-book/2026-11-18-cc-claude-opus-5-5-2.webp",
+   "technos": [
+    {
+     "nom": "localStorage",
+     "famille": "navigateur"
+    }
+   ]
   },
   {
    "id": "tally-book/2026-11-18-cc-claude-sonnet-5-5-2",
-   "epreuve": "tally-book",
+   "epreuve": "tally-grid",
+   "version": "v2",
    "modele": "claude-sonnet-5-5",
    "modeleNom": "Claude Sonnet 5.5",
    "outil": "Claude Code",
@@ -1256,11 +1313,18 @@
     "verification": 0
    },
    "app": "apps/tally-book/2026-11-18-cc-claude-sonnet-5-5-2/index.html",
-   "vignette": "vignettes/tally-book/2026-11-18-cc-claude-sonnet-5-5-2.webp"
+   "vignette": "vignettes/tally-book/2026-11-18-cc-claude-sonnet-5-5-2.webp",
+   "technos": [
+    {
+     "nom": "localStorage",
+     "famille": "navigateur"
+    }
+   ]
   },
   {
    "id": "tally-book/2026-11-18-codex-gpt-6-1-sol-3",
-   "epreuve": "tally-book",
+   "epreuve": "tally-grid",
+   "version": "v2",
    "modele": "gpt-6.1-sol",
    "modeleNom": "GPT-6.1 Sol",
    "outil": "Codex",
@@ -1280,11 +1344,18 @@
     "verification": 37.8
    },
    "app": "apps/tally-book/2026-11-18-codex-gpt-6-1-sol-3/index.html",
-   "vignette": "vignettes/tally-book/2026-11-18-codex-gpt-6-1-sol-3.webp"
+   "vignette": "vignettes/tally-book/2026-11-18-codex-gpt-6-1-sol-3.webp",
+   "technos": [
+    {
+     "nom": "localStorage",
+     "famille": "navigateur"
+    }
+   ]
   },
   {
    "id": "tally-book/2026-11-18-codex-gpt-6-astra-3",
-   "epreuve": "tally-book",
+   "epreuve": "tally-grid",
+   "version": "v2",
    "modele": "gpt-6-astra",
    "modeleNom": "GPT-6 Astra",
    "outil": "Codex",
@@ -1304,11 +1375,18 @@
     "verification": 25.7
    },
    "app": "apps/tally-book/2026-11-18-codex-gpt-6-astra-3/index.html",
-   "vignette": "vignettes/tally-book/2026-11-18-codex-gpt-6-astra-3.webp"
+   "vignette": "vignettes/tally-book/2026-11-18-codex-gpt-6-astra-3.webp",
+   "technos": [
+    {
+     "nom": "localStorage",
+     "famille": "navigateur"
+    }
+   ]
   },
   {
    "id": "tally-book/2026-11-18-codex-gpt-6-luna-3",
-   "epreuve": "tally-book",
+   "epreuve": "tally-grid",
+   "version": "v2",
    "modele": "gpt-6-luna",
    "modeleNom": "GPT-6 Luna",
    "outil": "Codex",
@@ -1328,11 +1406,18 @@
     "verification": 33.7
    },
    "app": "apps/tally-book/2026-11-18-codex-gpt-6-luna-3/index.html",
-   "vignette": "vignettes/tally-book/2026-11-18-codex-gpt-6-luna-3.webp"
+   "vignette": "vignettes/tally-book/2026-11-18-codex-gpt-6-luna-3.webp",
+   "technos": [
+    {
+     "nom": "localStorage",
+     "famille": "navigateur"
+    }
+   ]
   },
   {
    "id": "bike-configurator-3d/2026-11-19-cc-claude-haiku-5-5-2",
-   "epreuve": "bike-configurator-3d",
+   "epreuve": "bike-configurator",
+   "version": "v2",
    "modele": "claude-haiku-5-5",
    "modeleNom": "Claude Haiku 5.5",
    "outil": "Claude Code",
@@ -1352,11 +1437,18 @@
     "verification": 32.5
    },
    "app": "apps/bike-configurator-3d/2026-11-19-cc-claude-haiku-5-5-2/index.html",
-   "vignette": "vignettes/bike-configurator-3d/2026-11-19-cc-claude-haiku-5-5-2.webp"
+   "vignette": "vignettes/bike-configurator-3d/2026-11-19-cc-claude-haiku-5-5-2.webp",
+   "technos": [
+    {
+     "nom": "Canvas 2D",
+     "famille": "rendu"
+    }
+   ]
   },
   {
    "id": "bike-configurator-3d/2026-11-19-cc-claude-sonnet-5-5-2",
-   "epreuve": "bike-configurator-3d",
+   "epreuve": "bike-configurator",
+   "version": "v2",
    "modele": "claude-sonnet-5-5",
    "modeleNom": "Claude Sonnet 5.5",
    "outil": "Claude Code",
@@ -1376,11 +1468,18 @@
     "verification": 0
    },
    "app": "apps/bike-configurator-3d/2026-11-19-cc-claude-sonnet-5-5-2/index.html",
-   "vignette": "vignettes/bike-configurator-3d/2026-11-19-cc-claude-sonnet-5-5-2.webp"
+   "vignette": "vignettes/bike-configurator-3d/2026-11-19-cc-claude-sonnet-5-5-2.webp",
+   "technos": [
+    {
+     "nom": "Canvas 2D",
+     "famille": "rendu"
+    }
+   ]
   },
   {
    "id": "bike-configurator-3d/2026-11-19-codex-gpt-6-1-sol-2",
-   "epreuve": "bike-configurator-3d",
+   "epreuve": "bike-configurator",
+   "version": "v2",
    "modele": "gpt-6.1-sol",
    "modeleNom": "GPT-6.1 Sol",
    "outil": "Codex",
@@ -1400,11 +1499,18 @@
     "verification": 36.5
    },
    "app": "apps/bike-configurator-3d/2026-11-19-codex-gpt-6-1-sol-2/index.html",
-   "vignette": "vignettes/bike-configurator-3d/2026-11-19-codex-gpt-6-1-sol-2.webp"
+   "vignette": "vignettes/bike-configurator-3d/2026-11-19-codex-gpt-6-1-sol-2.webp",
+   "technos": [
+    {
+     "nom": "Canvas 2D",
+     "famille": "rendu"
+    }
+   ]
   },
   {
    "id": "bike-configurator-3d/2026-11-19-codex-gpt-6-luna-2",
-   "epreuve": "bike-configurator-3d",
+   "epreuve": "bike-configurator",
+   "version": "v2",
    "modele": "gpt-6-luna",
    "modeleNom": "GPT-6 Luna",
    "outil": "Codex",
@@ -1424,11 +1530,18 @@
     "verification": 9.2
    },
    "app": "apps/bike-configurator-3d/2026-11-19-codex-gpt-6-luna-2/index.html",
-   "vignette": "vignettes/bike-configurator-3d/2026-11-19-codex-gpt-6-luna-2.webp"
+   "vignette": "vignettes/bike-configurator-3d/2026-11-19-codex-gpt-6-luna-2.webp",
+   "technos": [
+    {
+     "nom": "Canvas 2D",
+     "famille": "rendu"
+    }
+   ]
   },
   {
    "id": "bike-configurator-3d/2026-11-19-cc-claude-opus-5-5-4",
-   "epreuve": "bike-configurator-3d",
+   "epreuve": "bike-configurator",
+   "version": "v2",
    "modele": "claude-opus-5-5",
    "modeleNom": "Claude Opus 5.5",
    "outil": "Claude Code",
@@ -1448,11 +1561,18 @@
     "verification": 64.8
    },
    "app": "apps/bike-configurator-3d/2026-11-19-cc-claude-opus-5-5-4/index.html",
-   "vignette": "vignettes/bike-configurator-3d/2026-11-19-cc-claude-opus-5-5-4.webp"
+   "vignette": "vignettes/bike-configurator-3d/2026-11-19-cc-claude-opus-5-5-4.webp",
+   "technos": [
+    {
+     "nom": "Canvas 2D",
+     "famille": "rendu"
+    }
+   ]
   },
   {
    "id": "bike-configurator-3d/2026-11-19-cc-claude-fable-5-2-8",
-   "epreuve": "bike-configurator-3d",
+   "epreuve": "bike-configurator",
+   "version": "v2",
    "modele": "claude-fable-5-2",
    "modeleNom": "Claude Fable 5.2",
    "outil": "Claude Code",
@@ -1472,11 +1592,22 @@
     "verification": 14.9
    },
    "app": "apps/bike-configurator-3d/2026-11-19-cc-claude-fable-5-2-8/index.html",
-   "vignette": "vignettes/bike-configurator-3d/2026-11-19-cc-claude-fable-5-2-8.webp"
+   "vignette": "vignettes/bike-configurator-3d/2026-11-19-cc-claude-fable-5-2-8.webp",
+   "technos": [
+    {
+     "nom": "Canvas 2D",
+     "famille": "rendu"
+    },
+    {
+     "nom": "SVG",
+     "famille": "rendu"
+    }
+   ]
   },
   {
    "id": "bike-configurator-3d/2026-11-19-codex-gpt-6-astra-10",
-   "epreuve": "bike-configurator-3d",
+   "epreuve": "bike-configurator",
+   "version": "v2",
    "modele": "gpt-6-astra",
    "modeleNom": "GPT-6 Astra",
    "outil": "Codex",
@@ -1496,7 +1627,290 @@
     "verification": 26.5
    },
    "app": "apps/bike-configurator-3d/2026-11-19-codex-gpt-6-astra-10/index.html",
-   "vignette": "vignettes/bike-configurator-3d/2026-11-19-codex-gpt-6-astra-10.webp"
+   "vignette": "vignettes/bike-configurator-3d/2026-11-19-codex-gpt-6-astra-10.webp",
+   "technos": [
+    {
+     "nom": "Canvas 2D",
+     "famille": "rendu"
+    }
+   ]
+  },
+  {
+   "id": "buoyancy-tank-3d/2026-11-26-cc-claude-fable-5-2",
+   "epreuve": "buoyancy-tank-3d",
+   "version": "v1",
+   "modele": "claude-fable-5-2",
+   "modeleNom": "Claude Fable 5.2",
+   "outil": "Claude Code",
+   "effort": "medium",
+   "date": "2026-11-26",
+   "dureeMs": 1088597,
+   "coutUsd": 6.766087799999999,
+   "coutEstime": false,
+   "jetonsTotal": 297665,
+   "jetonsSortie": 109574,
+   "tours": 3,
+   "verifie": true,
+   "repartition": {
+    "contexte": 39.3,
+    "plan": 0,
+    "implementation": 39.2,
+    "verification": 21.5
+   },
+   "app": "apps/buoyancy-tank-3d/2026-11-26-cc-claude-fable-5-2/index.html",
+   "vignette": "vignettes/buoyancy-tank-3d/2026-11-26-cc-claude-fable-5-2.webp",
+   "technos": [
+    {
+     "nom": "Three.js",
+     "famille": "bibliotheque"
+    },
+    {
+     "nom": "cannon-es",
+     "famille": "bibliotheque"
+    },
+    {
+     "nom": "Canvas 2D",
+     "famille": "rendu"
+    }
+   ]
+  },
+  {
+   "id": "buoyancy-tank-3d/2026-11-26-cc-claude-haiku-5-5",
+   "epreuve": "buoyancy-tank-3d",
+   "version": "v1",
+   "modele": "claude-haiku-5-5",
+   "modeleNom": "Claude Haiku 5.5",
+   "outil": "Claude Code",
+   "effort": "medium",
+   "date": "2026-11-26",
+   "dureeMs": 986980,
+   "coutUsd": 0.26210662,
+   "coutEstime": false,
+   "jetonsTotal": 716612,
+   "jetonsSortie": 229046,
+   "tours": 5,
+   "verifie": true,
+   "repartition": {
+    "contexte": 0,
+    "plan": 0,
+    "implementation": 100,
+    "verification": 0
+   },
+   "app": "apps/buoyancy-tank-3d/2026-11-26-cc-claude-haiku-5-5/index.html",
+   "vignette": "vignettes/buoyancy-tank-3d/2026-11-26-cc-claude-haiku-5-5.webp",
+   "technos": [
+    {
+     "nom": "Three.js",
+     "famille": "bibliotheque"
+    },
+    {
+     "nom": "cannon-es",
+     "famille": "bibliotheque"
+    },
+    {
+     "nom": "Canvas 2D",
+     "famille": "rendu"
+    }
+   ]
+  },
+  {
+   "id": "buoyancy-tank-3d/2026-11-26-cc-claude-opus-5-5",
+   "epreuve": "buoyancy-tank-3d",
+   "version": "v1",
+   "modele": "claude-opus-5-5",
+   "modeleNom": "Claude Opus 5.5",
+   "outil": "Claude Code",
+   "effort": "medium",
+   "date": "2026-11-26",
+   "dureeMs": 803019,
+   "coutUsd": 2.4932376,
+   "coutEstime": false,
+   "jetonsTotal": 249206,
+   "jetonsSortie": 86372,
+   "tours": 2,
+   "verifie": true,
+   "repartition": {
+    "contexte": 0,
+    "plan": 0,
+    "implementation": 100,
+    "verification": 0
+   },
+   "app": "apps/buoyancy-tank-3d/2026-11-26-cc-claude-opus-5-5/index.html",
+   "vignette": "vignettes/buoyancy-tank-3d/2026-11-26-cc-claude-opus-5-5.webp",
+   "technos": [
+    {
+     "nom": "Three.js",
+     "famille": "bibliotheque"
+    },
+    {
+     "nom": "cannon-es",
+     "famille": "bibliotheque"
+    },
+    {
+     "nom": "Canvas 2D",
+     "famille": "rendu"
+    }
+   ]
+  },
+  {
+   "id": "buoyancy-tank-3d/2026-11-26-cc-claude-sonnet-5-5",
+   "epreuve": "buoyancy-tank-3d",
+   "version": "v1",
+   "modele": "claude-sonnet-5-5",
+   "modeleNom": "Claude Sonnet 5.5",
+   "outil": "Claude Code",
+   "effort": "medium",
+   "date": "2026-11-26",
+   "dureeMs": 575301,
+   "coutUsd": 1.1316225,
+   "coutEstime": false,
+   "jetonsTotal": 233549,
+   "jetonsSortie": 77655,
+   "tours": 2,
+   "verifie": true,
+   "repartition": {
+    "contexte": 0,
+    "plan": 0,
+    "implementation": 100,
+    "verification": 0
+   },
+   "app": "apps/buoyancy-tank-3d/2026-11-26-cc-claude-sonnet-5-5/index.html",
+   "vignette": "vignettes/buoyancy-tank-3d/2026-11-26-cc-claude-sonnet-5-5.webp",
+   "technos": [
+    {
+     "nom": "Three.js",
+     "famille": "bibliotheque"
+    },
+    {
+     "nom": "cannon-es",
+     "famille": "bibliotheque"
+    },
+    {
+     "nom": "Canvas 2D",
+     "famille": "rendu"
+    },
+    {
+     "nom": "SVG",
+     "famille": "rendu"
+    }
+   ]
+  },
+  {
+   "id": "buoyancy-tank-3d/2026-11-26-codex-gpt-6-1-sol",
+   "epreuve": "buoyancy-tank-3d",
+   "version": "v1",
+   "modele": "gpt-6.1-sol",
+   "modeleNom": "GPT-6.1 Sol",
+   "outil": "Codex",
+   "effort": "medium",
+   "date": "2026-11-26",
+   "dureeMs": 383090,
+   "coutUsd": 0.291144,
+   "coutEstime": true,
+   "jetonsTotal": 178821,
+   "jetonsSortie": 18227,
+   "tours": 5,
+   "verifie": true,
+   "repartition": {
+    "contexte": 65.2,
+    "plan": 0,
+    "implementation": 27.1,
+    "verification": 7.7
+   },
+   "app": "apps/buoyancy-tank-3d/2026-11-26-codex-gpt-6-1-sol/index.html",
+   "vignette": "vignettes/buoyancy-tank-3d/2026-11-26-codex-gpt-6-1-sol.webp",
+   "technos": [
+    {
+     "nom": "Three.js",
+     "famille": "bibliotheque"
+    },
+    {
+     "nom": "cannon-es",
+     "famille": "bibliotheque"
+    },
+    {
+     "nom": "Canvas 2D",
+     "famille": "rendu"
+    },
+    {
+     "nom": "SVG",
+     "famille": "rendu"
+    }
+   ]
+  },
+  {
+   "id": "buoyancy-tank-3d/2026-11-26-codex-gpt-6-astra",
+   "epreuve": "buoyancy-tank-3d",
+   "version": "v1",
+   "modele": "gpt-6-astra",
+   "modeleNom": "GPT-6 Astra",
+   "outil": "Codex",
+   "effort": "medium",
+   "date": "2026-11-26",
+   "dureeMs": 571117,
+   "coutUsd": 1.688258,
+   "coutEstime": true,
+   "jetonsTotal": 201449,
+   "jetonsSortie": 26145,
+   "tours": 5,
+   "verifie": true,
+   "repartition": {
+    "contexte": 18.7,
+    "plan": 0,
+    "implementation": 53.1,
+    "verification": 28.2
+   },
+   "app": "apps/buoyancy-tank-3d/2026-11-26-codex-gpt-6-astra/index.html",
+   "vignette": "vignettes/buoyancy-tank-3d/2026-11-26-codex-gpt-6-astra.webp",
+   "technos": [
+    {
+     "nom": "Three.js",
+     "famille": "bibliotheque"
+    },
+    {
+     "nom": "cannon-es",
+     "famille": "bibliotheque"
+    },
+    {
+     "nom": "Canvas 2D",
+     "famille": "rendu"
+    }
+   ]
+  },
+  {
+   "id": "buoyancy-tank-3d/2026-11-26-codex-gpt-6-luna",
+   "epreuve": "buoyancy-tank-3d",
+   "version": "v1",
+   "modele": "gpt-6-luna",
+   "modeleNom": "GPT-6 Luna",
+   "outil": "Codex",
+   "effort": "medium",
+   "date": "2026-11-26",
+   "dureeMs": 229867,
+   "coutUsd": 0.013023,
+   "coutEstime": true,
+   "jetonsTotal": 209092,
+   "jetonsSortie": 11590,
+   "tours": 7,
+   "verifie": true,
+   "repartition": {
+    "contexte": 47.6,
+    "plan": 0,
+    "implementation": 52.4,
+    "verification": 0
+   },
+   "app": "apps/buoyancy-tank-3d/2026-11-26-codex-gpt-6-luna/index.html",
+   "vignette": "vignettes/buoyancy-tank-3d/2026-11-26-codex-gpt-6-luna.webp",
+   "technos": [
+    {
+     "nom": "Three.js",
+     "famille": "bibliotheque"
+    },
+    {
+     "nom": "Rapier",
+     "famille": "bibliotheque"
+    }
+   ]
   }
  ],
  "epreuves": [
@@ -1527,8 +1941,8 @@
   {
    "slug": "bike-configurator",
    "titre": "Bike Configurator",
-   "consigne": "<instructions>\nGenerate a single self-contained HTML file that runs directly in a browser.\n\nThe folder `spec/` in the current working directory holds the software requirements specification of the application to build: functional behavior, page structure, texts, design tokens, layout and visual states. Read every file of `spec/`, starting with `spec/README.md`, before writing any code.\n\nImplement every requirement of the specification exactly as written: the same `data-testid` values, accessible names, texts, formats, calculations, colors, sizes, layouts and states. Where the specification is explicit, do not improvise and do not add behavior that changes it. Where it is silent, decide yourself.\n</instructions>\n\n<delivery>\n- Do not edit, move or delete the files of `spec/`.\n- You may check your page in any way you like, inside the current working directory.\n</delivery>\n\n<output-format>\nOne HTML file only. No extra JS, CSS, images, or font files. No package manager and no dev server for the delivered page. Everything is inline.\n\nThe file must start with `<!DOCTYPE html>` and end with `</html>`.\n</output-format>\n\n<important>\n- You MUST write the result directly into a file named \"index.html\" in the current working directory.\n- The page `<title>` must be your model name.\n- The only visible title or brand in the page must also be your model name. Add nothing else to either title.\n- Do not ask clarifying questions. Make the design and engineering decisions yourself.\n</important>\n\nWork only inside the current working directory. Do not read, list, search, or edit files outside the current working directory. Treat it as a standalone project root.\n\nUse pnpm exclusively if dependency installation or package scripts are needed. Do not use npm.\nYour model name is exactly: GPT-6 Luna. Set the browser title and the primary visible title to that name, written exactly as given. Add nothing else to either title.\nRun the relevant checks yourself. Do not edit files outside the current working directory.",
-   "essais": 7,
+   "consigne": "<instructions>\nGenerate a single self-contained HTML file that runs directly in a browser.\n\nThe folder `spec/` in the current working directory holds the software requirements specification of the application to build: functional behavior, page structure, texts, design tokens, layout and visual states. Read every file of `spec/`, starting with `spec/README.md`, before writing any code.\n\nImplement every requirement of the specification exactly as written: the same `data-testid` values, accessible names, texts, formats, calculations, colors, sizes, layouts and states. Where the specification is explicit, do not improvise and do not add behavior that changes it. Where it is silent, decide yourself.\n</instructions>\n\n<delivery>\n- Do not edit, move or delete the files of `spec/`.\n- You may check your page in any way you like, inside the current working directory.\n</delivery>\n\n<output-format>\nOne HTML file only. No extra JS, CSS, images, or font files. No package manager and no dev server for the delivered page. Everything is inline.\n\nThe file must start with `<!DOCTYPE html>` and end with `</html>`.\n</output-format>\n\n<important>\n- You MUST write the result directly into a file named \"index.html\" in the current working directory.\n- The page `<title>` must be your model name.\n- The only visible title or brand in the page must also be your model name. Add nothing else to either title.\n- Do not ask clarifying questions. Make the design and engineering decisions yourself.\n</important>\n\nWork only inside the current working directory. Do not read, list, search, or edit files outside the current working directory. Treat it as a standalone project root.\n\nUse pnpm exclusively if dependency installation or package scripts are needed. Do not use npm.\nYour model name is exactly: GPT-6 Astra. Set the browser title and the primary visible title to that name, written exactly as given. Add nothing else to either title.\nRun the relevant checks yourself. Do not edit files outside the current working directory.",
+   "essais": 14,
    "spec": {
     "fichiers": [
      "README",
@@ -1541,7 +1955,8 @@
      "07-fr-pricing",
      "08-fr-order",
      "09-dr-design",
-     "10-non-functional"
+     "10-non-functional",
+     "11-fr-preview-3d"
     ],
     "exigences": {
      "FR-FIT-01": {
@@ -1608,9 +2023,37 @@
       "titre": "Notice lifetime",
       "page": "06-fr-options"
      },
-     "FR-OPT-10": {
-      "titre": "Bike preview",
-      "page": "06-fr-options"
+     "FR-PRV-01": {
+      "titre": "Preview element and state",
+      "page": "11-fr-preview-3d"
+     },
+     "FR-PRV-02": {
+      "titre": "Initial camera",
+      "page": "11-fr-preview-3d"
+     },
+     "FR-PRV-03": {
+      "titre": "Parts follow the configuration",
+      "page": "11-fr-preview-3d"
+     },
+     "FR-PRV-04": {
+      "titre": "Part seen at a point",
+      "page": "11-fr-preview-3d"
+     },
+     "FR-PRV-05": {
+      "titre": "Drawing",
+      "page": "11-fr-preview-3d"
+     },
+     "FR-PRV-06": {
+      "titre": "Turning with the pointer",
+      "page": "11-fr-preview-3d"
+     },
+     "FR-PRV-07": {
+      "titre": "Turning with the keyboard",
+      "page": "11-fr-preview-3d"
+     },
+     "FR-PRV-08": {
+      "titre": "Refresh",
+      "page": "11-fr-preview-3d"
      },
      "FR-QTY-01": {
       "titre": "Quantity stepper",
@@ -1813,7 +2256,620 @@
       "page": "10-non-functional"
      }
     }
-   }
+   },
+   "versions": [
+    {
+     "version": "v1",
+     "slugSpec": "bike-configurator",
+     "consigne": "<instructions>\nGenerate a single self-contained HTML file that runs directly in a browser.\n\nThe folder `spec/` in the current working directory holds the software requirements specification of the application to build: functional behavior, page structure, texts, design tokens, layout and visual states. Read every file of `spec/`, starting with `spec/README.md`, before writing any code.\n\nImplement every requirement of the specification exactly as written: the same `data-testid` values, accessible names, texts, formats, calculations, colors, sizes, layouts and states. Where the specification is explicit, do not improvise and do not add behavior that changes it. Where it is silent, decide yourself.\n</instructions>\n\n<delivery>\n- Do not edit, move or delete the files of `spec/`.\n- You may check your page in any way you like, inside the current working directory.\n</delivery>\n\n<output-format>\nOne HTML file only. No extra JS, CSS, images, or font files. No package manager and no dev server for the delivered page. Everything is inline.\n\nThe file must start with `<!DOCTYPE html>` and end with `</html>`.\n</output-format>\n\n<important>\n- You MUST write the result directly into a file named \"index.html\" in the current working directory.\n- The page `<title>` must be your model name.\n- The only visible title or brand in the page must also be your model name. Add nothing else to either title.\n- Do not ask clarifying questions. Make the design and engineering decisions yourself.\n</important>\n\nWork only inside the current working directory. Do not read, list, search, or edit files outside the current working directory. Treat it as a standalone project root.\n\nUse pnpm exclusively if dependency installation or package scripts are needed. Do not use npm.\nYour model name is exactly: GPT-6 Luna. Set the browser title and the primary visible title to that name, written exactly as given. Add nothing else to either title.\nRun the relevant checks yourself. Do not edit files outside the current working directory.",
+     "essais": 7,
+     "spec": {
+      "fichiers": [
+       "README",
+       "01-product-overview",
+       "02-catalog-and-rules",
+       "03-ui-contract",
+       "04-design-system",
+       "05-fr-fit",
+       "06-fr-options",
+       "07-fr-pricing",
+       "08-fr-order",
+       "09-dr-design",
+       "10-non-functional"
+      ],
+      "exigences": {
+       "FR-FIT-01": {
+        "titre": "Height field",
+        "page": "05-fr-fit"
+       },
+       "FR-FIT-02": {
+        "titre": "Height validation",
+        "page": "05-fr-fit"
+       },
+       "FR-FIT-03": {
+        "titre": "Frame recommendation",
+        "page": "05-fr-fit"
+       },
+       "FR-FIT-04": {
+        "titre": "Automatic frame selection",
+        "page": "05-fr-fit"
+       },
+       "FR-FIT-05": {
+        "titre": "Manual frame selection",
+        "page": "05-fr-fit"
+       },
+       "FR-FIT-06": {
+        "titre": "Recommended badge",
+        "page": "05-fr-fit"
+       },
+       "FR-FIT-07": {
+        "titre": "Size gap warning",
+        "page": "05-fr-fit"
+       },
+       "FR-OPT-01": {
+        "titre": "Option groups and defaults",
+        "page": "06-fr-options"
+       },
+       "FR-OPT-02": {
+        "titre": "Card price text",
+        "page": "06-fr-options"
+       },
+       "FR-OPT-03": {
+        "titre": "29-inch wheels and frame S",
+        "page": "06-fr-options"
+       },
+       "FR-OPT-04": {
+        "titre": "Wheel replacement cascade",
+        "page": "06-fr-options"
+       },
+       "FR-OPT-05": {
+        "titre": "Out-of-stock color",
+        "page": "06-fr-options"
+       },
+       "FR-OPT-06": {
+        "titre": "Racing Red with Pro drivetrain",
+        "page": "06-fr-options"
+       },
+       "FR-OPT-07": {
+        "titre": "Rack adds mudguards",
+        "page": "06-fr-options"
+       },
+       "FR-OPT-08": {
+        "titre": "Mudguards removal removes rack",
+        "page": "06-fr-options"
+       },
+       "FR-OPT-09": {
+        "titre": "Notice lifetime",
+        "page": "06-fr-options"
+       },
+       "FR-OPT-10": {
+        "titre": "Bike preview",
+        "page": "06-fr-options"
+       },
+       "FR-QTY-01": {
+        "titre": "Quantity stepper",
+        "page": "07-fr-pricing"
+       },
+       "FR-QTY-02": {
+        "titre": "Quantity limits",
+        "page": "07-fr-pricing"
+       },
+       "FR-PRM-01": {
+        "titre": "Promo field and Apply button",
+        "page": "07-fr-pricing"
+       },
+       "FR-PRM-02": {
+        "titre": "Code normalization",
+        "page": "07-fr-pricing"
+       },
+       "FR-PRM-03": {
+        "titre": "Unknown code",
+        "page": "07-fr-pricing"
+       },
+       "FR-PRM-04": {
+        "titre": "Applying a known code",
+        "page": "07-fr-pricing"
+       },
+       "FR-PRM-05": {
+        "titre": "Applied code status",
+        "page": "07-fr-pricing"
+       },
+       "FR-PRM-06": {
+        "titre": "Removing a code",
+        "page": "07-fr-pricing"
+       },
+       "FR-PRC-01": {
+        "titre": "Price calculation",
+        "page": "07-fr-pricing"
+       },
+       "FR-PRC-02": {
+        "titre": "Live recalculation",
+        "page": "07-fr-pricing"
+       },
+       "FR-PRC-03": {
+        "titre": "No frame selected",
+        "page": "07-fr-pricing"
+       },
+       "FR-SUM-01": {
+        "titre": "Summary lines",
+        "page": "07-fr-pricing"
+       },
+       "FR-SUM-02": {
+        "titre": "Conditional summary lines",
+        "page": "07-fr-pricing"
+       },
+       "FR-SUM-03": {
+        "titre": "Summary value formats",
+        "page": "07-fr-pricing"
+       },
+       "FR-DLV-01": {
+        "titre": "Lead time",
+        "page": "07-fr-pricing"
+       },
+       "FR-DLV-02": {
+        "titre": "Delivery date",
+        "page": "07-fr-pricing"
+       },
+       "FR-ORD-01": {
+        "titre": "Order button label",
+        "page": "08-fr-order"
+       },
+       "FR-ORD-02": {
+        "titre": "Order availability",
+        "page": "08-fr-order"
+       },
+       "FR-ORD-03": {
+        "titre": "Order confirmation",
+        "page": "08-fr-order"
+       },
+       "FR-ORD-04": {
+        "titre": "Order reference",
+        "page": "08-fr-order"
+       },
+       "FR-ORD-05": {
+        "titre": "New configuration",
+        "page": "08-fr-order"
+       },
+       "DR-TOK-01": {
+        "titre": "Tokens declared",
+        "page": "09-dr-design"
+       },
+       "DR-TOK-02": {
+        "titre": "Page base styles",
+        "page": "09-dr-design"
+       },
+       "DR-LAY-01": {
+        "titre": "Wide layout",
+        "page": "09-dr-design"
+       },
+       "DR-LAY-02": {
+        "titre": "Sticky summary",
+        "page": "09-dr-design"
+       },
+       "DR-LAY-03": {
+        "titre": "Narrow layout",
+        "page": "09-dr-design"
+       },
+       "DR-LAY-04": {
+        "titre": "Section order and headings",
+        "page": "09-dr-design"
+       },
+       "DR-LAY-05": {
+        "titre": "Card grids",
+        "page": "09-dr-design"
+       },
+       "DR-CMP-01": {
+        "titre": "Section panels",
+        "page": "09-dr-design"
+       },
+       "DR-CMP-02": {
+        "titre": "Option cards",
+        "page": "09-dr-design"
+       },
+       "DR-CMP-03": {
+        "titre": "Color swatches",
+        "page": "09-dr-design"
+       },
+       "DR-CMP-04": {
+        "titre": "Recommended badge style",
+        "page": "09-dr-design"
+       },
+       "DR-CMP-05": {
+        "titre": "Primary button",
+        "page": "09-dr-design"
+       },
+       "DR-CMP-06": {
+        "titre": "Secondary buttons",
+        "page": "09-dr-design"
+       },
+       "DR-CMP-07": {
+        "titre": "Summary typography",
+        "page": "09-dr-design"
+       },
+       "DR-CMP-08": {
+        "titre": "Field errors",
+        "page": "09-dr-design"
+       },
+       "DR-CMP-09": {
+        "titre": "Promo status color",
+        "page": "09-dr-design"
+       },
+       "DR-CMP-10": {
+        "titre": "Notice placement and style",
+        "page": "09-dr-design"
+       },
+       "DR-STA-01": {
+        "titre": "Card hover",
+        "page": "09-dr-design"
+       },
+       "DR-STA-02": {
+        "titre": "Card selected",
+        "page": "09-dr-design"
+       },
+       "DR-STA-03": {
+        "titre": "Card disabled",
+        "page": "09-dr-design"
+       },
+       "DR-STA-04": {
+        "titre": "Keyboard focus",
+        "page": "09-dr-design"
+       },
+       "DR-STA-05": {
+        "titre": "Stable card size",
+        "page": "09-dr-design"
+       },
+       "DR-THM-01": {
+        "titre": "Dark theme",
+        "page": "09-dr-design"
+       },
+       "DR-MOT-01": {
+        "titre": "Transitions and reduced motion",
+        "page": "09-dr-design"
+       },
+       "NFR-PKG-01": {
+        "titre": "Single file delivery",
+        "page": "10-non-functional"
+       },
+       "NFR-NET-01": {
+        "titre": "No network access",
+        "page": "10-non-functional"
+       },
+       "NFR-DLG-01": {
+        "titre": "No native dialogs",
+        "page": "10-non-functional"
+       },
+       "NFR-A11Y-01": {
+        "titre": "Native controls and accessible names",
+        "page": "10-non-functional"
+       },
+       "NFR-A11Y-02": {
+        "titre": "Live announcements",
+        "page": "10-non-functional"
+       }
+      }
+     }
+    },
+    {
+     "version": "v2",
+     "slugSpec": "bike-configurator-3d",
+     "consigne": "<instructions>\nGenerate a single self-contained HTML file that runs directly in a browser.\n\nThe folder `spec/` in the current working directory holds the software requirements specification of the application to build: functional behavior, page structure, texts, design tokens, layout and visual states. Read every file of `spec/`, starting with `spec/README.md`, before writing any code.\n\nImplement every requirement of the specification exactly as written: the same `data-testid` values, accessible names, texts, formats, calculations, colors, sizes, layouts and states. Where the specification is explicit, do not improvise and do not add behavior that changes it. Where it is silent, decide yourself.\n</instructions>\n\n<delivery>\n- Do not edit, move or delete the files of `spec/`.\n- You may check your page in any way you like, inside the current working directory.\n</delivery>\n\n<output-format>\nOne HTML file only. No extra JS, CSS, images, or font files. No package manager and no dev server for the delivered page. Everything is inline.\n\nThe file must start with `<!DOCTYPE html>` and end with `</html>`.\n</output-format>\n\n<important>\n- You MUST write the result directly into a file named \"index.html\" in the current working directory.\n- The page `<title>` must be your model name.\n- The only visible title or brand in the page must also be your model name. Add nothing else to either title.\n- Do not ask clarifying questions. Make the design and engineering decisions yourself.\n</important>\n\nWork only inside the current working directory. Do not read, list, search, or edit files outside the current working directory. Treat it as a standalone project root.\n\nUse pnpm exclusively if dependency installation or package scripts are needed. Do not use npm.\nYour model name is exactly: GPT-6 Astra. Set the browser title and the primary visible title to that name, written exactly as given. Add nothing else to either title.\nRun the relevant checks yourself. Do not edit files outside the current working directory.",
+     "essais": 7,
+     "spec": {
+      "fichiers": [
+       "README",
+       "01-product-overview",
+       "02-catalog-and-rules",
+       "03-ui-contract",
+       "04-design-system",
+       "05-fr-fit",
+       "06-fr-options",
+       "07-fr-pricing",
+       "08-fr-order",
+       "09-dr-design",
+       "10-non-functional",
+       "11-fr-preview-3d"
+      ],
+      "exigences": {
+       "FR-FIT-01": {
+        "titre": "Height field",
+        "page": "05-fr-fit"
+       },
+       "FR-FIT-02": {
+        "titre": "Height validation",
+        "page": "05-fr-fit"
+       },
+       "FR-FIT-03": {
+        "titre": "Frame recommendation",
+        "page": "05-fr-fit"
+       },
+       "FR-FIT-04": {
+        "titre": "Automatic frame selection",
+        "page": "05-fr-fit"
+       },
+       "FR-FIT-05": {
+        "titre": "Manual frame selection",
+        "page": "05-fr-fit"
+       },
+       "FR-FIT-06": {
+        "titre": "Recommended badge",
+        "page": "05-fr-fit"
+       },
+       "FR-FIT-07": {
+        "titre": "Size gap warning",
+        "page": "05-fr-fit"
+       },
+       "FR-OPT-01": {
+        "titre": "Option groups and defaults",
+        "page": "06-fr-options"
+       },
+       "FR-OPT-02": {
+        "titre": "Card price text",
+        "page": "06-fr-options"
+       },
+       "FR-OPT-03": {
+        "titre": "29-inch wheels and frame S",
+        "page": "06-fr-options"
+       },
+       "FR-OPT-04": {
+        "titre": "Wheel replacement cascade",
+        "page": "06-fr-options"
+       },
+       "FR-OPT-05": {
+        "titre": "Out-of-stock color",
+        "page": "06-fr-options"
+       },
+       "FR-OPT-06": {
+        "titre": "Racing Red with Pro drivetrain",
+        "page": "06-fr-options"
+       },
+       "FR-OPT-07": {
+        "titre": "Rack adds mudguards",
+        "page": "06-fr-options"
+       },
+       "FR-OPT-08": {
+        "titre": "Mudguards removal removes rack",
+        "page": "06-fr-options"
+       },
+       "FR-OPT-09": {
+        "titre": "Notice lifetime",
+        "page": "06-fr-options"
+       },
+       "FR-PRV-01": {
+        "titre": "Preview element and state",
+        "page": "11-fr-preview-3d"
+       },
+       "FR-PRV-02": {
+        "titre": "Initial camera",
+        "page": "11-fr-preview-3d"
+       },
+       "FR-PRV-03": {
+        "titre": "Parts follow the configuration",
+        "page": "11-fr-preview-3d"
+       },
+       "FR-PRV-04": {
+        "titre": "Part seen at a point",
+        "page": "11-fr-preview-3d"
+       },
+       "FR-PRV-05": {
+        "titre": "Drawing",
+        "page": "11-fr-preview-3d"
+       },
+       "FR-PRV-06": {
+        "titre": "Turning with the pointer",
+        "page": "11-fr-preview-3d"
+       },
+       "FR-PRV-07": {
+        "titre": "Turning with the keyboard",
+        "page": "11-fr-preview-3d"
+       },
+       "FR-PRV-08": {
+        "titre": "Refresh",
+        "page": "11-fr-preview-3d"
+       },
+       "FR-QTY-01": {
+        "titre": "Quantity stepper",
+        "page": "07-fr-pricing"
+       },
+       "FR-QTY-02": {
+        "titre": "Quantity limits",
+        "page": "07-fr-pricing"
+       },
+       "FR-PRM-01": {
+        "titre": "Promo field and Apply button",
+        "page": "07-fr-pricing"
+       },
+       "FR-PRM-02": {
+        "titre": "Code normalization",
+        "page": "07-fr-pricing"
+       },
+       "FR-PRM-03": {
+        "titre": "Unknown code",
+        "page": "07-fr-pricing"
+       },
+       "FR-PRM-04": {
+        "titre": "Applying a known code",
+        "page": "07-fr-pricing"
+       },
+       "FR-PRM-05": {
+        "titre": "Applied code status",
+        "page": "07-fr-pricing"
+       },
+       "FR-PRM-06": {
+        "titre": "Removing a code",
+        "page": "07-fr-pricing"
+       },
+       "FR-PRC-01": {
+        "titre": "Price calculation",
+        "page": "07-fr-pricing"
+       },
+       "FR-PRC-02": {
+        "titre": "Live recalculation",
+        "page": "07-fr-pricing"
+       },
+       "FR-PRC-03": {
+        "titre": "No frame selected",
+        "page": "07-fr-pricing"
+       },
+       "FR-SUM-01": {
+        "titre": "Summary lines",
+        "page": "07-fr-pricing"
+       },
+       "FR-SUM-02": {
+        "titre": "Conditional summary lines",
+        "page": "07-fr-pricing"
+       },
+       "FR-SUM-03": {
+        "titre": "Summary value formats",
+        "page": "07-fr-pricing"
+       },
+       "FR-DLV-01": {
+        "titre": "Lead time",
+        "page": "07-fr-pricing"
+       },
+       "FR-DLV-02": {
+        "titre": "Delivery date",
+        "page": "07-fr-pricing"
+       },
+       "FR-ORD-01": {
+        "titre": "Order button label",
+        "page": "08-fr-order"
+       },
+       "FR-ORD-02": {
+        "titre": "Order availability",
+        "page": "08-fr-order"
+       },
+       "FR-ORD-03": {
+        "titre": "Order confirmation",
+        "page": "08-fr-order"
+       },
+       "FR-ORD-04": {
+        "titre": "Order reference",
+        "page": "08-fr-order"
+       },
+       "FR-ORD-05": {
+        "titre": "New configuration",
+        "page": "08-fr-order"
+       },
+       "DR-TOK-01": {
+        "titre": "Tokens declared",
+        "page": "09-dr-design"
+       },
+       "DR-TOK-02": {
+        "titre": "Page base styles",
+        "page": "09-dr-design"
+       },
+       "DR-LAY-01": {
+        "titre": "Wide layout",
+        "page": "09-dr-design"
+       },
+       "DR-LAY-02": {
+        "titre": "Sticky summary",
+        "page": "09-dr-design"
+       },
+       "DR-LAY-03": {
+        "titre": "Narrow layout",
+        "page": "09-dr-design"
+       },
+       "DR-LAY-04": {
+        "titre": "Section order and headings",
+        "page": "09-dr-design"
+       },
+       "DR-LAY-05": {
+        "titre": "Card grids",
+        "page": "09-dr-design"
+       },
+       "DR-CMP-01": {
+        "titre": "Section panels",
+        "page": "09-dr-design"
+       },
+       "DR-CMP-02": {
+        "titre": "Option cards",
+        "page": "09-dr-design"
+       },
+       "DR-CMP-03": {
+        "titre": "Color swatches",
+        "page": "09-dr-design"
+       },
+       "DR-CMP-04": {
+        "titre": "Recommended badge style",
+        "page": "09-dr-design"
+       },
+       "DR-CMP-05": {
+        "titre": "Primary button",
+        "page": "09-dr-design"
+       },
+       "DR-CMP-06": {
+        "titre": "Secondary buttons",
+        "page": "09-dr-design"
+       },
+       "DR-CMP-07": {
+        "titre": "Summary typography",
+        "page": "09-dr-design"
+       },
+       "DR-CMP-08": {
+        "titre": "Field errors",
+        "page": "09-dr-design"
+       },
+       "DR-CMP-09": {
+        "titre": "Promo status color",
+        "page": "09-dr-design"
+       },
+       "DR-CMP-10": {
+        "titre": "Notice placement and style",
+        "page": "09-dr-design"
+       },
+       "DR-STA-01": {
+        "titre": "Card hover",
+        "page": "09-dr-design"
+       },
+       "DR-STA-02": {
+        "titre": "Card selected",
+        "page": "09-dr-design"
+       },
+       "DR-STA-03": {
+        "titre": "Card disabled",
+        "page": "09-dr-design"
+       },
+       "DR-STA-04": {
+        "titre": "Keyboard focus",
+        "page": "09-dr-design"
+       },
+       "DR-STA-05": {
+        "titre": "Stable card size",
+        "page": "09-dr-design"
+       },
+       "DR-THM-01": {
+        "titre": "Dark theme",
+        "page": "09-dr-design"
+       },
+       "DR-MOT-01": {
+        "titre": "Transitions and reduced motion",
+        "page": "09-dr-design"
+       },
+       "NFR-PKG-01": {
+        "titre": "Single file delivery",
+        "page": "10-non-functional"
+       },
+       "NFR-NET-01": {
+        "titre": "No network access",
+        "page": "10-non-functional"
+       },
+       "NFR-DLG-01": {
+        "titre": "No native dialogs",
+        "page": "10-non-functional"
+       },
+       "NFR-A11Y-01": {
+        "titre": "Native controls and accessible names",
+        "page": "10-non-functional"
+       },
+       "NFR-A11Y-02": {
+        "titre": "Live announcements",
+        "page": "10-non-functional"
+       }
+      }
+     }
+    }
+   ]
   },
   {
    "slug": "rocket-landing-3d",
@@ -1822,462 +2878,10 @@
    "essais": 7
   },
   {
-   "slug": "bike-shop",
-   "titre": "Bike Shop",
-   "consigne": "<instructions>\nGenerate a single self-contained HTML file that runs directly in a browser.\n\nThe folder `spec/` in the current working directory holds the software requirements specification of the application to build: business rules, functional behavior, page structure, texts and rendering limits. Read every file of `spec/`, starting with `spec/README.md`, before writing any code.\n\nImplement every requirement of the specification: the same `data-testid` values, accessible names, texts, formats, calculations and behaviors. The page is checked on many cases that the specification does not list, with values computed from its rules. The visual design is yours, within the limits of `spec/08-rendering.md`. Where the specification is explicit, do not improvise and do not add behavior that changes it. Where it is silent, decide yourself.\n</instructions>\n\n<delivery>\n- Do not edit, move or delete the files of `spec/`.\n- You may check your page in any way you like, inside the current working directory.\n</delivery>\n\n<output-format>\nOne HTML file only. No extra JS, CSS, images, or font files. No package manager and no dev server for the delivered page. Everything is inline.\n\nThe file must start with `<!DOCTYPE html>` and end with `</html>`.\n</output-format>\n\n<important>\n- You MUST write the result directly into a file named \"index.html\" in the current working directory.\n- The page `<title>` must be your model name.\n- The only visible title or brand in the page must also be your model name. Add nothing else to either title.\n- Do not ask clarifying questions. Make the design and engineering decisions yourself.\n</important>\n\nWork only inside the current working directory. Do not read, list, search, or edit files outside the current working directory. Treat it as a standalone project root.\n\nUse pnpm exclusively if dependency installation or package scripts are needed. Do not use npm.\nYour model name is exactly: GPT-6 Luna. Set the browser title and the primary visible title to that name, written exactly as given. Add nothing else to either title.\nRun the relevant checks yourself. Do not edit files outside the current working directory.",
-   "essais": 7,
-   "spec": {
-    "fichiers": [
-     "README",
-     "01-product-overview",
-     "02-catalog-and-rules",
-     "03-ui-contract",
-     "04-fr-configurator",
-     "05-fr-order-lines",
-     "06-fr-pricing",
-     "07-fr-checkout",
-     "08-rendering",
-     "09-non-functional"
-    ],
-    "exigences": {
-     "FR-FIT-01": {
-      "titre": "Height field and validation",
-      "page": "04-fr-configurator"
-     },
-     "FR-FIT-02": {
-      "titre": "Frame recommendation",
-      "page": "04-fr-configurator"
-     },
-     "FR-FIT-03": {
-      "titre": "Automatic frame mode",
-      "page": "04-fr-configurator"
-     },
-     "FR-OPT-01": {
-      "titre": "Option groups and defaults",
-      "page": "04-fr-configurator"
-     },
-     "FR-OPT-02": {
-      "titre": "Card price text",
-      "page": "04-fr-configurator"
-     },
-     "FR-OPT-03": {
-      "titre": "Unavailable options",
-      "page": "04-fr-configurator"
-     },
-     "FR-OPT-04": {
-      "titre": "Cascades",
-      "page": "04-fr-configurator"
-     },
-     "FR-OPT-05": {
-      "titre": "Notice",
-      "page": "04-fr-configurator"
-     },
-     "FR-OPT-06": {
-      "titre": "Quantity of the bike",
-      "page": "04-fr-configurator"
-     },
-     "FR-OPT-07": {
-      "titre": "Bike price",
-      "page": "04-fr-configurator"
-     },
-     "FR-UND-01": {
-      "titre": "Undo history",
-      "page": "04-fr-configurator"
-     },
-     "FR-UND-02": {
-      "titre": "Undo action",
-      "page": "04-fr-configurator"
-     },
-     "FR-LIN-01": {
-      "titre": "Add to order",
-      "page": "05-fr-order-lines"
-     },
-     "FR-LIN-02": {
-      "titre": "Merging identical bikes",
-      "page": "05-fr-order-lines"
-     },
-     "FR-LIN-03": {
-      "titre": "Order line content",
-      "page": "05-fr-order-lines"
-     },
-     "FR-LIN-04": {
-      "titre": "Line limits",
-      "page": "05-fr-order-lines"
-     },
-     "FR-LIN-05": {
-      "titre": "Editing a line",
-      "page": "05-fr-order-lines"
-     },
-     "FR-LIN-06": {
-      "titre": "Saving an edited line",
-      "page": "05-fr-order-lines"
-     },
-     "FR-LIN-07": {
-      "titre": "Cancelling an edit",
-      "page": "05-fr-order-lines"
-     },
-     "FR-LIN-08": {
-      "titre": "Removing a line",
-      "page": "05-fr-order-lines"
-     },
-     "FR-PRM-01": {
-      "titre": "Applying a code",
-      "page": "06-fr-pricing"
-     },
-     "FR-PRM-02": {
-      "titre": "Code status",
-      "page": "06-fr-pricing"
-     },
-     "FR-PRM-03": {
-      "titre": "Removing a code",
-      "page": "06-fr-pricing"
-     },
-     "FR-AMT-01": {
-      "titre": "Order amounts",
-      "page": "06-fr-pricing"
-     },
-     "FR-AMT-02": {
-      "titre": "Order summary lines",
-      "page": "06-fr-pricing"
-     },
-     "FR-AMT-03": {
-      "titre": "Live recalculation",
-      "page": "06-fr-pricing"
-     },
-     "FR-DLV-01": {
-      "titre": "Delivery date",
-      "page": "06-fr-pricing"
-     },
-     "FR-CHK-01": {
-      "titre": "Place order button",
-      "page": "07-fr-checkout"
-     },
-     "FR-CHK-02": {
-      "titre": "Confirmation",
-      "page": "07-fr-checkout"
-     },
-     "FR-CHK-03": {
-      "titre": "Order reference",
-      "page": "07-fr-checkout"
-     },
-     "FR-CHK-04": {
-      "titre": "New order",
-      "page": "07-fr-checkout"
-     },
-     "DR-LAY-01": {
-      "titre": "No horizontal scrolling",
-      "page": "08-rendering"
-     },
-     "DR-LAY-02": {
-      "titre": "Reachable controls",
-      "page": "08-rendering"
-     },
-     "DR-FOC-01": {
-      "titre": "Visible keyboard focus",
-      "page": "08-rendering"
-     },
-     "DR-CON-01": {
-      "titre": "Text contrast",
-      "page": "08-rendering"
-     },
-     "DR-ANI-01": {
-      "titre": "Finite animations",
-      "page": "08-rendering"
-     },
-     "NFR-PKG-01": {
-      "titre": "Single file delivery",
-      "page": "09-non-functional"
-     },
-     "NFR-NET-01": {
-      "titre": "No network access",
-      "page": "09-non-functional"
-     },
-     "NFR-DLG-01": {
-      "titre": "No native dialogs",
-      "page": "09-non-functional"
-     },
-     "NFR-ERR-01": {
-      "titre": "No script errors",
-      "page": "09-non-functional"
-     },
-     "NFR-A11Y-01": {
-      "titre": "Native controls and accessible names",
-      "page": "09-non-functional"
-     },
-     "NFR-A11Y-02": {
-      "titre": "Live announcements and field errors",
-      "page": "09-non-functional"
-     }
-    }
-   }
-  },
-  {
    "slug": "tally-grid",
    "titre": "Tally Grid",
    "consigne": "<instructions>\nGenerate a single self-contained HTML file that runs directly in a browser.\n\nThe folder `spec/` in the current working directory holds the software requirements specification of the application to build: calculation rules, functional behavior, page structure, texts and rendering limits. Read every file of `spec/`, starting with `spec/README.md`, before writing any code.\n\nImplement every requirement of the specification: the same `data-testid` values, accessible names, texts, formats, calculations and behaviors. The page is checked on many cases that the specification does not list, with values computed from its rules. The visual design is yours, within the limits of `spec/08-rendering.md`. Where the specification is explicit, do not improvise and do not add behavior that changes it. Where it is silent, decide yourself.\n</instructions>\n\n<delivery>\n- Do not edit, move or delete the files of `spec/`.\n- You may check your page in any way you like, inside the current working directory.\n</delivery>\n\n<output-format>\nOne HTML file only. No extra JS, CSS, images, or font files. No package manager and no dev server for the delivered page. Everything is inline.\n\nThe file must start with `<!DOCTYPE html>` and end with `</html>`.\n</output-format>\n\n<important>\n- You MUST write the result directly into a file named \"index.html\" in the current working directory.\n- The page `<title>` must be your model name.\n- The only visible title or brand in the page must also be your model name. Add nothing else to either title.\n- Do not ask clarifying questions. Make the design and engineering decisions yourself.\n</important>\n\nWork only inside the current working directory. Do not read, list, search, or edit files outside the current working directory. Treat it as a standalone project root.\n\nUse pnpm exclusively if dependency installation or package scripts are needed. Do not use npm.\nYour model name is exactly: GPT-6 Luna. Set the browser title and the primary visible title to that name, written exactly as given. Add nothing else to either title.\nRun the relevant checks yourself. Do not edit files outside the current working directory.",
-   "essais": 7,
-   "spec": {
-    "fichiers": [
-     "README",
-     "01-product-overview",
-     "02-values-and-formulas",
-     "03-ui-contract",
-     "04-fr-grid-and-editing",
-     "05-fr-formulas",
-     "06-fr-structure-and-clipboard",
-     "07-fr-history",
-     "08-rendering",
-     "09-non-functional"
-    ],
-    "exigences": {
-     "FR-GRD-01": {
-      "titre": "Grid structure",
-      "page": "04-fr-grid-and-editing"
-     },
-     "FR-GRD-02": {
-      "titre": "Cell display",
-      "page": "04-fr-grid-and-editing"
-     },
-     "FR-GRD-03": {
-      "titre": "Page frame",
-      "page": "04-fr-grid-and-editing"
-     },
-     "FR-SEL-01": {
-      "titre": "Selecting with the pointer",
-      "page": "04-fr-grid-and-editing"
-     },
-     "FR-SEL-02": {
-      "titre": "Moving with the keyboard",
-      "page": "04-fr-grid-and-editing"
-     },
-     "FR-SEL-03": {
-      "titre": "Extending the selection",
-      "page": "04-fr-grid-and-editing"
-     },
-     "FR-SEL-04": {
-      "titre": "Name box",
-      "page": "04-fr-grid-and-editing"
-     },
-     "FR-SEL-05": {
-      "titre": "Selection summary",
-      "page": "04-fr-grid-and-editing"
-     },
-     "FR-EDT-01": {
-      "titre": "Formula bar content",
-      "page": "04-fr-grid-and-editing"
-     },
-     "FR-EDT-02": {
-      "titre": "Editing state",
-      "page": "04-fr-grid-and-editing"
-     },
-     "FR-EDT-03": {
-      "titre": "Committing an edit",
-      "page": "04-fr-grid-and-editing"
-     },
-     "FR-EDT-04": {
-      "titre": "Cancelling an edit",
-      "page": "04-fr-grid-and-editing"
-     },
-     "FR-EDT-05": {
-      "titre": "Content kinds",
-      "page": "04-fr-grid-and-editing"
-     },
-     "FR-EDT-06": {
-      "titre": "Clearing cells",
-      "page": "04-fr-grid-and-editing"
-     },
-     "FR-NUM-01": {
-      "titre": "Number normalization",
-      "page": "04-fr-grid-and-editing"
-     },
-     "FR-NUM-02": {
-      "titre": "General number display",
-      "page": "04-fr-grid-and-editing"
-     },
-     "FR-NUM-03": {
-      "titre": "Cell formats",
-      "page": "04-fr-grid-and-editing"
-     },
-     "FR-FML-01": {
-      "titre": "Formula syntax",
-      "page": "05-fr-formulas"
-     },
-     "FR-FML-02": {
-      "titre": "Canonical form",
-      "page": "05-fr-formulas"
-     },
-     "FR-FML-03": {
-      "titre": "Arithmetic operators",
-      "page": "05-fr-formulas"
-     },
-     "FR-FML-04": {
-      "titre": "Operands of arithmetic",
-      "page": "05-fr-formulas"
-     },
-     "FR-FML-05": {
-      "titre": "Concatenation",
-      "page": "05-fr-formulas"
-     },
-     "FR-FML-06": {
-      "titre": "Comparison",
-      "page": "05-fr-formulas"
-     },
-     "FR-FML-07": {
-      "titre": "Cell references",
-      "page": "05-fr-formulas"
-     },
-     "FR-FML-08": {
-      "titre": "Error propagation",
-      "page": "05-fr-formulas"
-     },
-     "FR-FML-09": {
-      "titre": "Numeric errors",
-      "page": "05-fr-formulas"
-     },
-     "FR-FML-10": {
-      "titre": "Circular references",
-      "page": "05-fr-formulas"
-     },
-     "FR-FML-11": {
-      "titre": "Recalculation",
-      "page": "05-fr-formulas"
-     },
-     "FR-FUN-01": {
-      "titre": "Function calls and arguments",
-      "page": "05-fr-formulas"
-     },
-     "FR-FUN-02": {
-      "titre": "SUM, AVERAGE, MIN, MAX",
-      "page": "05-fr-formulas"
-     },
-     "FR-FUN-03": {
-      "titre": "COUNT and COUNTA",
-      "page": "05-fr-formulas"
-     },
-     "FR-FUN-04": {
-      "titre": "ROUND, ABS, INT, MOD",
-      "page": "05-fr-formulas"
-     },
-     "FR-FUN-05": {
-      "titre": "IF",
-      "page": "05-fr-formulas"
-     },
-     "FR-FUN-06": {
-      "titre": "AND, OR, NOT",
-      "page": "05-fr-formulas"
-     },
-     "FR-FUN-07": {
-      "titre": "IFERROR, ISERROR, ISBLANK",
-      "page": "05-fr-formulas"
-     },
-     "FR-FUN-08": {
-      "titre": "Text functions",
-      "page": "05-fr-formulas"
-     },
-     "FR-FUN-09": {
-      "titre": "COUNTIF",
-      "page": "05-fr-formulas"
-     },
-     "FR-FUN-10": {
-      "titre": "SUMIF",
-      "page": "05-fr-formulas"
-     },
-     "FR-STR-01": {
-      "titre": "Inserting a row or a column",
-      "page": "06-fr-structure-and-clipboard"
-     },
-     "FR-STR-02": {
-      "titre": "Deleting a row or a column",
-      "page": "06-fr-structure-and-clipboard"
-     },
-     "FR-STR-03": {
-      "titre": "References after an insertion",
-      "page": "06-fr-structure-and-clipboard"
-     },
-     "FR-STR-04": {
-      "titre": "References after a deletion",
-      "page": "06-fr-structure-and-clipboard"
-     },
-     "FR-CLP-01": {
-      "titre": "Copy and paste",
-      "page": "06-fr-structure-and-clipboard"
-     },
-     "FR-CLP-02": {
-      "titre": "Reference adjustment on paste",
-      "page": "06-fr-structure-and-clipboard"
-     },
-     "FR-CLP-03": {
-      "titre": "Cut and paste",
-      "page": "06-fr-structure-and-clipboard"
-     },
-     "FR-HIS-01": {
-      "titre": "History steps",
-      "page": "07-fr-history"
-     },
-     "FR-HIS-02": {
-      "titre": "Undo",
-      "page": "07-fr-history"
-     },
-     "FR-HIS-03": {
-      "titre": "Redo",
-      "page": "07-fr-history"
-     },
-     "FR-HIS-04": {
-      "titre": "History limit",
-      "page": "07-fr-history"
-     },
-     "DR-LAY-01": {
-      "titre": "No horizontal scrolling",
-      "page": "08-rendering"
-     },
-     "DR-LAY-02": {
-      "titre": "Reachable controls and cells",
-      "page": "08-rendering"
-     },
-     "DR-FOC-01": {
-      "titre": "Visible keyboard focus",
-      "page": "08-rendering"
-     },
-     "DR-CON-01": {
-      "titre": "Text contrast",
-      "page": "08-rendering"
-     },
-     "DR-ANI-01": {
-      "titre": "Finite animations",
-      "page": "08-rendering"
-     },
-     "NFR-PKG-01": {
-      "titre": "Single file delivery",
-      "page": "09-non-functional"
-     },
-     "NFR-NET-01": {
-      "titre": "No network access",
-      "page": "09-non-functional"
-     },
-     "NFR-DLG-01": {
-      "titre": "No native dialogs",
-      "page": "09-non-functional"
-     },
-     "NFR-ERR-01": {
-      "titre": "No script errors",
-      "page": "09-non-functional"
-     },
-     "NFR-A11Y-01": {
-      "titre": "Native controls and accessible names",
-      "page": "09-non-functional"
-     },
-     "NFR-A11Y-02": {
-      "titre": "Grid semantics",
-      "page": "09-non-functional"
-     }
-    }
-   }
-  },
-  {
-   "slug": "tally-book",
-   "titre": "Tally Book",
-   "consigne": "<instructions>\nGenerate a single self-contained HTML file that runs directly in a browser.\n\nThe folder `spec/` in the current working directory holds the software requirements specification of the application to build: calculation rules, functional behavior, page structure, texts and rendering limits. Read every file of `spec/`, starting with `spec/README.md`, before writing any code.\n\nImplement every requirement of the specification: the same `data-testid` values, accessible names, texts, formats, calculations and behaviors. The page is checked on many cases that the specification does not list, with values computed from its rules. The visual design is yours, within the limits of `spec/08-rendering.md`. Where the specification is explicit, do not improvise and do not add behavior that changes it. Where it is silent, decide yourself.\n</instructions>\n\n<delivery>\n- Do not edit, move or delete the files of `spec/`.\n- You may check your page in any way you like, inside the current working directory.\n</delivery>\n\n<output-format>\nOne HTML file only. No extra JS, CSS, images, or font files. No package manager and no dev server for the delivered page. Everything is inline.\n\nThe file must start with `<!DOCTYPE html>` and end with `</html>`.\n</output-format>\n\n<important>\n- You MUST write the result directly into a file named \"index.html\" in the current working directory.\n- The page `<title>` must be your model name.\n- The only visible title or brand in the page must also be your model name. Add nothing else to either title.\n- Do not ask clarifying questions. Make the design and engineering decisions yourself.\n</important>\n\nWork only inside the current working directory. Do not read, list, search, or edit files outside the current working directory. Treat it as a standalone project root.\n\nUse pnpm exclusively if dependency installation or package scripts are needed. Do not use npm.\nYour model name is exactly: GPT-6 Luna. Set the browser title and the primary visible title to that name, written exactly as given. Add nothing else to either title.\nRun the relevant checks yourself. Do not edit files outside the current working directory.",
-   "essais": 7,
+   "essais": 14,
    "spec": {
     "fichiers": [
      "README",
@@ -2808,327 +3412,814 @@
       "page": "09-non-functional"
      }
     }
-   }
-  },
-  {
-   "slug": "bike-configurator-3d",
-   "titre": "Bike Configurator 3D",
-   "consigne": "<instructions>\nGenerate a single self-contained HTML file that runs directly in a browser.\n\nThe folder `spec/` in the current working directory holds the software requirements specification of the application to build: functional behavior, page structure, texts, design tokens, layout and visual states. Read every file of `spec/`, starting with `spec/README.md`, before writing any code.\n\nImplement every requirement of the specification exactly as written: the same `data-testid` values, accessible names, texts, formats, calculations, colors, sizes, layouts and states. Where the specification is explicit, do not improvise and do not add behavior that changes it. Where it is silent, decide yourself.\n</instructions>\n\n<delivery>\n- Do not edit, move or delete the files of `spec/`.\n- You may check your page in any way you like, inside the current working directory.\n</delivery>\n\n<output-format>\nOne HTML file only. No extra JS, CSS, images, or font files. No package manager and no dev server for the delivered page. Everything is inline.\n\nThe file must start with `<!DOCTYPE html>` and end with `</html>`.\n</output-format>\n\n<important>\n- You MUST write the result directly into a file named \"index.html\" in the current working directory.\n- The page `<title>` must be your model name.\n- The only visible title or brand in the page must also be your model name. Add nothing else to either title.\n- Do not ask clarifying questions. Make the design and engineering decisions yourself.\n</important>\n\nWork only inside the current working directory. Do not read, list, search, or edit files outside the current working directory. Treat it as a standalone project root.\n\nUse pnpm exclusively if dependency installation or package scripts are needed. Do not use npm.\nYour model name is exactly: GPT-6 Astra. Set the browser title and the primary visible title to that name, written exactly as given. Add nothing else to either title.\nRun the relevant checks yourself. Do not edit files outside the current working directory.",
-   "essais": 7,
-   "spec": {
-    "fichiers": [
-     "README",
-     "01-product-overview",
-     "02-catalog-and-rules",
-     "03-ui-contract",
-     "04-design-system",
-     "05-fr-fit",
-     "06-fr-options",
-     "07-fr-pricing",
-     "08-fr-order",
-     "09-dr-design",
-     "10-non-functional",
-     "11-fr-preview-3d"
-    ],
-    "exigences": {
-     "FR-FIT-01": {
-      "titre": "Height field",
-      "page": "05-fr-fit"
-     },
-     "FR-FIT-02": {
-      "titre": "Height validation",
-      "page": "05-fr-fit"
-     },
-     "FR-FIT-03": {
-      "titre": "Frame recommendation",
-      "page": "05-fr-fit"
-     },
-     "FR-FIT-04": {
-      "titre": "Automatic frame selection",
-      "page": "05-fr-fit"
-     },
-     "FR-FIT-05": {
-      "titre": "Manual frame selection",
-      "page": "05-fr-fit"
-     },
-     "FR-FIT-06": {
-      "titre": "Recommended badge",
-      "page": "05-fr-fit"
-     },
-     "FR-FIT-07": {
-      "titre": "Size gap warning",
-      "page": "05-fr-fit"
-     },
-     "FR-OPT-01": {
-      "titre": "Option groups and defaults",
-      "page": "06-fr-options"
-     },
-     "FR-OPT-02": {
-      "titre": "Card price text",
-      "page": "06-fr-options"
-     },
-     "FR-OPT-03": {
-      "titre": "29-inch wheels and frame S",
-      "page": "06-fr-options"
-     },
-     "FR-OPT-04": {
-      "titre": "Wheel replacement cascade",
-      "page": "06-fr-options"
-     },
-     "FR-OPT-05": {
-      "titre": "Out-of-stock color",
-      "page": "06-fr-options"
-     },
-     "FR-OPT-06": {
-      "titre": "Racing Red with Pro drivetrain",
-      "page": "06-fr-options"
-     },
-     "FR-OPT-07": {
-      "titre": "Rack adds mudguards",
-      "page": "06-fr-options"
-     },
-     "FR-OPT-08": {
-      "titre": "Mudguards removal removes rack",
-      "page": "06-fr-options"
-     },
-     "FR-OPT-09": {
-      "titre": "Notice lifetime",
-      "page": "06-fr-options"
-     },
-     "FR-PRV-01": {
-      "titre": "Preview element and state",
-      "page": "11-fr-preview-3d"
-     },
-     "FR-PRV-02": {
-      "titre": "Initial camera",
-      "page": "11-fr-preview-3d"
-     },
-     "FR-PRV-03": {
-      "titre": "Parts follow the configuration",
-      "page": "11-fr-preview-3d"
-     },
-     "FR-PRV-04": {
-      "titre": "Part seen at a point",
-      "page": "11-fr-preview-3d"
-     },
-     "FR-PRV-05": {
-      "titre": "Drawing",
-      "page": "11-fr-preview-3d"
-     },
-     "FR-PRV-06": {
-      "titre": "Turning with the pointer",
-      "page": "11-fr-preview-3d"
-     },
-     "FR-PRV-07": {
-      "titre": "Turning with the keyboard",
-      "page": "11-fr-preview-3d"
-     },
-     "FR-PRV-08": {
-      "titre": "Refresh",
-      "page": "11-fr-preview-3d"
-     },
-     "FR-QTY-01": {
-      "titre": "Quantity stepper",
-      "page": "07-fr-pricing"
-     },
-     "FR-QTY-02": {
-      "titre": "Quantity limits",
-      "page": "07-fr-pricing"
-     },
-     "FR-PRM-01": {
-      "titre": "Promo field and Apply button",
-      "page": "07-fr-pricing"
-     },
-     "FR-PRM-02": {
-      "titre": "Code normalization",
-      "page": "07-fr-pricing"
-     },
-     "FR-PRM-03": {
-      "titre": "Unknown code",
-      "page": "07-fr-pricing"
-     },
-     "FR-PRM-04": {
-      "titre": "Applying a known code",
-      "page": "07-fr-pricing"
-     },
-     "FR-PRM-05": {
-      "titre": "Applied code status",
-      "page": "07-fr-pricing"
-     },
-     "FR-PRM-06": {
-      "titre": "Removing a code",
-      "page": "07-fr-pricing"
-     },
-     "FR-PRC-01": {
-      "titre": "Price calculation",
-      "page": "07-fr-pricing"
-     },
-     "FR-PRC-02": {
-      "titre": "Live recalculation",
-      "page": "07-fr-pricing"
-     },
-     "FR-PRC-03": {
-      "titre": "No frame selected",
-      "page": "07-fr-pricing"
-     },
-     "FR-SUM-01": {
-      "titre": "Summary lines",
-      "page": "07-fr-pricing"
-     },
-     "FR-SUM-02": {
-      "titre": "Conditional summary lines",
-      "page": "07-fr-pricing"
-     },
-     "FR-SUM-03": {
-      "titre": "Summary value formats",
-      "page": "07-fr-pricing"
-     },
-     "FR-DLV-01": {
-      "titre": "Lead time",
-      "page": "07-fr-pricing"
-     },
-     "FR-DLV-02": {
-      "titre": "Delivery date",
-      "page": "07-fr-pricing"
-     },
-     "FR-ORD-01": {
-      "titre": "Order button label",
-      "page": "08-fr-order"
-     },
-     "FR-ORD-02": {
-      "titre": "Order availability",
-      "page": "08-fr-order"
-     },
-     "FR-ORD-03": {
-      "titre": "Order confirmation",
-      "page": "08-fr-order"
-     },
-     "FR-ORD-04": {
-      "titre": "Order reference",
-      "page": "08-fr-order"
-     },
-     "FR-ORD-05": {
-      "titre": "New configuration",
-      "page": "08-fr-order"
-     },
-     "DR-TOK-01": {
-      "titre": "Tokens declared",
-      "page": "09-dr-design"
-     },
-     "DR-TOK-02": {
-      "titre": "Page base styles",
-      "page": "09-dr-design"
-     },
-     "DR-LAY-01": {
-      "titre": "Wide layout",
-      "page": "09-dr-design"
-     },
-     "DR-LAY-02": {
-      "titre": "Sticky summary",
-      "page": "09-dr-design"
-     },
-     "DR-LAY-03": {
-      "titre": "Narrow layout",
-      "page": "09-dr-design"
-     },
-     "DR-LAY-04": {
-      "titre": "Section order and headings",
-      "page": "09-dr-design"
-     },
-     "DR-LAY-05": {
-      "titre": "Card grids",
-      "page": "09-dr-design"
-     },
-     "DR-CMP-01": {
-      "titre": "Section panels",
-      "page": "09-dr-design"
-     },
-     "DR-CMP-02": {
-      "titre": "Option cards",
-      "page": "09-dr-design"
-     },
-     "DR-CMP-03": {
-      "titre": "Color swatches",
-      "page": "09-dr-design"
-     },
-     "DR-CMP-04": {
-      "titre": "Recommended badge style",
-      "page": "09-dr-design"
-     },
-     "DR-CMP-05": {
-      "titre": "Primary button",
-      "page": "09-dr-design"
-     },
-     "DR-CMP-06": {
-      "titre": "Secondary buttons",
-      "page": "09-dr-design"
-     },
-     "DR-CMP-07": {
-      "titre": "Summary typography",
-      "page": "09-dr-design"
-     },
-     "DR-CMP-08": {
-      "titre": "Field errors",
-      "page": "09-dr-design"
-     },
-     "DR-CMP-09": {
-      "titre": "Promo status color",
-      "page": "09-dr-design"
-     },
-     "DR-CMP-10": {
-      "titre": "Notice placement and style",
-      "page": "09-dr-design"
-     },
-     "DR-STA-01": {
-      "titre": "Card hover",
-      "page": "09-dr-design"
-     },
-     "DR-STA-02": {
-      "titre": "Card selected",
-      "page": "09-dr-design"
-     },
-     "DR-STA-03": {
-      "titre": "Card disabled",
-      "page": "09-dr-design"
-     },
-     "DR-STA-04": {
-      "titre": "Keyboard focus",
-      "page": "09-dr-design"
-     },
-     "DR-STA-05": {
-      "titre": "Stable card size",
-      "page": "09-dr-design"
-     },
-     "DR-THM-01": {
-      "titre": "Dark theme",
-      "page": "09-dr-design"
-     },
-     "DR-MOT-01": {
-      "titre": "Transitions and reduced motion",
-      "page": "09-dr-design"
-     },
-     "NFR-PKG-01": {
-      "titre": "Single file delivery",
-      "page": "10-non-functional"
-     },
-     "NFR-NET-01": {
-      "titre": "No network access",
-      "page": "10-non-functional"
-     },
-     "NFR-DLG-01": {
-      "titre": "No native dialogs",
-      "page": "10-non-functional"
-     },
-     "NFR-A11Y-01": {
-      "titre": "Native controls and accessible names",
-      "page": "10-non-functional"
-     },
-     "NFR-A11Y-02": {
-      "titre": "Live announcements",
-      "page": "10-non-functional"
+   },
+   "versions": [
+    {
+     "version": "v1",
+     "slugSpec": "tally-grid",
+     "consigne": "<instructions>\nGenerate a single self-contained HTML file that runs directly in a browser.\n\nThe folder `spec/` in the current working directory holds the software requirements specification of the application to build: calculation rules, functional behavior, page structure, texts and rendering limits. Read every file of `spec/`, starting with `spec/README.md`, before writing any code.\n\nImplement every requirement of the specification: the same `data-testid` values, accessible names, texts, formats, calculations and behaviors. The page is checked on many cases that the specification does not list, with values computed from its rules. The visual design is yours, within the limits of `spec/08-rendering.md`. Where the specification is explicit, do not improvise and do not add behavior that changes it. Where it is silent, decide yourself.\n</instructions>\n\n<delivery>\n- Do not edit, move or delete the files of `spec/`.\n- You may check your page in any way you like, inside the current working directory.\n</delivery>\n\n<output-format>\nOne HTML file only. No extra JS, CSS, images, or font files. No package manager and no dev server for the delivered page. Everything is inline.\n\nThe file must start with `<!DOCTYPE html>` and end with `</html>`.\n</output-format>\n\n<important>\n- You MUST write the result directly into a file named \"index.html\" in the current working directory.\n- The page `<title>` must be your model name.\n- The only visible title or brand in the page must also be your model name. Add nothing else to either title.\n- Do not ask clarifying questions. Make the design and engineering decisions yourself.\n</important>\n\nWork only inside the current working directory. Do not read, list, search, or edit files outside the current working directory. Treat it as a standalone project root.\n\nUse pnpm exclusively if dependency installation or package scripts are needed. Do not use npm.\nYour model name is exactly: GPT-6 Luna. Set the browser title and the primary visible title to that name, written exactly as given. Add nothing else to either title.\nRun the relevant checks yourself. Do not edit files outside the current working directory.",
+     "essais": 7,
+     "spec": {
+      "fichiers": [
+       "README",
+       "01-product-overview",
+       "02-values-and-formulas",
+       "03-ui-contract",
+       "04-fr-grid-and-editing",
+       "05-fr-formulas",
+       "06-fr-structure-and-clipboard",
+       "07-fr-history",
+       "08-rendering",
+       "09-non-functional"
+      ],
+      "exigences": {
+       "FR-GRD-01": {
+        "titre": "Grid structure",
+        "page": "04-fr-grid-and-editing"
+       },
+       "FR-GRD-02": {
+        "titre": "Cell display",
+        "page": "04-fr-grid-and-editing"
+       },
+       "FR-GRD-03": {
+        "titre": "Page frame",
+        "page": "04-fr-grid-and-editing"
+       },
+       "FR-SEL-01": {
+        "titre": "Selecting with the pointer",
+        "page": "04-fr-grid-and-editing"
+       },
+       "FR-SEL-02": {
+        "titre": "Moving with the keyboard",
+        "page": "04-fr-grid-and-editing"
+       },
+       "FR-SEL-03": {
+        "titre": "Extending the selection",
+        "page": "04-fr-grid-and-editing"
+       },
+       "FR-SEL-04": {
+        "titre": "Name box",
+        "page": "04-fr-grid-and-editing"
+       },
+       "FR-SEL-05": {
+        "titre": "Selection summary",
+        "page": "04-fr-grid-and-editing"
+       },
+       "FR-EDT-01": {
+        "titre": "Formula bar content",
+        "page": "04-fr-grid-and-editing"
+       },
+       "FR-EDT-02": {
+        "titre": "Editing state",
+        "page": "04-fr-grid-and-editing"
+       },
+       "FR-EDT-03": {
+        "titre": "Committing an edit",
+        "page": "04-fr-grid-and-editing"
+       },
+       "FR-EDT-04": {
+        "titre": "Cancelling an edit",
+        "page": "04-fr-grid-and-editing"
+       },
+       "FR-EDT-05": {
+        "titre": "Content kinds",
+        "page": "04-fr-grid-and-editing"
+       },
+       "FR-EDT-06": {
+        "titre": "Clearing cells",
+        "page": "04-fr-grid-and-editing"
+       },
+       "FR-NUM-01": {
+        "titre": "Number normalization",
+        "page": "04-fr-grid-and-editing"
+       },
+       "FR-NUM-02": {
+        "titre": "General number display",
+        "page": "04-fr-grid-and-editing"
+       },
+       "FR-NUM-03": {
+        "titre": "Cell formats",
+        "page": "04-fr-grid-and-editing"
+       },
+       "FR-FML-01": {
+        "titre": "Formula syntax",
+        "page": "05-fr-formulas"
+       },
+       "FR-FML-02": {
+        "titre": "Canonical form",
+        "page": "05-fr-formulas"
+       },
+       "FR-FML-03": {
+        "titre": "Arithmetic operators",
+        "page": "05-fr-formulas"
+       },
+       "FR-FML-04": {
+        "titre": "Operands of arithmetic",
+        "page": "05-fr-formulas"
+       },
+       "FR-FML-05": {
+        "titre": "Concatenation",
+        "page": "05-fr-formulas"
+       },
+       "FR-FML-06": {
+        "titre": "Comparison",
+        "page": "05-fr-formulas"
+       },
+       "FR-FML-07": {
+        "titre": "Cell references",
+        "page": "05-fr-formulas"
+       },
+       "FR-FML-08": {
+        "titre": "Error propagation",
+        "page": "05-fr-formulas"
+       },
+       "FR-FML-09": {
+        "titre": "Numeric errors",
+        "page": "05-fr-formulas"
+       },
+       "FR-FML-10": {
+        "titre": "Circular references",
+        "page": "05-fr-formulas"
+       },
+       "FR-FML-11": {
+        "titre": "Recalculation",
+        "page": "05-fr-formulas"
+       },
+       "FR-FUN-01": {
+        "titre": "Function calls and arguments",
+        "page": "05-fr-formulas"
+       },
+       "FR-FUN-02": {
+        "titre": "SUM, AVERAGE, MIN, MAX",
+        "page": "05-fr-formulas"
+       },
+       "FR-FUN-03": {
+        "titre": "COUNT and COUNTA",
+        "page": "05-fr-formulas"
+       },
+       "FR-FUN-04": {
+        "titre": "ROUND, ABS, INT, MOD",
+        "page": "05-fr-formulas"
+       },
+       "FR-FUN-05": {
+        "titre": "IF",
+        "page": "05-fr-formulas"
+       },
+       "FR-FUN-06": {
+        "titre": "AND, OR, NOT",
+        "page": "05-fr-formulas"
+       },
+       "FR-FUN-07": {
+        "titre": "IFERROR, ISERROR, ISBLANK",
+        "page": "05-fr-formulas"
+       },
+       "FR-FUN-08": {
+        "titre": "Text functions",
+        "page": "05-fr-formulas"
+       },
+       "FR-FUN-09": {
+        "titre": "COUNTIF",
+        "page": "05-fr-formulas"
+       },
+       "FR-FUN-10": {
+        "titre": "SUMIF",
+        "page": "05-fr-formulas"
+       },
+       "FR-STR-01": {
+        "titre": "Inserting a row or a column",
+        "page": "06-fr-structure-and-clipboard"
+       },
+       "FR-STR-02": {
+        "titre": "Deleting a row or a column",
+        "page": "06-fr-structure-and-clipboard"
+       },
+       "FR-STR-03": {
+        "titre": "References after an insertion",
+        "page": "06-fr-structure-and-clipboard"
+       },
+       "FR-STR-04": {
+        "titre": "References after a deletion",
+        "page": "06-fr-structure-and-clipboard"
+       },
+       "FR-CLP-01": {
+        "titre": "Copy and paste",
+        "page": "06-fr-structure-and-clipboard"
+       },
+       "FR-CLP-02": {
+        "titre": "Reference adjustment on paste",
+        "page": "06-fr-structure-and-clipboard"
+       },
+       "FR-CLP-03": {
+        "titre": "Cut and paste",
+        "page": "06-fr-structure-and-clipboard"
+       },
+       "FR-HIS-01": {
+        "titre": "History steps",
+        "page": "07-fr-history"
+       },
+       "FR-HIS-02": {
+        "titre": "Undo",
+        "page": "07-fr-history"
+       },
+       "FR-HIS-03": {
+        "titre": "Redo",
+        "page": "07-fr-history"
+       },
+       "FR-HIS-04": {
+        "titre": "History limit",
+        "page": "07-fr-history"
+       },
+       "DR-LAY-01": {
+        "titre": "No horizontal scrolling",
+        "page": "08-rendering"
+       },
+       "DR-LAY-02": {
+        "titre": "Reachable controls and cells",
+        "page": "08-rendering"
+       },
+       "DR-FOC-01": {
+        "titre": "Visible keyboard focus",
+        "page": "08-rendering"
+       },
+       "DR-CON-01": {
+        "titre": "Text contrast",
+        "page": "08-rendering"
+       },
+       "DR-ANI-01": {
+        "titre": "Finite animations",
+        "page": "08-rendering"
+       },
+       "NFR-PKG-01": {
+        "titre": "Single file delivery",
+        "page": "09-non-functional"
+       },
+       "NFR-NET-01": {
+        "titre": "No network access",
+        "page": "09-non-functional"
+       },
+       "NFR-DLG-01": {
+        "titre": "No native dialogs",
+        "page": "09-non-functional"
+       },
+       "NFR-ERR-01": {
+        "titre": "No script errors",
+        "page": "09-non-functional"
+       },
+       "NFR-A11Y-01": {
+        "titre": "Native controls and accessible names",
+        "page": "09-non-functional"
+       },
+       "NFR-A11Y-02": {
+        "titre": "Grid semantics",
+        "page": "09-non-functional"
+       }
+      }
+     }
+    },
+    {
+     "version": "v2",
+     "slugSpec": "tally-book",
+     "consigne": "<instructions>\nGenerate a single self-contained HTML file that runs directly in a browser.\n\nThe folder `spec/` in the current working directory holds the software requirements specification of the application to build: calculation rules, functional behavior, page structure, texts and rendering limits. Read every file of `spec/`, starting with `spec/README.md`, before writing any code.\n\nImplement every requirement of the specification: the same `data-testid` values, accessible names, texts, formats, calculations and behaviors. The page is checked on many cases that the specification does not list, with values computed from its rules. The visual design is yours, within the limits of `spec/08-rendering.md`. Where the specification is explicit, do not improvise and do not add behavior that changes it. Where it is silent, decide yourself.\n</instructions>\n\n<delivery>\n- Do not edit, move or delete the files of `spec/`.\n- You may check your page in any way you like, inside the current working directory.\n</delivery>\n\n<output-format>\nOne HTML file only. No extra JS, CSS, images, or font files. No package manager and no dev server for the delivered page. Everything is inline.\n\nThe file must start with `<!DOCTYPE html>` and end with `</html>`.\n</output-format>\n\n<important>\n- You MUST write the result directly into a file named \"index.html\" in the current working directory.\n- The page `<title>` must be your model name.\n- The only visible title or brand in the page must also be your model name. Add nothing else to either title.\n- Do not ask clarifying questions. Make the design and engineering decisions yourself.\n</important>\n\nWork only inside the current working directory. Do not read, list, search, or edit files outside the current working directory. Treat it as a standalone project root.\n\nUse pnpm exclusively if dependency installation or package scripts are needed. Do not use npm.\nYour model name is exactly: GPT-6 Luna. Set the browser title and the primary visible title to that name, written exactly as given. Add nothing else to either title.\nRun the relevant checks yourself. Do not edit files outside the current working directory.",
+     "essais": 7,
+     "spec": {
+      "fichiers": [
+       "README",
+       "01-product-overview",
+       "02-values-and-formulas",
+       "03-ui-contract",
+       "04-fr-grid-and-editing",
+       "05-fr-formulas",
+       "06-fr-structure-and-clipboard",
+       "07-fr-history",
+       "08-rendering",
+       "09-non-functional",
+       "10-fr-sheets-and-names",
+       "11-fr-sort-fill-find-csv",
+       "12-fr-persistence"
+      ],
+      "exigences": {
+       "FR-GRD-01": {
+        "titre": "Grid structure",
+        "page": "04-fr-grid-and-editing"
+       },
+       "FR-GRD-02": {
+        "titre": "Cell display",
+        "page": "04-fr-grid-and-editing"
+       },
+       "FR-GRD-03": {
+        "titre": "Page frame",
+        "page": "04-fr-grid-and-editing"
+       },
+       "FR-SEL-01": {
+        "titre": "Selecting with the pointer",
+        "page": "04-fr-grid-and-editing"
+       },
+       "FR-SEL-02": {
+        "titre": "Moving with the keyboard",
+        "page": "04-fr-grid-and-editing"
+       },
+       "FR-SEL-03": {
+        "titre": "Extending the selection",
+        "page": "04-fr-grid-and-editing"
+       },
+       "FR-SEL-04": {
+        "titre": "Name box",
+        "page": "04-fr-grid-and-editing"
+       },
+       "FR-SEL-05": {
+        "titre": "Selection summary",
+        "page": "04-fr-grid-and-editing"
+       },
+       "FR-EDT-01": {
+        "titre": "Formula bar content",
+        "page": "04-fr-grid-and-editing"
+       },
+       "FR-EDT-02": {
+        "titre": "Editing state",
+        "page": "04-fr-grid-and-editing"
+       },
+       "FR-EDT-03": {
+        "titre": "Committing an edit",
+        "page": "04-fr-grid-and-editing"
+       },
+       "FR-EDT-04": {
+        "titre": "Cancelling an edit",
+        "page": "04-fr-grid-and-editing"
+       },
+       "FR-EDT-05": {
+        "titre": "Content kinds",
+        "page": "04-fr-grid-and-editing"
+       },
+       "FR-EDT-06": {
+        "titre": "Clearing cells",
+        "page": "04-fr-grid-and-editing"
+       },
+       "FR-NUM-01": {
+        "titre": "Number normalization",
+        "page": "04-fr-grid-and-editing"
+       },
+       "FR-NUM-02": {
+        "titre": "General number display",
+        "page": "04-fr-grid-and-editing"
+       },
+       "FR-NUM-03": {
+        "titre": "Cell formats",
+        "page": "04-fr-grid-and-editing"
+       },
+       "FR-FML-01": {
+        "titre": "Formula syntax",
+        "page": "05-fr-formulas"
+       },
+       "FR-FML-02": {
+        "titre": "Canonical form",
+        "page": "05-fr-formulas"
+       },
+       "FR-FML-03": {
+        "titre": "Arithmetic operators",
+        "page": "05-fr-formulas"
+       },
+       "FR-FML-04": {
+        "titre": "Operands of arithmetic",
+        "page": "05-fr-formulas"
+       },
+       "FR-FML-05": {
+        "titre": "Concatenation",
+        "page": "05-fr-formulas"
+       },
+       "FR-FML-06": {
+        "titre": "Comparison",
+        "page": "05-fr-formulas"
+       },
+       "FR-FML-07": {
+        "titre": "Cell references",
+        "page": "05-fr-formulas"
+       },
+       "FR-FML-08": {
+        "titre": "Error propagation",
+        "page": "05-fr-formulas"
+       },
+       "FR-FML-09": {
+        "titre": "Numeric errors",
+        "page": "05-fr-formulas"
+       },
+       "FR-FML-10": {
+        "titre": "Circular references",
+        "page": "05-fr-formulas"
+       },
+       "FR-FML-11": {
+        "titre": "Recalculation",
+        "page": "05-fr-formulas"
+       },
+       "FR-FML-12": {
+        "titre": "Sheet prefixes",
+        "page": "05-fr-formulas"
+       },
+       "FR-FML-13": {
+        "titre": "Canonical form of sheet prefixes",
+        "page": "05-fr-formulas"
+       },
+       "FR-FML-14": {
+        "titre": "Circular references across sheets",
+        "page": "05-fr-formulas"
+       },
+       "FR-FUN-01": {
+        "titre": "Function calls and arguments",
+        "page": "05-fr-formulas"
+       },
+       "FR-FUN-02": {
+        "titre": "SUM, AVERAGE, MIN, MAX",
+        "page": "05-fr-formulas"
+       },
+       "FR-FUN-03": {
+        "titre": "COUNT and COUNTA",
+        "page": "05-fr-formulas"
+       },
+       "FR-FUN-04": {
+        "titre": "ROUND, ABS, INT, MOD",
+        "page": "05-fr-formulas"
+       },
+       "FR-FUN-05": {
+        "titre": "IF",
+        "page": "05-fr-formulas"
+       },
+       "FR-FUN-06": {
+        "titre": "AND, OR, NOT",
+        "page": "05-fr-formulas"
+       },
+       "FR-FUN-07": {
+        "titre": "IFERROR, ISERROR, ISBLANK",
+        "page": "05-fr-formulas"
+       },
+       "FR-FUN-08": {
+        "titre": "Text functions",
+        "page": "05-fr-formulas"
+       },
+       "FR-FUN-09": {
+        "titre": "COUNTIF",
+        "page": "05-fr-formulas"
+       },
+       "FR-FUN-10": {
+        "titre": "SUMIF",
+        "page": "05-fr-formulas"
+       },
+       "FR-FUN-11": {
+        "titre": "ROUNDUP and ROUNDDOWN",
+        "page": "05-fr-formulas"
+       },
+       "FR-FUN-12": {
+        "titre": "CHOOSE",
+        "page": "05-fr-formulas"
+       },
+       "FR-FUN-13": {
+        "titre": "LOWER, TRIM, REPT",
+        "page": "05-fr-formulas"
+       },
+       "FR-FUN-14": {
+        "titre": "FIND",
+        "page": "05-fr-formulas"
+       },
+       "FR-FUN-15": {
+        "titre": "SUBSTITUTE",
+        "page": "05-fr-formulas"
+       },
+       "FR-FUN-16": {
+        "titre": "TEXT with number patterns",
+        "page": "05-fr-formulas"
+       },
+       "FR-FUN-17": {
+        "titre": "TEXT with the date pattern, and other patterns",
+        "page": "05-fr-formulas"
+       },
+       "FR-FUN-18": {
+        "titre": "MATCH with an exact search",
+        "page": "05-fr-formulas"
+       },
+       "FR-FUN-19": {
+        "titre": "MATCH with an approximate search",
+        "page": "05-fr-formulas"
+       },
+       "FR-FUN-20": {
+        "titre": "INDEX",
+        "page": "05-fr-formulas"
+       },
+       "FR-FUN-21": {
+        "titre": "VLOOKUP with an exact search",
+        "page": "05-fr-formulas"
+       },
+       "FR-FUN-22": {
+        "titre": "VLOOKUP with an approximate search",
+        "page": "05-fr-formulas"
+       },
+       "FR-FUN-23": {
+        "titre": "COUNTIFS",
+        "page": "05-fr-formulas"
+       },
+       "FR-FUN-24": {
+        "titre": "SUMIFS",
+        "page": "05-fr-formulas"
+       },
+       "FR-FUN-25": {
+        "titre": "AVERAGEIF",
+        "page": "05-fr-formulas"
+       },
+       "FR-DAT-01": {
+        "titre": "Date entries",
+        "page": "05-fr-formulas"
+       },
+       "FR-DAT-02": {
+        "titre": "Date format",
+        "page": "05-fr-formulas"
+       },
+       "FR-DAT-03": {
+        "titre": "DATE",
+        "page": "05-fr-formulas"
+       },
+       "FR-DAT-04": {
+        "titre": "YEAR, MONTH, DAY",
+        "page": "05-fr-formulas"
+       },
+       "FR-DAT-05": {
+        "titre": "WEEKDAY",
+        "page": "05-fr-formulas"
+       },
+       "FR-DAT-06": {
+        "titre": "EDATE",
+        "page": "05-fr-formulas"
+       },
+       "FR-DAT-07": {
+        "titre": "DAYS and date arithmetic",
+        "page": "05-fr-formulas"
+       },
+       "FR-STR-01": {
+        "titre": "Inserting a row or a column",
+        "page": "06-fr-structure-and-clipboard"
+       },
+       "FR-STR-02": {
+        "titre": "Deleting a row or a column",
+        "page": "06-fr-structure-and-clipboard"
+       },
+       "FR-STR-03": {
+        "titre": "References after an insertion",
+        "page": "06-fr-structure-and-clipboard"
+       },
+       "FR-STR-04": {
+        "titre": "References after a deletion",
+        "page": "06-fr-structure-and-clipboard"
+       },
+       "FR-STR-05": {
+        "titre": "References from other sheets",
+        "page": "06-fr-structure-and-clipboard"
+       },
+       "FR-CLP-01": {
+        "titre": "Copy and paste",
+        "page": "06-fr-structure-and-clipboard"
+       },
+       "FR-CLP-02": {
+        "titre": "Reference adjustment on paste",
+        "page": "06-fr-structure-and-clipboard"
+       },
+       "FR-CLP-03": {
+        "titre": "Cut and paste",
+        "page": "06-fr-structure-and-clipboard"
+       },
+       "FR-CLP-04": {
+        "titre": "Clipboard across sheets",
+        "page": "06-fr-structure-and-clipboard"
+       },
+       "FR-CLP-05": {
+        "titre": "Clipboard after sheet changes",
+        "page": "06-fr-structure-and-clipboard"
+       },
+       "FR-HIS-01": {
+        "titre": "History steps",
+        "page": "07-fr-history"
+       },
+       "FR-HIS-02": {
+        "titre": "Undo",
+        "page": "07-fr-history"
+       },
+       "FR-HIS-03": {
+        "titre": "Redo",
+        "page": "07-fr-history"
+       },
+       "FR-HIS-04": {
+        "titre": "History limit",
+        "page": "07-fr-history"
+       },
+       "FR-HIS-05": {
+        "titre": "Workbook actions",
+        "page": "07-fr-history"
+       },
+       "FR-HIS-06": {
+        "titre": "Undo across sheets",
+        "page": "07-fr-history"
+       },
+       "FR-SHT-01": {
+        "titre": "Sheet tabs",
+        "page": "10-fr-sheets-and-names"
+       },
+       "FR-SHT-02": {
+        "titre": "Adding a sheet",
+        "page": "10-fr-sheets-and-names"
+       },
+       "FR-SHT-03": {
+        "titre": "Switching sheets",
+        "page": "10-fr-sheets-and-names"
+       },
+       "FR-SHT-04": {
+        "titre": "Renaming a sheet",
+        "page": "10-fr-sheets-and-names"
+       },
+       "FR-SHT-05": {
+        "titre": "Sheet name rules",
+        "page": "10-fr-sheets-and-names"
+       },
+       "FR-SHT-06": {
+        "titre": "Deleting a sheet",
+        "page": "10-fr-sheets-and-names"
+       },
+       "FR-SHT-07": {
+        "titre": "Formulas after a renaming",
+        "page": "10-fr-sheets-and-names"
+       },
+       "FR-SHT-08": {
+        "titre": "Formulas after a sheet deletion",
+        "page": "10-fr-sheets-and-names"
+       },
+       "FR-NAM-01": {
+        "titre": "Defining a name",
+        "page": "10-fr-sheets-and-names"
+       },
+       "FR-NAM-02": {
+        "titre": "Name rules",
+        "page": "10-fr-sheets-and-names"
+       },
+       "FR-NAM-03": {
+        "titre": "Name list",
+        "page": "10-fr-sheets-and-names"
+       },
+       "FR-NAM-04": {
+        "titre": "Deleting a name",
+        "page": "10-fr-sheets-and-names"
+       },
+       "FR-NAM-05": {
+        "titre": "Names in formulas",
+        "page": "10-fr-sheets-and-names"
+       },
+       "FR-NAM-06": {
+        "titre": "Names as range arguments",
+        "page": "10-fr-sheets-and-names"
+       },
+       "FR-NAM-07": {
+        "titre": "Names after insertions and deletions",
+        "page": "10-fr-sheets-and-names"
+       },
+       "FR-NAM-08": {
+        "titre": "Names and sheets",
+        "page": "10-fr-sheets-and-names"
+       },
+       "FR-NAM-09": {
+        "titre": "Names and moved contents",
+        "page": "10-fr-sheets-and-names"
+       },
+       "FR-SRT-01": {
+        "titre": "Sorting rows",
+        "page": "11-fr-sort-fill-find-csv"
+       },
+       "FR-SRT-02": {
+        "titre": "Sorting order",
+        "page": "11-fr-sort-fill-find-csv"
+       },
+       "FR-SRT-03": {
+        "titre": "Stable sort",
+        "page": "11-fr-sort-fill-find-csv"
+       },
+       "FR-SRT-04": {
+        "titre": "Sorted formulas",
+        "page": "11-fr-sort-fill-find-csv"
+       },
+       "FR-FIL-01": {
+        "titre": "Fill down",
+        "page": "11-fr-sort-fill-find-csv"
+       },
+       "FR-FIL-02": {
+        "titre": "Fill right",
+        "page": "11-fr-sort-fill-find-csv"
+       },
+       "FR-FIL-03": {
+        "titre": "Fill series",
+        "page": "11-fr-sort-fill-find-csv"
+       },
+       "FR-FND-01": {
+        "titre": "Find next",
+        "page": "11-fr-sort-fill-find-csv"
+       },
+       "FR-FND-02": {
+        "titre": "Search options",
+        "page": "11-fr-sort-fill-find-csv"
+       },
+       "FR-FND-03": {
+        "titre": "Replace all",
+        "page": "11-fr-sort-fill-find-csv"
+       },
+       "FR-FND-04": {
+        "titre": "Replaced contents",
+        "page": "11-fr-sort-fill-find-csv"
+       },
+       "FR-CSV-01": {
+        "titre": "Export of shown values",
+        "page": "11-fr-sort-fill-find-csv"
+       },
+       "FR-CSV-02": {
+        "titre": "Export of raw contents",
+        "page": "11-fr-sort-fill-find-csv"
+       },
+       "FR-CSV-03": {
+        "titre": "CSV quoting",
+        "page": "11-fr-sort-fill-find-csv"
+       },
+       "FR-CSV-04": {
+        "titre": "CSV reading",
+        "page": "11-fr-sort-fill-find-csv"
+       },
+       "FR-CSV-05": {
+        "titre": "Import into the sheet",
+        "page": "11-fr-sort-fill-find-csv"
+       },
+       "FR-PER-01": {
+        "titre": "Saving the workbook",
+        "page": "12-fr-persistence"
+       },
+       "FR-PER-02": {
+        "titre": "Restoring the workbook",
+        "page": "12-fr-persistence"
+       },
+       "FR-PER-03": {
+        "titre": "What is not saved",
+        "page": "12-fr-persistence"
+       },
+       "FR-PER-04": {
+        "titre": "Unusable saved data",
+        "page": "12-fr-persistence"
+       },
+       "DR-LAY-01": {
+        "titre": "No horizontal scrolling",
+        "page": "08-rendering"
+       },
+       "DR-LAY-02": {
+        "titre": "Reachable controls and cells",
+        "page": "08-rendering"
+       },
+       "DR-FOC-01": {
+        "titre": "Visible keyboard focus",
+        "page": "08-rendering"
+       },
+       "DR-CON-01": {
+        "titre": "Text contrast",
+        "page": "08-rendering"
+       },
+       "DR-ANI-01": {
+        "titre": "Finite animations",
+        "page": "08-rendering"
+       },
+       "NFR-PKG-01": {
+        "titre": "Single file delivery",
+        "page": "09-non-functional"
+       },
+       "NFR-NET-01": {
+        "titre": "No network access",
+        "page": "09-non-functional"
+       },
+       "NFR-DLG-01": {
+        "titre": "No native dialogs",
+        "page": "09-non-functional"
+       },
+       "NFR-ERR-01": {
+        "titre": "No script errors",
+        "page": "09-non-functional"
+       },
+       "NFR-A11Y-01": {
+        "titre": "Native controls and accessible names",
+        "page": "09-non-functional"
+       },
+       "NFR-A11Y-02": {
+        "titre": "Grid semantics",
+        "page": "09-non-functional"
+       },
+       "NFR-A11Y-03": {
+        "titre": "Sheet tabs and name list semantics",
+        "page": "09-non-functional"
+       }
+      }
      }
     }
-   }
+   ]
+  },
+  {
+   "slug": "buoyancy-tank-3d",
+   "titre": "Buoyancy Tank 3D",
+   "consigne": "<instructions>\nGenerate a single self-contained HTML file that runs directly in a browser.\n\nBuild a full-3D buoyancy tank: a glass aquarium filled with liquid, where objects of known density are dropped in and float, sink, tip over, or bob on waves according to Archimedes' principle. A steel boat floats until it is overloaded and floods.\n\nThis is a simulation, not a scripted animation. How deep an object floats, which way it settles, and whether it sinks must come out of forces computed every physics step, never from a formula applied to its final position.\n</instructions>\n\n<core-experience>\nThe page is one fullscreen 3D scene, an object palette, a control bar, and a readout panel.\n\n- A glass tank, inner size 3.0 m long × 1.5 m wide × 1.2 m tall, filled to 0.8 m.\n- On load, without any click, the default sequence runs:\n  - t = 1 s to 5 s: five cubes of 0.20 m side drop one per second, spread along the tank, in this order: cork, pine, ice, aluminium, steel.\n  - t = 7 s: a pine plank, 1.0 × 0.20 × 0.10 m, drops with its long axis vertical.\n  - t = 9 s: the steel boat is lowered empty onto the water.\n- After the sequence, the scene stays interactive.\n- Reset rebuilds the default sequence from the current settings.\n</core-experience>\n\n<objects>\nDensity values are mandatory.\n\n| Object | Density (kg/m³) | Shape |\n|---|---|---|\n| Cork | 240 | cube, 0.20 m |\n| Pine | 500 | cube, 0.20 m, and plank 1.0 × 0.20 × 0.10 m |\n| Ice | 917 | cube, 0.20 m |\n| Aluminium | 2700 | cube, 0.20 m |\n| Steel | 7850 | cube, 0.20 m |\n| Custom | set by a slider, 100 to 3000 | cube, 0.20 m |\n\nSteel boat:\n\n- Open-top rectangular hull, outer size 0.60 m long × 0.40 m wide × 0.20 m tall, thin walls.\n- Hull mass: 10.5 kg.\n- An \"Add weight\" button drops one 5 kg steel weight into the middle of the hull. Weights stay inside the hull by contact.\n- When the rim goes below the water surface, liquid floods in, the hull loses its buoyancy, and the boat sinks to the bottom.\n\nEach object looks like its material: cork, wood grain, translucent ice, brushed aluminium, dark steel.\n</objects>\n\n<liquids>\nA liquid selector rebuilds the scene with one of:\n\n- Fresh water: 1000 kg/m³ (default)\n- Sea water: 1025 kg/m³\n- Oil: 880 kg/m³\n\nEach liquid has its own look (clear blue water, greener sea water, amber oil) and its own drag.\n</liquids>\n\n<physics>\n- Use a real 3D rigid-body engine loaded from a CDN, such as Rapier, cannon-es, or ammo.js, for gravity, contacts, and rotation.\n- Compute buoyancy yourself each physics step, from the part of each body that is below the liquid surface. Apply it at the center of that submerged volume, so torque appears when a body is tilted. Do not apply a constant upward force, and do not snap a body to a precomputed depth.\n- Add linear and angular drag in the liquid, stronger than in air, so floating bodies settle after a few oscillations.\n- An object denser than the liquid sinks and rests on the bottom. A denser object sinks faster than a lighter one of the same size.\n- The pine plank dropped upright must tip over by itself and float with its largest face horizontal.\n- Fixed physics timestep with a cap on steps per frame. No Math.random in the physical setup or the force computation. The same settings give the same result on reload.\n</physics>\n\n<water-surface>\n- The surface is a visible animated mesh, not a flat plane.\n- An object entering the liquid makes ripples that spread and fade.\n- A \"Make waves\" button moves a paddle at one end of the tank and sends waves along it. Floating objects rise and fall with the waves and drift; objects on the bottom do not move.\n- Buoyancy uses the local surface height under each body, so waves change it.\n</water-surface>\n\n<interaction>\n- Click an object in the palette, then click above the tank to drop it there.\n- Drag any object with the pointer to lift it, push it under the surface, or move it. Releasing it lets the physics take over again: a floating object pushed under shoots back up.\n- Pause / Play, and simulation speed 0.25×, 0.5×, 1×. Space toggles pause unless an input is focused.\n- Cameras: Side (through the glass, waterline visible), Top, Orbit (drag to orbit). Default is Side.\n</interaction>\n\n<readout>\nFor each object in the tank, show a label next to it with:\n\n- its name and density\n- its measured submerged fraction, in percent, read from the simulated body\n- its state: sinking, floating, or on the bottom\n\nFor the boat, show its draft (depth of the hull bottom below the surface, in cm), its freeboard (height of the rim above the surface, in cm), and the number of weights.\n\nA value is shown only after the body has settled (speed under 0.02 m/s for one second); before that, show \"settling\".\n</readout>\n\n<settings>\nEvery visible control must change the scene immediately or on Reset. If a control is on screen, it is wired.\n\n- liquid\n- gravity (default 9.81 m/s²)\n- custom cube density\n- liquid drag\n</settings>\n\n<rendering>\n- Three.js, loaded from a pinned CDN version. three/addons from that same version are allowed.\n- Physically based materials. The glass tank has visible edges and reflections. The liquid is transparent enough to see submerged objects, with a visible surface line on the glass.\n- A shadow map on the main light; objects cast shadows on the tank floor.\n- Generate the environment in code or with Three.js RoomEnvironment. No external HDR, model, or texture file.\n- Place the tank in a setting of your choice (lab, workshop, museum, harbor at dusk…).\n</rendering>\n\n<inspection>\nExpose `window.tankState()`. It returns a plain JSON object with:\n\n- `liquid`: `{ name, density }`\n- `objects`: an array of `{ id, name, density, submergedFraction, state, position, settled }`, where `submergedFraction` is a number between 0 and 1 read from the simulation, and `state` is `sinking`, `floating`, or `bottom`\n- `boat`: `{ draftCm, freeboardCm, weights, sunk }`\n- `settings`: the current values of every control\n</inspection>\n\n<delivery>\nWrite the finished page in one shot.\n\n- Do not open a browser.\n- Do not click the page.\n- Do not run the simulation to visually test it.\n- Do not iterate after a preview.\n- Reason through the buoyancy computation, the drag, the surface, the boat flooding, and the controls once, then write the complete file.\n</delivery>\n\n<output-format>\nOne HTML file only. No extra JS, CSS, images, models, or texture files. No package manager and no dev server. Three.js and the physics engine may load from a CDN. Everything else is inline.\n\nThe file must start with `<!DOCTYPE html>` and end with `</html>`.\n</output-format>\n\n<important>\n- You MUST write the result directly into a file named \"index.html\" in the current working directory.\n- The page `<title>` must be your model name.\n- The only visible title or brand in the page must also be your model name. Add nothing else to either title.\n- Do not ask clarifying questions. Make the design and engineering decisions yourself.\n</important>\n\nWork only inside the current working directory. Do not read, list, search, or edit files outside the current working directory. Treat it as a standalone project root.\n\nUse pnpm exclusively if dependency installation or package scripts are needed. Do not use npm.\nYour model name is exactly: GPT-6 Luna. Set the browser title and the primary visible title to that name, written exactly as given. Add nothing else to either title.\nDo not edit files outside the current working directory.",
+   "essais": 7
   }
  ]
 }
