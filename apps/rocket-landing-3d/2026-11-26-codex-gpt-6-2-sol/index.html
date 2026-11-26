@@ -1,0 +1,1429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GPT-6.2 Sol</title>
+<style>
+:root {
+  color-scheme: dark;
+  --bg:#08121a; --panel:#101b24ed; --edge:#2b3b46; --rule:#243540; --text:#edf3f6;
+  --dim:#a0b0bc; --muted:#879ca9; --orange:#ff925c; --blue:#86dbef; --green:#8ee1b2;
+  --mono:"Cascadia Mono","SFMono-Regular",Consolas,monospace;
+  font-family:Inter,"Segoe UI",system-ui,sans-serif;
+}
+* { box-sizing:border-box; }
+html,body,#app { width:100%; height:100%; margin:0; overflow:hidden; background:var(--bg); color:var(--text); }
+button,select,input { font:inherit; }
+button,select,summary { cursor:pointer; }
+button:focus-visible, select:focus-visible, input:focus-visible, summary:focus-visible { outline:2px solid var(--blue); outline-offset:3px; }
+.viewport,.viewport canvas,.vignette { position:absolute; inset:0; width:100%; height:100%; }
+.viewport canvas { display:block; touch-action:none; }
+.vignette { pointer-events:none; background:linear-gradient(180deg,#040c16a8 0%,transparent 20%,transparent 65%,#050d16ba 100%); }
+.hud { position:absolute; inset:0; z-index:1; pointer-events:none; }
+.hud button,.hud select,.hud input,.hud summary,.panel { pointer-events:auto; }
+.top {
+  height:72px; padding:0 26px; display:grid; grid-template-columns:1fr auto 1fr; align-items:center;
+  background:#0b151eec; border-bottom:1px solid var(--edge); position:relative;
+}
+.brand { display:flex; align-items:center; gap:13px; }
+.brand-mark {
+  width:33px; height:33px; border:1px solid #85533e; border-radius:7px; color:var(--orange);
+  background:#33251f; display:grid; place-items:center;
+}
+.brand-mark svg { width:20px; height:20px; }
+h1 { margin:0; font-size:21px; font-weight:650; letter-spacing:-.045em; white-space:nowrap; }
+.mission { display:flex; align-items:center; gap:14px; }
+.clock { font:600 19px var(--mono); letter-spacing:-.06em; white-space:nowrap; }
+.phase {
+  max-width:180px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:#ffb991;
+  background:#35251e; border:1px solid #734730; border-radius:5px; padding:6px 8px;
+  font:600 10px var(--mono); text-transform:uppercase; letter-spacing:.07em;
+}
+.top-end { display:flex; justify-content:flex-end; align-items:center; gap:9px; color:#d2dce1; font:11px var(--mono); letter-spacing:.06em; }
+.top-end i { display:block; width:7px; height:7px; border-radius:50%; background:var(--green); box-shadow:0 0 9px #8ee1b285; }
+.top-end i.paused { background:#ffb991; box-shadow:none; }
+.rail { position:absolute; top:91px; right:20px; bottom:84px; width:274px; display:flex; flex-direction:column; gap:12px; }
+.panel {
+  background:var(--panel); border:1px solid var(--edge); border-radius:9px;
+  box-shadow:0 8px 34px #0004; backdrop-filter:blur(12px); min-width:0;
+}
+.panel-head,summary {
+  display:flex; align-items:center; justify-content:space-between; gap:8px;
+  padding:13px 14px; border-bottom:1px solid var(--rule);
+}
+.panel-head h2,summary .section-label { margin:0; font:600 11px var(--mono); letter-spacing:.11em; text-transform:uppercase; }
+.panel-head small, .section-meta { color:var(--muted); font:10px var(--mono); letter-spacing:.03em; text-transform:uppercase; }
+.telemetry { flex:none; }
+.primary-metrics { display:grid; grid-template-columns:1fr 1fr; border-bottom:1px solid var(--rule); }
+.metric { padding:11px 12px 10px 14px; min-width:0; }
+.metric:nth-child(odd) { border-right:1px solid var(--rule); }
+.metric:nth-child(-n+2) { border-bottom:1px solid var(--rule); }
+.metric .label,.dv-label { display:block; color:var(--dim); font-size:10px; margin-bottom:4px; }
+.metric strong { white-space:nowrap; font:600 18px var(--mono); letter-spacing:-.055em; }
+.metric strong small { font:10px var(--mono); color:var(--dim); }
+.data { display:grid; grid-template-columns:1fr auto; margin:0; gap:6px 8px; padding:11px 14px; font-size:11px; }
+.data dt { color:var(--dim); }
+.data dd { margin:0; font:11px var(--mono); text-align:right; }
+.dv { padding:9px 14px 11px; border-top:1px solid var(--rule); }
+.dv-label { font:10px var(--mono); text-transform:uppercase; letter-spacing:.045em; margin-bottom:7px; }
+.dv-pair { display:flex; gap:10px; justify-content:space-between; font:11px var(--mono); color:var(--blue); }
+.dv-pair small { font:9px var(--mono); color:var(--dim); }
+.events { display:flex; flex-direction:column; flex:1 1 auto; min-height:108px; max-height:255px; }
+.events ol { margin:0; padding:5px 14px 9px; overflow:auto; scrollbar-width:thin; }
+.events li { list-style:none; display:grid; grid-template-columns:63px 1fr; gap:9px; align-items:baseline; padding:6px 0; font-size:11px; border-bottom:1px solid #263642a2; }
+.events time { font:10px var(--mono); color:var(--orange); }
+.events .empty { color:var(--dim); display:block; border-bottom:0; }
+.settings { position:absolute; left:20px; bottom:84px; width:237px; }
+summary { list-style:none; }
+summary::-webkit-details-marker { display:none; }
+summary::after { content:"+"; color:var(--orange); font:15px var(--mono); }
+details[open] summary::after { content:"−"; }
+details:not([open]) summary { border-bottom:0; }
+.settings-form { padding:10px 14px 13px; display:grid; gap:12px; }
+.slider label,.setting-row label { display:flex; justify-content:space-between; gap:7px; align-items:baseline; font-size:11px; color:var(--dim); }
+.slider output { font:11px var(--mono); color:var(--text); }
+input[type=range] {
+  display:block; width:100%; margin:7px 0 0; height:4px; appearance:none; border-radius:5px;
+  background:linear-gradient(to right,var(--orange) 0 var(--fill),#334653 var(--fill) 100%);
+}
+input[type=range]::-webkit-slider-thumb { appearance:none; width:12px; height:12px; background:#ffd4ba; border:2px solid #ff925c; border-radius:50%; }
+input[type=range]::-moz-range-thumb { width:9px; height:9px; background:#ffd4ba; border:2px solid #ff925c; border-radius:50%; }
+.setting-row { display:flex; justify-content:space-between; align-items:center; min-height:15px; }
+.setting-row select { width:85px; height:25px; }
+select { color:var(--text); background:#192832; border:1px solid #364954; border-radius:5px; padding:0 6px; font-size:11px; }
+.switch { appearance:none; width:29px; height:16px; margin:0; border:1px solid #4e6472; border-radius:10px; background:#273842; position:relative; cursor:pointer; }
+.switch::after { content:""; position:absolute; top:2px; left:2px; width:10px; height:10px; border-radius:50%; background:#d1dbe2; }
+.switch:checked { border-color:#bd6c45; background:#79472e; }
+.switch:checked::after { left:15px; background:#ffd3b8; }
+.controls {
+  position:absolute; bottom:16px; left:50%; transform:translateX(-50%); display:flex; align-items:center; gap:8px;
+  background:#0e1923f5; border:1px solid #3b4b56; border-radius:10px; padding:7px;
+  box-shadow:0 8px 30px #0006; pointer-events:auto; white-space:nowrap;
+}
+.controls button { min-height:33px; border:1px solid #394c59; border-radius:5px; background:#1a2934; color:var(--text); padding:0 9px; font-size:11px; }
+.controls button:hover { background:#2a3b45; }
+.controls .launch { background:#ff945f; border-color:#ffaf82; color:#241409; font-weight:750; padding:0 12px; }
+.controls .launch:hover { background:#ffb084; }
+.controls .split { border-left:1px solid var(--edge); padding-left:8px; display:flex; align-items:center; gap:4px; }
+.controls .speed { min-width:34px; padding:0 5px; background:transparent; border-color:transparent; color:var(--dim); font-family:var(--mono); }
+.controls .speed[aria-pressed=true] { border-color:#6d4b39; background:#39291f; color:#ffbe96; }
+.controls select { height:33px; max-width:115px; }
+kbd { font:9px var(--mono); display:inline-block; background:#fff2; border:1px solid #ffffff24; border-radius:3px; padding:1px 4px; margin-left:5px; }
+.site {
+  position:absolute; left:20px; top:93px; display:grid; gap:7px;
+  color:white; font:10px var(--mono); letter-spacing:.09em; text-shadow:0 1px 7px #000;
+}
+.site div { display:flex; align-items:center; gap:8px; }
+.site i,.legend i { width:15px; height:2px; background:var(--orange); display:inline-block; }
+.legend { position:absolute; bottom:86px; left:50%; transform:translateX(-50%); display:flex; gap:14px; color:#eff5f7; font:10px var(--mono); text-shadow:0 1px 6px #000; white-space:nowrap; }
+.legend span { display:flex; align-items:center; gap:5px; }
+.legend .upper i { background:var(--blue); }
+.result { position:absolute; top:91px; left:50%; transform:translateX(-50%); min-width:220px; padding:13px 16px; border-color:#578b77; }
+.result.bad { border-color:#aa614b; }
+.result h2 { margin:0 0 7px; color:var(--green); font-size:20px; letter-spacing:-.025em; }
+.result.bad h2 { color:#ffab88; }
+.result .data { padding:3px 0 0; }
+.error { position:absolute; left:50%; top:48%; transform:translate(-50%,-50%); text-align:center; padding:14px; border-radius:7px; background:var(--panel); max-width:78vw; }
+[hidden] { display:none !important; }
+@media (max-height:710px) {
+  .top { height:57px; }
+  .rail,.site,.result { top:69px; }
+  .rail { overflow:auto; scrollbar-width:thin; }
+  .panel-head,summary { padding-block:9px; }
+  .metric { padding-block:7px; }
+  .data { padding-block:8px; gap:4px 8px; }
+}
+@media (max-width:800px) {
+  .top { padding:0 12px; }
+  .rail { right:9px; width:207px; bottom:72px; }
+  .settings { left:9px; width:180px; bottom:72px; }
+  .site { left:11px; }
+  .legend { display:none; }
+  kbd { display:none; }
+}
+@media (max-width:570px) {
+  .top { height:54px; grid-template-columns:1fr auto; gap:6px; }
+  .brand { gap:6px; }
+  .brand-mark { width:25px; height:25px; }
+  .brand-mark svg { width:15px; height:15px; }
+  h1 { font-size:16px; }
+  .mission { gap:6px; }
+  .clock { font-size:13px; }
+  .phase { max-width:90px; padding:4px 5px; font-size:8px; }
+  .top-end,.site { display:none; }
+  .rail { top:62px; right:6px; width:164px; bottom:auto; max-height:calc(100% - 126px); overflow:auto; gap:5px; scrollbar-width:thin; }
+  .panel-head,summary,.data,.dv { padding-inline:8px; }
+  .panel-head small { font-size:8px; }
+  .metric { padding:6px 7px; }
+  .metric strong { font-size:13px; }
+  .metric strong small,.metric .label { font-size:8px; }
+  .data { font-size:9px; }
+  .data dd,.dv-pair { font-size:9px; }
+  .dv-pair small { font-size:7px; }
+  .events { min-height:55px; flex:0 0 auto; max-height:100px; }
+  .events ol { padding-inline:8px; }
+  .events li { grid-template-columns:49px 1fr; gap:3px; font-size:9px; }
+  .events time { font-size:8px; }
+  .settings { left:6px; width:150px; bottom:63px; }
+  .settings-form { gap:9px; padding-inline:8px; }
+  .slider label,.setting-row label,.slider output { font-size:9px; }
+  .controls { bottom:7px; gap:3px; padding:4px; }
+  .controls .split { padding-left:3px; gap:1px; }
+  .controls .speed { min-width:26px; padding-inline:2px; font-size:9px; }
+  .controls button,.controls .launch { padding-inline:5px; }
+  .controls select { max-width:82px; }
+  .result { top:62px; left:6px; transform:none; min-width:147px; max-width:calc(100% - 178px); padding:8px; }
+}
+</style>
+</head>
+<body>
+<main id="app">
+  <div class="viewport" id="viewport" aria-label="3D rocket launch and recovery"></div>
+  <div class="vignette"></div>
+  <div class="hud">
+    <header class="top">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c3.1 2.5 4.1 5.7 3 10l-3 4-3-4c-1.1-4.3-.1-7.5 3-10Z"/><path d="m9 12-3 4v3l4-2m5-5 3 4v3l-4-2m-2 2v3"/><circle cx="12" cy="9" r="1.2"/></svg></div>
+        <h1>GPT-6.2 Sol</h1>
+      </div>
+      <div class="mission"><time class="clock" id="clock">T+000.0 s</time><span class="phase" id="phase">Ready</span></div>
+      <div class="top-end"><i id="live-dot"></i><span id="live-label">ARMED</span></div>
+    </header>
+    <div class="site"><div><i></i><span id="site-label">PAD 01 · EARTH</span></div><div id="barge-label">BARGE · CALCULATING</div></div>
+    <details class="panel settings" id="settings-panel" open>
+      <summary><span class="section-label">Flight settings</span></summary>
+      <div class="settings-form">
+        <div class="slider"><label for="payload">Payload <output id="payload-val">10 t</output></label><input id="payload" type="range" min="0" max="30" step="1" value="10"></div>
+        <div class="slider"><label for="thrust">Thrust per engine <output id="thrust-val">900 kN</output></label><input id="thrust" type="range" min="400" max="1000" step="1" value="900"></div>
+        <div class="slider"><label for="reserve">Landing reserve <output id="reserve-val">50 t</output></label><input id="reserve" type="range" min="20" max="80" step="1" value="50"></div>
+        <div class="slider"><label for="pitchRate">Pitch rate <output id="pitchRate-val">0.6 °/s</output></label><input id="pitchRate" type="range" min="0.2" max="1" step="0.1" value="0.6"></div>
+        <div class="setting-row"><label for="world">World</label><select id="world"><option>Earth</option><option>Mars</option><option>Moon</option></select></div>
+        <div class="setting-row"><label for="drag">Air drag</label><input id="drag" type="checkbox" class="switch" checked></div>
+      </div>
+    </details>
+    <aside class="rail" aria-label="Mission data">
+      <section class="panel telemetry">
+        <div class="panel-head"><h2>Telemetry</h2><small id="vehicle-label">Stack</small></div>
+        <div class="primary-metrics">
+          <div class="metric"><span class="label">Altitude</span><strong><span id="altitude">0.00</span> <small>km</small></strong></div>
+          <div class="metric"><span class="label">Speed</span><strong><span id="total-speed">0</span> <small>m/s</small></strong></div>
+          <div class="metric"><span class="label">Vertical speed</span><strong><span id="vertical">0</span> <small>m/s</small></strong></div>
+          <div class="metric"><span class="label">Downrange</span><strong><span id="downrange">0.00</span> <small>km</small></strong></div>
+        </div>
+        <dl class="data">
+          <dt>Mass</dt><dd id="mass">430.00 t</dd>
+          <dt>Propellant</dt><dd id="propellant">300.00 t</dd>
+          <dt>Engines lit</dt><dd id="engines">0</dd>
+          <dt>Throttle</dt><dd id="throttle">0%</dd>
+          <dt>Dynamic pressure</dt><dd id="q">0.00 kPa</dd>
+          <dt>Felt acceleration</dt><dd id="felt">0.00 g</dd>
+        </dl>
+        <div class="dv"><span class="dv-label">Stage 1 Δv · m/s</span><div class="dv-pair"><span id="ideal">0.0</span><small>IDEAL</small><span id="integrated">0.0</span><small>INTEGRATED</small></div></div>
+      </section>
+      <section class="panel events"><div class="panel-head"><h2>Event log</h2><small id="event-count">00</small></div><ol id="event-log"><li class="empty">Awaiting ignition</li></ol></section>
+    </aside>
+    <section class="panel result" id="result" aria-live="polite" hidden></section>
+    <div class="legend" aria-label="Trajectory colors"><span><i></i>Booster</span><span class="upper"><i></i>Upper stage</span></div>
+    <nav class="controls" aria-label="Flight controls">
+      <button class="launch" id="launch" type="button">↗ Launch <kbd>L</kbd></button>
+      <button id="play" type="button">Ⅱ Pause</button>
+      <div class="split" role="group" aria-label="Playback speed">
+        <button class="speed" data-speed="0.25" aria-pressed="false" type="button">0.25×</button>
+        <button class="speed" data-speed="1" aria-pressed="true" type="button">1×</button>
+        <button class="speed" data-speed="4" aria-pressed="false" type="button">4×</button>
+        <button class="speed" data-speed="16" aria-pressed="false" type="button">16×</button>
+      </div>
+      <div class="split"><select id="camera" aria-label="Camera"><option value="Booster">Booster</option><option value="Upper stage">Upper stage</option><option value="Tracking">Tracking</option><option value="Orbit">Orbit</option></select></div>
+    </nav>
+    <p id="render-error" class="error" hidden></p>
+  </div>
+</main>
+<script id="flight">
+"use strict";
+const DT = .05, G0 = 9.80665, DEG = Math.PI / 180;
+const WORLDS = { Earth: [9.81, 1.225, 8500], Mars: [3.71, .020, 11100], Moon: [1.62, 0, 8500] };
+const DEFAULTS = {payload: 10, thrust: 900, reserve: 50, pitchRate: .6, drag: true, world: "Earth"};
+const EVENTS = {
+  liftoff: "Liftoff", maxQ: "Max Q", meco: "MECO", separation: "Stage separation",
+  stage2Ignition: "Stage 2 ignition", boostbackStart: "Boostback ignition", boostbackEnd: "Boostback cutoff",
+  boosterApogee: "Booster apogee", entryBurnStart: "Entry ignition", entryBurnEnd: "Entry cutoff",
+  landingBurnStart: "Landing ignition", touchdown: "Touchdown", seco: "SECO"
+};
+const OUTCOMES = { landed: "Landed", crashed: "Crashed", noLiftoff: "No liftoff", vehicleLost: "Vehicle lost" };
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+const speed = b => Math.hypot(b.vx, b.vy);
+const mass = b => b.dry + b.fuel;
+const pressure = (p, y, v) => .5 * p.rho * Math.exp(-Math.max(0, y) / p.height) * v * v;
+function body(dry, fuel) {
+  return { dry, fuel, x: 0, y: 0, vx: 0, vy: 0, n: 0, throttle: 0, angle: 0, felt: 0, grounded: false };
+}
+function makeFlight(settings, bargeX = 0) {
+  const s = { ...settings };
+  const [g, rho, height] = WORLDS[s.world];
+  const upper = body(5000 + s.payload * 1000, 90000);
+  return {
+    s, p: {g, rho, height, drag: s.drag}, booster: body(25000 + mass(upper), 300000), upper,
+    bargeX, tick: -20, t: -1, phase: "Ready", upperPhase: "Mated", separated: false, airborne: false,
+    fins: false, legs: false, result: null, finalT: null, ideal: 0, integrated: 0, peak: null, log: [],
+    events: Object.fromEntries(Object.keys(EVENTS).map(k => [k, null]))
+  };
+}
+function sample(b, t) { return {t, x: b.x, altitude: b.y, speed: speed(b), propellant: b.fuel}; }
+function event(f, key, b, t = f.t) {
+  f.events[key] = sample(b, t);
+  f.log.push({key, t});
+}
+function maxQ(f) {
+  if (!f.peak || f.events.maxQ) return;
+  f.events.maxQ = f.peak;
+  f.log.push({key: "maxQ", t: f.peak.t});
+}
+function pitch(f, t) {
+  return clamp(t - (f.events.liftoff?.t ?? 0) - 10, 0, 60 / f.s.pitchRate) * f.s.pitchRate * DEG;
+}
+function engine(b, n, throttle, angle) {
+  b.n = n;
+  b.throttle = n ? throttle : 0;
+  if (n) b.angle = angle;
+  else if (speed(b) > .025) b.angle = Math.atan2(b.vx, b.vy);
+}
+function accel(p, y, vx, vy, m, fx, fy) {
+  const v = Math.hypot(vx, vy);
+  const drag = v && p.drag ? pressure(p, y, v) * 5.375 / v : 0;
+  return [(fx - drag * vx) / m, (fy - drag * vy) / m];
+}
+// Explicit midpoint integration with continuous propellant consumption.
+function move(b, p, dt, force = 0, isp = 300, angle = 0, floor = 0, held = false) {
+  const flow = force / (isp * G0);
+  const burn = flow ? Math.min(dt, Math.max(0, b.fuel - floor) / flow) : 0;
+  const spent = flow * burn;
+  const m0 = mass(b);
+  function segment(h, fx, fy, fuelUsed) {
+    if (h <= 0) return;
+    const m = mass(b);
+    const [ax, ay] = accel(p, b.y, b.vx, b.vy, m, fx, fy);
+    const mx = b.vx + ax * h / 2, my = b.vy + (ay - p.g) * h / 2;
+    const [axMid, ayMid] = accel(p, b.y + b.vy * h / 2, mx, my, m - fuelUsed / 2, fx, fy);
+    b.x += mx * h;
+    b.y += my * h;
+    b.vx += axMid * h;
+    b.vy += (ayMid - p.g) * h;
+    b.felt = Math.hypot(axMid, ayMid) / G0;
+    b.fuel = Math.max(floor, b.fuel - fuelUsed);
+  }
+  if (held) {
+    b.fuel = Math.max(floor, b.fuel - spent);
+    b.felt = p.g / G0;
+  } else {
+    segment(burn, force * Math.sin(angle), force * Math.cos(angle), spent);
+    segment(dt - burn, 0, 0, 0);
+  }
+  return burn ? force * burn / (m0 - spent / 2) : 0;
+}
+// Bracket threshold crossings by integrating trial steps from the same initial state.
+function crossing(initial, p, dt, force, isp, angle, floor, value) {
+  let lo = 0, hi = dt;
+  const test = { ...initial };
+  for (let i = 0; i < 34; i++) {
+    const h = (lo + hi) / 2;
+    Object.assign(test, initial);
+    move(test, p, h, force, isp, angle, floor);
+    if (value(test) > 0) lo = h;
+    else hi = h;
+  }
+  return hi;
+}
+function finish(f, outcome, b, t = f.t) {
+  const touchdown = b.grounded && (outcome === "crashed" || outcome === "landed");
+  f.phase = OUTCOMES[outcome];
+  f.finalT = t;
+  f.result = {
+    outcome, liftoffThrustToWeight: f.liftRatio ?? null,
+    touchdownVerticalSpeed: touchdown ? Math.abs(b.vy) : null,
+    touchdownHorizontalSpeed: touchdown ? Math.abs(b.vx) : null,
+    bargeOffset: touchdown ? b.x - f.bargeX : null,
+    propellantAtTouchdown: touchdown ? b.fuel : null
+  };
+  if (touchdown) event(f, "touchdown", b, t);
+  else f.log.push({key: outcome, t});
+  engine(b, 0, 0, 0);
+}
+function advanceUpper(f, dt) {
+  const b = f.upper;
+  if (!f.separated || b.grounded) return;
+  if (!f.events.stage2Ignition && f.t + 1e-8 >= f.events.separation.t + 3) {
+    f.upperPhase = "Upper-stage burn";
+    event(f, "stage2Ignition", b);
+  }
+  const lit = Boolean(f.events.stage2Ignition && !f.events.seco && b.fuel > 0);
+  const force = lit ? 1e6 : 0;
+  const angle = pitch(f, f.t + dt / 2);
+  engine(b, +lit, +lit, angle);
+  const initial = { ...b };
+  move(b, f.p, dt, force, 345, angle);
+  if (lit && b.fuel < 1e-7) {
+    const h = Math.min(dt, initial.fuel * 345 * G0 / force);
+    const cutoff = { ...initial };
+    move(cutoff, f.p, h, force, 345, angle);
+    event(f, "seco", cutoff, f.t + h);
+    f.upperPhase = "Upper-stage coast";
+    engine(b, 0, 0, 0);
+  }
+  if (b.y <= 0 && b.vy < 0) {
+    const h = crossing(initial, f.p, dt, force, 345, angle, 0, s => s.y);
+    Object.assign(b, initial);
+    move(b, f.p, h, force, 345, angle);
+    b.grounded = true;
+    f.upperPhase = "Upper-stage impact";
+    engine(b, 0, 0, 0);
+  } else if (!b.n) engine(b, 0, 0, 0);
+}
+function stoppingDistance(b, p, thrust) {
+  const test = { ...b };
+  const start = b.y;
+  while (test.vy < -.7 && test.fuel > 0 && test.y > -4000) {
+    const oldVy = test.vy, oldY = test.y;
+    move(test, p, test.y < 200 ? DT : .25, thrust);
+    if (test.vy >= -.7) return start - (oldY + (test.y - oldY) * (-.7 - oldVy) / (test.vy - oldVy));
+  }
+  return start - test.y;
+}
+function advance(f) {
+  const b = f.booster, end = ++f.tick * DT;
+  let t = (f.tick - 1) * DT;
+  if (t < 0) {
+    f.t = end;
+    if (f.tick === 0) {
+      f.phase = "Ignition";
+      engine(b, 9, 1, 0);
+    }
+    return;
+  }
+  // Keep the fixed outer clock and split its steps at engine and staging events.
+  while (end - t > 1e-9) {
+    let dt = end - t;
+    const {events, phase, p} = f;
+    const thrust = f.s.thrust * 1000;
+    for (const time of [events.meco && events.meco.t + 2,
+      events.separation && events.separation.t + 3, events.separation && events.separation.t + 10]) {
+      if (time !== null && time - t > 1e-9) dt = Math.min(dt, time - t);
+    }
+    if (phase === "Ascent") {
+      const cutoff = (b.fuel - f.s.reserve * 1000) * 300 * G0 / (9 * thrust);
+      if (cutoff > 1e-9) dt = Math.min(dt, cutoff);
+    } else if ((phase === "Ballistic coast" && b.y > 60000 && b.vy < 0) || phase === "Entry burn") {
+      const entering = phase === "Ballistic coast";
+      const metric = entering ? s => s.y - 60000 : s => speed(s) - 500;
+      const force = entering ? 0 : 3 * thrust;
+      const trial = {...b};
+      move(trial, p, dt, force);
+      if (metric(trial) <= 0) dt = Math.min(dt, Math.max(1e-9, crossing(b, p, dt, force, 300, 0, 0, metric)));
+    }
+    step(f, t, dt);
+    t += dt;
+  }
+  f.t = end;
+}
+function step(f, t, dt) {
+  const b = f.booster, end = t + dt;
+  f.t = t;
+  const p = f.p, thrust = f.s.thrust * 1000, reserve = f.s.reserve * 1000;
+  if (!f.result && !f.airborne && f.phase === "Ignition") {
+    const ratio = 9 * thrust / (mass(b) * p.g);
+    if (ratio > 1) {
+      f.airborne = true;
+      f.phase = "Ascent";
+      f.liftRatio = ratio;
+      event(f, "liftoff", b);
+    } else if (t >= 5) {
+      f.liftRatio = ratio;
+      finish(f, "noLiftoff", b);
+    }
+  }
+  if (!f.result) {
+    if (f.phase === "MECO coast" && t + 1e-8 >= f.events.meco.t + 2) {
+      f.separated = true;
+      Object.assign(f.upper, {x: b.x, y: b.y, vx: b.vx, vy: b.vy, angle: b.angle});
+      b.dry = 25000;
+      f.upperPhase = "Separation coast";
+      f.phase = "Flip";
+      f.flipAngle = b.angle;
+      event(f, "separation", b);
+    }
+    if (f.phase === "Flip" && t + 1e-8 >= f.events.separation.t + 10) {
+      event(f, "boostbackStart", b);
+      f.phase = b.vx > 0 ? "Boostback burn" : "Ballistic coast";
+      if (b.vx <= 0) event(f, "boostbackEnd", b);
+    }
+    if (f.phase === "Ballistic coast" && b.vy < 0 && b.y <= 60000) {
+      event(f, "entryBurnStart", b);
+      f.phase = "Entry burn";
+      if (speed(b) <= 500) {
+        event(f, "entryBurnEnd", b);
+        f.phase = "Descent";
+        f.fins = true;
+      }
+    }
+    if (f.phase === "Descent" && b.vy < 0) {
+      const distance = stoppingDistance(b, p, thrust);
+      if (b.y <= distance * 1.065 + Math.max(1, -b.vy * DT)) {
+        f.phase = "Landing burn";
+        event(f, "landingBurnStart", b);
+      }
+    }
+    let n = 0, throttle = 1, angle = 0, floor = 0;
+    const held = f.phase === "Ignition";
+    if (held || f.phase === "Ascent") {
+      n = 9;
+      angle = held ? 0 : pitch(f, t + dt / 2);
+      floor = reserve;
+    } else if (f.phase === "Boostback burn") {
+      n = 3;
+      angle = -Math.PI / 2;
+    } else if (f.phase === "Entry burn") n = 3;
+    else if (f.phase === "Landing burn") {
+      n = 1;
+      if (b.y > 9) {
+        const distance = b.vy < 0 ? stoppingDistance(b, p, thrust) : 0;
+        throttle = clamp(.80 + 3 * (distance / b.y - .86), .4, 1);
+      } else {
+        const braking = Math.max(.1, .80 * (thrust / mass(b) - p.g));
+        const target = Math.sqrt(.72 ** 2 + 2 * braking * Math.max(0, b.y));
+        const wanted = braking + 7 * (-b.vy - target);
+        const dragUp = p.drag ? -pressure(p, b.y, speed(b)) * 5.375 * b.vy / Math.max(.001, speed(b)) : 0;
+        throttle = clamp((mass(b) * (p.g + wanted) - dragUp) / thrust, .4, 1);
+      }
+    }
+    engine(b, n, throttle, angle);
+    const initial = { ...b }, force = n * throttle * thrust, before = mass(b);
+    let integral = move(b, p, dt, force, 300, angle, floor, held);
+    let stepEnd = end;
+    if (f.phase === "Boostback burn" && b.vx <= 0) {
+      const h = crossing(initial, p, dt, force, 300, angle, floor, s => s.vx);
+      Object.assign(b, initial);
+      integral = move(b, p, h, force, 300, angle, floor);
+      event(f, "boostbackEnd", b, t + h);
+      f.phase = "Ballistic coast";
+      move(b, p, dt - h);
+      engine(b, 0, 0, 0);
+    }
+    if (!held && b.y <= 0 && b.vy < 0) {
+      const h = crossing(initial, p, dt, force, 300, angle, floor, s => s.y);
+      Object.assign(b, initial);
+      integral = move(b, p, h, force, 300, angle, floor);
+      stepEnd = t + h;
+      b.grounded = true;
+    }
+    if (integral) {
+      f.integrated += integral;
+      f.ideal += 300 * G0 * Math.log(before / mass(b));
+    }
+    if (f.phase === "Ascent" || f.phase === "MECO coast") {
+      const q = pressure(p, b.y, speed(b));
+      if (!f.peak || q > f.peak.q) {
+        f.peak = { ...sample(b, stepEnd), q };
+        if (f.events.maxQ) {
+          f.events.maxQ = f.peak;
+          f.log.find(item => item.key === "maxQ").t = stepEnd;
+        }
+      }
+      else if (q < f.peak.q && f.peak.q > 0) maxQ(f);
+    }
+    if (f.phase === "Ascent" && b.fuel <= reserve + 1e-7) {
+      event(f, "meco", b, stepEnd);
+      maxQ(f);
+      f.phase = "MECO coast";
+      engine(b, 0, 0, 0);
+    }
+    if (f.separated && !f.events.boosterApogee && initial.vy > 0 && b.vy <= 0) {
+      const h = crossing(initial, p, dt, force, 300, angle, floor, s => s.vy);
+      const top = { ...initial };
+      move(top, p, h, force, 300, angle, floor);
+      event(f, "boosterApogee", top, t + h);
+    }
+    if (f.phase === "Entry burn" && speed(b) <= 500) {
+      event(f, "entryBurnEnd", b, stepEnd);
+      f.phase = "Descent";
+      f.fins = true;
+      engine(b, 0, 0, 0);
+    }
+    if (!b.n) engine(b, 0, 0, 0);
+    if (f.phase === "Flip") {
+      const u = clamp((end - f.events.separation.t) / 10, 0, 1);
+      b.angle = f.flipAngle + (-Math.PI / 2 - f.flipAngle) * u * u * (3 - 2 * u);
+    }
+    if (b.grounded || (f.separated && b.fuel <= 1e-7)) {
+      if (!f.separated) {
+        maxQ(f);
+        finish(f, "vehicleLost", b, stepEnd);
+      } else {
+        const landed = b.grounded && Math.abs(b.vy) <= 2 && Math.abs(b.vx) <= 1 && Math.abs(b.x - f.bargeX) <= 20 && b.fuel > 1e-7;
+        finish(f, landed ? "landed" : "crashed", b, stepEnd);
+        if (landed) b.angle = 0;
+      }
+    }
+  } else if (f.result.outcome === "crashed" && !b.grounded) {
+    const initial = { ...b };
+    move(b, p, dt);
+    engine(b, 0, 0, 0);
+    if (b.y <= 0) {
+      const h = crossing(initial, p, dt, 0, 300, 0, 0, s => s.y);
+      Object.assign(b, initial);
+      move(b, p, h);
+      b.grounded = true;
+      f.result = {
+        ...f.result, touchdownVerticalSpeed: Math.abs(b.vy), touchdownHorizontalSpeed: Math.abs(b.vx),
+        bargeOffset: b.x - f.bargeX, propellantAtTouchdown: b.fuel
+      };
+      event(f, "touchdown", b, t + h);
+    }
+  }
+  if (f.separated && b.vy < 0 && b.y < 600) f.legs = true;
+  advanceUpper(f, dt);
+}
+function planBarge(settings) {
+  const forecast = makeFlight(settings);
+  while (forecast.t < 1800 && !forecast.events.boostbackEnd && !forecast.result) advance(forecast);
+  return forecast.events.boostbackEnd?.x ?? 950;
+}
+function stateBody(b) {
+  return {x: b.x, altitude: b.y, vx: b.vx, vy: b.vy, mass: mass(b), propellant: b.fuel, enginesLit: b.n, throttle: b.throttle};
+}
+function snapshot(f, controls) {
+  const b = f.booster;
+  return {
+    t: Math.max(0, f.t), phase: f.phase, booster: stateBody(b),
+    upperStage: stateBody(f.separated ? f.upper : {...f.upper, x: b.x, y: b.y, vx: b.vx, vy: b.vy}),
+    barge: {x: f.bargeX}, deltaV: {stage1Ideal: f.ideal, stage1Integrated: f.integrated},
+    events: Object.fromEntries(Object.entries(f.events).map(([k, v]) => [k, v && {...v}])),
+    lastFlight: f.result && {...f.result}, settings: {...f.s, ...controls}
+  };
+}
+const $ = id => document.getElementById(id);
+const settings = {...DEFAULTS};
+const playback = {paused: false, speed: 1, camera: "Booster"};
+let orbitBody = "Booster";
+let flight, accumulator = 0, previousFrame, lastHud = -Infinity, logCount = -1, shownResult = null;
+const view = {reset() {}, tick() {}, frame() {}};
+const setText = (id, value) => { const node = $(id); if (node.textContent !== value) node.textContent = value; };
+const prettyTime = (t, width = 5) => "T+" + Math.max(0,t).toFixed(1).padStart(width,"0");
+const tonnes = v => (v / 1000).toFixed(2) + " t";
+function upperCamera() {
+  return flight.separated && (playback.camera === "Upper stage" || (playback.camera === "Orbit" && orbitBody === "Upper stage"));
+}
+function updateHUD() {
+  const up = upperCamera();
+  const b = up ? flight.upper : flight.booster;
+  const phase = up ? flight.upperPhase : flight.phase;
+  setText("clock", prettyTime(flight.t) + " s");
+  setText("phase", phase);
+  setText("vehicle-label", up ? "Upper stage" : flight.separated ? "Booster" : "Stack");
+  setText("live-label", playback.paused ? "PAUSED" : flight.t < 0 ? "ARMED" : "SIMULATION");
+  $("live-dot").classList.toggle("paused", playback.paused);
+  setText("play", playback.paused ? "▶ Play" : "Ⅱ Pause");
+  setText("altitude", (Math.max(0, b.y) / 1000).toFixed(2));
+  setText("total-speed", speed(b).toFixed(0));
+  setText("vertical", b.vy.toFixed(0));
+  setText("downrange", (b.x / 1000).toFixed(2));
+  setText("mass", tonnes(mass(b)));
+  setText("propellant", tonnes(b.fuel));
+  setText("engines", String(b.n));
+  setText("throttle", (b.throttle * 100).toFixed(0) + "%");
+  setText("q", (pressure(flight.p, b.y, speed(b)) / 1000).toFixed(2) + " kPa");
+  setText("felt", b.felt.toFixed(2) + " g");
+  setText("ideal", flight.ideal.toFixed(1));
+  setText("integrated", flight.integrated.toFixed(1));
+  if (logCount !== flight.log.length) {
+    logCount = flight.log.length;
+    setText("event-count", String(logCount).padStart(2,"0"));
+    const list = $("event-log");
+    list.replaceChildren();
+    for (const {key, t} of [...flight.log].sort((a, b) => b.t - a.t)) {
+      const li = document.createElement("li");
+      const stamp = document.createElement("time");
+      stamp.textContent = prettyTime(t);
+      const name = key === "touchdown" && flight.result?.outcome === "crashed" ? "Impact" : EVENTS[key] ?? OUTCOMES[key];
+      li.append(stamp, name);
+      list.append(li);
+    }
+    if (!logCount) {
+      const li = document.createElement("li");
+      li.className = "empty";
+      li.textContent = "Awaiting ignition";
+      list.append(li);
+    }
+  }
+  if (shownResult !== flight.result) {
+    shownResult = flight.result;
+    const panel = $("result");
+    panel.hidden = !shownResult;
+    panel.replaceChildren();
+    if (shownResult) {
+      const r = shownResult;
+      panel.classList.toggle("bad", r.outcome !== "landed");
+      const title = document.createElement("h2");
+      title.textContent = OUTCOMES[r.outcome];
+      panel.append(title);
+      if (r.touchdownVerticalSpeed !== null) {
+        const rows = [["Vertical speed", r.touchdownVerticalSpeed.toFixed(2) + " m/s"],
+          ["Horizontal speed", r.touchdownHorizontalSpeed.toFixed(2) + " m/s"],
+          ["Deck center", Math.abs(r.bargeOffset).toFixed(2) + " m"],
+          ["Propellant left", tonnes(r.propellantAtTouchdown)]];
+        const list = document.createElement("dl");
+        list.className = "data";
+        for (const [label, value] of rows) {
+          const term = document.createElement("dt"), datum = document.createElement("dd");
+          term.textContent = label;
+          datum.textContent = value;
+          list.append(term, datum);
+        }
+        panel.append(list);
+      }
+    }
+  }
+}
+function reset(autoplay) {
+  flight = makeFlight(settings, planBarge(settings));
+  accumulator = 0;
+  playback.paused = !autoplay;
+  logCount = -1;
+  setText("site-label", "PAD 01 · " + settings.world.toUpperCase());
+  setText("barge-label", "BARGE · " + (flight.bargeX / 1000).toFixed(2) + " KM DOWNRANGE");
+  view.reset();
+  updateHUD();
+}
+function togglePause() {
+  playback.paused = !playback.paused;
+  updateHUD();
+}
+const units = {payload: " t", thrust: " kN", reserve: " t", pitchRate: " °/s"};
+for (const [id, unit] of Object.entries(units)) {
+  const input = $(id);
+  function paint() {
+    input.style.setProperty("--fill", (100 * (input.value - input.min) / (input.max - input.min)) + "%");
+    setText(id + "-val", Number(input.value).toFixed(id === "pitchRate" ? 1 : 0) + unit);
+  }
+  paint();
+  input.addEventListener("input", () => {
+    paint();
+    settings[id] = Number(input.value);
+    reset(false);
+  });
+}
+$("world").addEventListener("change", e => { settings.world = e.target.value; reset(false); });
+$("drag").addEventListener("change", e => { settings.drag = e.target.checked; reset(false); });
+$("launch").addEventListener("click", () => reset(true));
+$("play").addEventListener("click", togglePause);
+$("camera").addEventListener("change", e => {
+  if (playback.camera === "Upper stage") orbitBody = "Upper stage";
+  else if (playback.camera !== "Orbit") orbitBody = "Booster";
+  playback.camera = e.target.value;
+  updateHUD();
+});
+for (const button of document.querySelectorAll("[data-speed]")) {
+  button.addEventListener("click", () => {
+    playback.speed = Number(button.dataset.speed);
+    for (const item of document.querySelectorAll("[data-speed]")) item.setAttribute("aria-pressed", String(item === button));
+  });
+}
+document.addEventListener("keydown", e => {
+  if (e.repeat || e.altKey || e.ctrlKey || e.metaKey || e.target.closest?.("input,select,textarea,[contenteditable]")) return;
+  if (e.key.toLowerCase() === "l") reset(true);
+  if (e.code === "Space") {
+    e.preventDefault();
+    togglePause();
+  }
+});
+if (matchMedia("(max-width:570px)").matches) $("settings-panel").open = false;
+window.rocketState = () => snapshot(flight, playback);
+function frame(now) {
+  const elapsed = previousFrame === undefined ? 0 : Math.min(.25, (now - previousFrame) / 1000);
+  previousFrame = now;
+  if (!playback.paused && !(flight.result && flight.booster.grounded && flight.upper.grounded)
+    && !(flight.result && !flight.separated)) {
+    accumulator += elapsed * playback.speed;
+    let steps = 0;
+    while (accumulator + 1e-10 >= DT && steps < 90) {
+      advance(flight);
+      view.tick();
+      accumulator -= DT;
+      steps++;
+      if (flight.result && (!flight.separated || (flight.booster.grounded && flight.upper.grounded))) break;
+    }
+  }
+  if (now - lastHud > 80) { updateHUD(); lastHud = now; }
+  view.frame(elapsed);
+  requestAnimationFrame(frame);
+}
+reset(true);
+requestAnimationFrame(frame);
+</script>
+<script type="module">
+const reportError = message => {
+  const box = document.getElementById("render-error");
+  box.textContent = message;
+  box.hidden = false;
+};
+try {
+  const THREE = await import("https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js");
+  makeScene(THREE);
+} catch (error) {
+  console.error(error);
+  reportError("The 3D view could not start. Check WebGL support and access to the Three.js CDN.");
+}
+
+function makeScene(T) {
+  const viewport = $("viewport");
+  const renderer = new T.WebGLRenderer({antialias: true, logarithmicDepthBuffer: true});
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = T.PCFSoftShadowMap;
+  renderer.toneMapping = T.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.16;
+  viewport.append(renderer.domElement);
+  const scene = new T.Scene();
+  const camera = new T.PerspectiveCamera(42, 1, .16, 24000000);
+  const sunDir = new T.Vector3(-.56,.40,.72).normalize();
+  const sun = new T.DirectionalLight(0xffe1b6, 3.05);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(2048, 2048);
+  Object.assign(sun.shadow.camera, {left:-108, right:108, top:108, bottom:-108, near:5, far:470});
+  sun.shadow.camera.updateProjectionMatrix();
+  sun.shadow.bias = -.00025;
+  sun.shadow.normalBias = .10;
+  scene.add(sun, sun.target, new T.HemisphereLight(0xc6e7ff, 0x525654, 1.65));
+  const hash = n => {
+    const v = Math.sin(84.971 + n * 67.689) * 43758.5453;
+    return v - Math.floor(v);
+  };
+  const standard = (color, roughness = .67, metalness = 0, more = {}) =>
+    new T.MeshStandardMaterial({color, roughness, metalness, ...more});
+  const mat = {
+    white: standard(0xe2e5e2,.32,.28), whiteShade: standard(0xb7c3c7,.42,.34),
+    steel: standard(0x798c96,.35,.75), black: standard(0x202a30,.49,.4),
+    engine: standard(0x3b4141,.33,.85), copper: standard(0xa3694f,.42,.70),
+    stripe: standard(0xb4522e,.44,.38), concrete: standard(0x777c77,.96),
+    asphalt: standard(0x363e40,.94), paint: standard(0xe0d5a8,.83),
+    building: standard(0x85989c,.72,.16), glass: standard(0x27515f,.20,.46),
+    tower: standard(0x4e595a,.73,.36), deck: standard(0x434d53,.68,.50),
+    hull: standard(0x26323b,.66,.48), railing: standard(0xc7cbc0,.50,.38),
+    earth: standard(0xffffff,1,0,{vertexColors:true})
+  };
+  function mesh(parent, geometry, material, x = 0, y = 0, z = 0, cast = true) {
+    const part = new T.Mesh(geometry, material);
+    part.position.set(x,y,z);
+    part.castShadow = cast;
+    part.receiveShadow = true;
+    parent.add(part);
+    return part;
+  }
+  function box(parent, w,h,d, material, x=0,y=0,z=0, cast=true) {
+    return mesh(parent, new T.BoxGeometry(w,h,d), material, x,y,z,cast);
+  }
+  function cyl(parent, top,bottom,h, material,x=0,y=0,z=0, sides=48, open=false) {
+    return mesh(parent,new T.CylinderGeometry(top,bottom,h,sides,1,open),material,x,y,z);
+  }
+  function beam(parent, a,b,width,material) {
+    const start = new T.Vector3(...a), end = new T.Vector3(...b), span = end.clone().sub(start);
+    const mid = start.addScaledVector(span,.5);
+    const member = box(parent,width,span.length(),width,material,mid.x,mid.y,mid.z);
+    member.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),span.normalize());
+    return member;
+  }
+  function ring(parent,r,tube,material,x,y,z) {
+    const band = mesh(parent,new T.TorusGeometry(r,tube,9,48),material,x,y,z);
+    band.rotation.x = -Math.PI/2;
+    return band;
+  }
+
+  const reflection = document.createElement("canvas");
+  reflection.width = 256; reflection.height = 128;
+  const reflect = reflection.getContext("2d");
+  const gradient = reflect.createLinearGradient(0,0,0,128);
+  gradient.addColorStop(0,"#8bb6d8"); gradient.addColorStop(.5,"#d8e0d6"); gradient.addColorStop(1,"#425754");
+  reflect.fillStyle = gradient; reflect.fillRect(0,0,256,128);
+  const highlight = reflect.createRadialGradient(70,43,0,70,43,23);
+  highlight.addColorStop(0,"#fff9df"); highlight.addColorStop(1,"#fff9df00");
+  reflect.fillStyle = highlight; reflect.fillRect(45,18,50,50);
+  const environment = new T.CanvasTexture(reflection);
+  environment.colorSpace = T.SRGBColorSpace;
+  environment.mapping = T.EquirectangularReflectionMapping;
+  scene.environment = environment;
+
+  const skies = {
+    Earth: {top:0x286184, horizon:0xb3c8c7, ocean:0x29586c, fog:0xa5bdc2, land:0x646b4e, clouds:1},
+    Mars: {top:0x8d5743, horizon:0xe4b38a, ocean:0x535068, fog:0xd19e7f, land:0x8b644d, clouds:.23},
+    Moon: {top:0x0a1123, horizon:0x354256, ocean:0x314356, fog:0x697d8c, land:0x6b6c68, clouds:0}
+  };
+  const atmosphere = {
+    sunDir: {value:sunDir}, topColor:{value:new T.Color()}, horizonColor:{value:new T.Color()},
+    height:{value:0}, cloudAmount:{value:1}, moment:{value:0}
+  };
+  const sky = new T.Mesh(new T.SphereGeometry(1,36,20), new T.ShaderMaterial({
+    side:T.BackSide, depthWrite:false, depthTest:false, fog:false, uniforms:atmosphere,
+    vertexShader:`
+      varying vec3 ray;
+      void main() { ray = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }
+    `,
+    fragmentShader:`
+      varying vec3 ray;
+      uniform vec3 sunDir, topColor, horizonColor;
+      uniform float height, cloudAmount, moment;
+      float hash(vec2 p) { return fract(sin(dot(p,vec2(127.1,311.7))) * 43758.5453); }
+      float noise(vec2 p) {
+        vec2 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f);
+        return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);
+      }
+      void main() {
+        vec3 r = normalize(ray);
+        float high = 1.0-exp(-height/22000.0);
+        float h = pow(max(0.0,r.y),.44);
+        vec3 c = mix(horizonColor, topColor,h);
+        c = mix(c, vec3(.003,.008,.022) + .024*pow(max(0.0,1.0-r.y),4.0), high);
+        float s = max(0.0,dot(r,sunDir));
+        c += (pow(s,11.0)*.20 + pow(s,95.0)*.15 + smoothstep(.99965,.99982,s)*2.8) * vec3(1.0,.64,.36);
+        vec2 cloudUV = r.xz / (.09+max(0.0,r.y))*2.6 + vec2(moment*.006, .6);
+        float field = noise(cloudUV)*.55+noise(cloudUV*2.1)*.26+noise(cloudUV*4.6)*.13+noise(cloudUV*9.0)*.06;
+        float cover = smoothstep(.52,.73,field)*smoothstep(0.0,.16,r.y)*exp(-height/7200.0)*cloudAmount*.70;
+        c = mix(c,vec3(.65,.71,.74)+vec3(.20,.12,.03)*pow(s,5.0), cover);
+        gl_FragColor=vec4(c,1);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }
+    `
+  }));
+  sky.renderOrder = -100;
+  sky.frustumCulled = false;
+  sky.scale.setScalar(2000000);
+  scene.add(sky);
+  scene.fog = new T.FogExp2(0xa5bdc2,.00024);
+
+  const water = standard(0x29586c,.33,.38);
+  water.envMapIntensity = .8;
+  const waveTime = {value:0};
+  water.onBeforeCompile = shader => {
+    shader.uniforms.waveTime = waveTime;
+    shader.vertexShader = "varying vec2 seaPoint;\n" + shader.vertexShader.replace("#include <worldpos_vertex>",
+      "#include <worldpos_vertex>\nseaPoint = (modelMatrix * vec4(transformed,1.0)).xz;");
+    shader.fragmentShader = "varying vec2 seaPoint; uniform float waveTime;\n" + shader.fragmentShader.replace("#include <color_fragment>", `
+      #include <color_fragment>
+      vec2 w = seaPoint;
+      float a=sin(dot(w,vec2(.075,.12))-waveTime*1.4 + 1.3*sin(w.x*.021-w.y*.032));
+      float b=sin(dot(w,vec2(.13,-.19))-waveTime*1.9);
+      float c=sin(dot(w,vec2(.41,.35))+waveTime*2.3);
+      float d=sin(dot(w,vec2(.011,.016))-waveTime*.15);
+      float fade=1.0-smoothstep(.12,.9,length(fwidth(w))*.22);
+      diffuseColor.rgb *= .90 + d*.10 + (a*.14+b*.055+c*.03)*fade;
+      diffuseColor.rgb += vec3(.09,.12,.13)*pow(max(0.0,a*.63+b*.37),8.0)*fade;
+    `);
+  };
+  const sea = mesh(scene,new T.PlaneGeometry(16000000,15000000),water,0,-2.1,0,false);
+  sea.rotation.x = -Math.PI/2;
+  const shore = z => 154 + 57*Math.sin(z*.0043) + 23*Math.sin(z*.013) + 61*Math.sin(z*.0019);
+  const cuts = 154, bands = 36, vertices = [], colors = [], triangles = [];
+  const swatch = new T.Color();
+  for (let j=0; j<=cuts; j++) {
+    const z = (j/cuts - .5)*10200;
+    for (let i=0; i<=bands; i++) {
+      const u=i/bands;
+      vertices.push(-3400+(shore(z)+3400)*u, -.46, z);
+      const coast = Math.pow(u,20);
+      const patina = .65 + .24*hash(i+765*j) + .11*Math.sin(i*.8+j*.3);
+      swatch.setRGB((.35+coast*.28)*patina,(.42+coast*.12)*patina,(.30+coast*.10)*patina);
+      colors.push(swatch.r,swatch.g,swatch.b);
+      if (j<cuts && i<bands) {
+        const k=j*(bands+1)+i;
+        triangles.push(k,k+bands+1,k+1,k+1,k+bands+1,k+bands+2);
+      }
+    }
+  }
+  const terrain = new T.BufferGeometry();
+  terrain.setAttribute("position",new T.Float32BufferAttribute(vertices,3));
+  terrain.setAttribute("color",new T.Float32BufferAttribute(colors,3));
+  terrain.setIndex(triangles); terrain.computeVertexNormals();
+  mesh(scene,terrain,mat.earth,0,0,0,false);
+  const breakers = [];
+  for (let j=0; j<4; j++) {
+    const points=[];
+    for (let z=-4900; z<=4900; z+=12) points.push(new T.Vector3(shore(z)+j*4+4,-2.06,z));
+    const foam = new T.Line(new T.BufferGeometry().setFromPoints(points),new T.LineBasicMaterial({
+      color:0xc0e4dd,transparent:true,opacity:.32-j*.055
+    }));
+    scene.add(foam); breakers.push(foam);
+  }
+  const scrub = new T.InstancedMesh(new T.IcosahedronGeometry(1,0),standard(0xffffff,1),340);
+  const transform = new T.Object3D();
+  for (let i=0; i<340; i++) {
+    const x=-25-hash(i+400)*850, z=(hash(i+1700)-.5)*1600;
+    const r = Math.abs(z) > 28 && (x < -78 || Math.abs(z)>85) ? 1.1+hash(i+208)*3.3 : .001;
+    transform.position.set(x,-.24,z);
+    transform.rotation.y = hash(i+79)*Math.PI*2;
+    transform.scale.set(1.3*r,.48*r,.75*r);
+    transform.updateMatrix();
+    scrub.setMatrixAt(i,transform.matrix);
+    scrub.setColorAt(i,swatch.setHSL(.21+hash(i+987)*.055,.20+hash(i+70)*.20,.20+hash(i+658)*.16));
+  }
+  scrub.receiveShadow=true;
+  scene.add(scrub);
+
+  const pad = new T.Group(); scene.add(pad);
+  box(pad,100,.38,83,mat.concrete,-13,-.22,-3);
+  box(pad,55,.22,53,mat.asphalt,3,-.09,4);
+  cyl(pad,10,12,.45,mat.concrete,0,-.24,0,48);
+  cyl(pad,5.4,5.9,.4,mat.black,0,-.23,0,24);
+  ring(pad,8.65,.10,mat.paint,0,.045,0);
+  box(pad,510,.12,11,mat.asphalt,-280,-.36,23,false);
+  for (let x=-500; x<25; x+=11) box(pad,5,.025,.18,mat.paint,x,-.288,23,false);
+  box(pad,10,.12,193,mat.asphalt,-81,-.35,-72,false);
+  for (const x of [-20,20]) for (const z of [-20,20]) {
+    box(pad,7,.035,.25,mat.paint,x,.035,z,false);
+    box(pad,.25,.035,7,mat.paint,x,.035,z,false);
+  }
+  for (let i=0;i<5;i++) {
+    box(pad,1.4,1.25,2.5,i%2 ? mat.stripe : mat.whiteShade,24,.65,-17+i*3.6);
+  }
+  const tower = new T.Group();
+  tower.position.set(-13,0,9);
+  pad.add(tower);
+  box(tower,10,.75,10,mat.concrete,0,.38,0);
+  for (const x of [-3.3,3.3]) for (const z of [-3.3,3.3]) beam(tower,[x,0,z],[x,55,z],.59,mat.tower);
+  for (let y=0; y<52; y+=6.4) {
+    const up = Math.min(53,y+6.4);
+    for (const sign of [-1,1]) {
+      const k = sign*3.3;
+      beam(tower,[-3.3,up,k],[3.3,up,k],.32,mat.steel);
+      beam(tower,[k,up,-3.3],[k,up,3.3],.32,mat.steel);
+      beam(tower,[-3.3,y,k],[3.3,up,k],.29,mat.tower);
+      beam(tower,[k,y,3.3],[k,up,-3.3],.29,mat.tower);
+    }
+  }
+  for (const y of [12.8,25.6,38.4,51.2]) {
+    box(tower,8.7,.51,8.8,mat.tower,0,y,0);
+    box(tower,8.9,.26,9,mat.stripe,0,y+.38,0);
+  }
+  box(tower,8.8,2.1,8.9,mat.tower,0,54,0);
+  cyl(tower,.08,.11,6,mat.steel,1.1,58,1.4,12);
+  const signal = standard(0xe4582c,.4,0,{emissive:0xcc3c19,emissiveIntensity:1.1});
+  mesh(tower,new T.SphereGeometry(.24,10,8),signal,1.1,61,1.4);
+  const arm = new T.Group(); arm.position.set(3.8,42,-.8); tower.add(arm);
+  box(arm,8,.75,.72,mat.stripe,3.8,0,0);
+  beam(arm,[0,-1.75,0],[7.6,0,0],.27,mat.tower);
+  box(arm,1.9,1.1,1.1,mat.black,7.9,0,0);
+  for (const z of [-39,-50,-61]) {
+    cyl(pad,3.9,3.9,5.5,mat.whiteShade,-40,2.7,z);
+    mesh(pad,new T.SphereGeometry(3.9,25,10,0,Math.PI*2,0,Math.PI/2),mat.white,-40,5.45,z).scale.y=.34;
+    cyl(pad,4,4,.25,mat.stripe,-40,3.6,z);
+  }
+  for (const [x,z,w,d,h] of [[-54,42,19,13,6],[-81,38,25,13,7],[-104,-14,26,17,9]]) {
+    box(pad,w,h,d,mat.building,x,h/2,z);
+    box(pad,w+.8,.35,d+.8,mat.tower,x,h,z);
+    box(pad,w*.68,h*.45,.08,mat.glass,x,h*.54,z+d/2+.05);
+  }
+
+  const ship = new T.Group(); scene.add(ship);
+  const hullShape = new T.Shape();
+  hullShape.moveTo(-45,-18); hullShape.lineTo(-39,-25); hullShape.lineTo(35,-25);
+  hullShape.lineTo(45,-17); hullShape.lineTo(45,17); hullShape.lineTo(35,25);
+  hullShape.lineTo(-39,25); hullShape.lineTo(-45,18); hullShape.closePath();
+  const hull = mesh(ship,new T.ExtrudeGeometry(hullShape,{depth:5,bevelEnabled:false}),mat.hull,0,-.18,0);
+  hull.rotation.x=Math.PI/2;
+  const deck = mesh(ship,new T.ShapeGeometry(hullShape),mat.deck);
+  deck.rotation.x=-Math.PI/2;
+  const stencil = document.createElement("canvas");
+  stencil.width=1024; stencil.height=568;
+  const ink=stencil.getContext("2d");
+  ink.translate(512,284);
+  ink.strokeStyle="#deded4"; ink.lineWidth=5;
+  ink.beginPath(); ink.arc(0,0,179,0,Math.PI*2); ink.stroke();
+  ink.strokeStyle="#ffb356"; ink.lineWidth=7;
+  ink.setLineDash([21,10]); ink.beginPath(); ink.arc(0,0,219,0,Math.PI*2); ink.stroke(); ink.setLineDash([]);
+  ink.strokeStyle="#deded4"; ink.lineWidth=5;
+  ink.strokeRect(-34,-14,68,28); ink.strokeRect(-14,-34,28,68);
+  ink.fillStyle="#e1e1d8"; ink.font="bold 53px monospace"; ink.textAlign="center";
+  ink.fillText("01",355,16); ink.fillText("01",-355,16);
+  ink.strokeStyle="#d8ab63"; ink.lineWidth=4;
+  for(const x of [-460,440]) for(const y of [-236,216]) ink.strokeRect(x,y,20,20);
+  const labelTexture = new T.CanvasTexture(stencil); labelTexture.colorSpace=T.SRGBColorSpace;
+  const deckMark=mesh(ship,new T.PlaneGeometry(90,50),standard(0xffffff,.83,0,{
+    map:labelTexture,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4
+  }),0,.025,0,false);
+  deckMark.rotation.x=-Math.PI/2;
+  for (const z of [-23.8,23.8]) {
+    box(ship,74,.33,.54,mat.stripe,0,.17,z);
+    box(ship,73,.12,.16,mat.railing,0,1.42,z);
+    for(let x=-35;x<=35;x+=5) box(ship,.11,1.4,.11,mat.railing,x,.70,z);
+  }
+  for (const z of [-16,16]) {
+    box(ship,10,2.5,6,mat.building,-35,1.25,z);
+    box(ship,10.4,.25,6.4,mat.stripe,-35,2.65,z);
+    box(ship,.12,.70,4.8,mat.glass,-29.96,1.95,z);
+    cyl(ship,.12,.16,4.4,mat.railing,-35,4.4,z,12);
+    mesh(ship,new T.SphereGeometry(.20,10,8),signal,-35,6.6,z);
+    for (const x of [-42,41]) cyl(ship,.39,.51,.7,mat.steel,x,.45,z,12);
+  }
+  const wakeMat = new T.MeshBasicMaterial({color:0xb2d1d0,transparent:true,opacity:.24,depthWrite:false});
+  for (const z of [-26.5,26.5]) {
+    const wake = mesh(ship,new T.PlaneGeometry(75,.8),wakeMat,0,-2.03,z,false);
+    wake.rotation.x=-Math.PI/2;
+  }
+  const booster = new T.Group(), upper = new T.Group();
+  scene.add(booster, upper);
+  const boosterPaint = mat.white.clone();
+  cyl(booster,1.85,1.85,37.2,boosterPaint,0,23.6);
+  cyl(booster,1.85,2.03,2.5,mat.whiteShade,0,3.75);
+  cyl(booster,2.03,1.97,1.28,mat.black,0,1.86);
+  cyl(booster,1.86,1.86,3.1,mat.black,0,43.1);
+  cyl(booster,1.83,1.87,.57,mat.steel,0,44.72);
+  cyl(booster,1.86,1.86,.34,mat.stripe,0,41.51);
+  for (const y of [6,14.4,23.3,32.8,40.4]) ring(booster,1.851,.018,mat.whiteShade,0,y,0);
+  for (let i=0;i<8;i++) {
+    const a=i*Math.PI/4;
+    const spine=box(booster,.069,34,.058,mat.whiteShade,Math.cos(a)*1.85,23,Math.sin(a)*1.85);
+    spine.rotation.y=-a;
+  }
+  function vehicleDecal(parent, r, y, text, width, height) {
+    const tag=document.createElement("canvas");
+    tag.width=192; tag.height=128;
+    const ctx=tag.getContext("2d");
+    ctx.fillStyle="#465661";
+    ctx.textAlign="center"; ctx.font="700 61px monospace";
+    ctx.fillText(text,96,77);
+    ctx.fillStyle="#bc633e"; ctx.fillRect(38,94,116,7);
+    const texture=new T.CanvasTexture(tag); texture.colorSpace=T.SRGBColorSpace;
+    const label=standard(0xffffff,.75,0,{map:texture,transparent:true,depthWrite:false});
+    for (let i=0;i<4;i++) {
+      const angle=(i+.5)*Math.PI/2;
+      const panel=mesh(parent,new T.PlaneGeometry(width,height),label,
+        r*Math.sin(angle),y,r*Math.cos(angle),false);
+      panel.rotation.y=angle;
+    }
+  }
+  vehicleDecal(booster,1.856,34,"01",1.38,1.75);
+  const legs=[], fins=[];
+  for (let i=0;i<4;i++) {
+    const radial=new T.Group(); radial.rotation.y=i*Math.PI/2+.17; booster.add(radial);
+    const leg=new T.Group(); leg.position.set(1.83,6.2,0); radial.add(leg); legs.push(leg);
+    beam(leg,[0,0,0],[.22,-6.05,0],.44,mat.black);
+    beam(leg,[.05,-1.65,-.25],[.24,-5.72,0],.16,mat.steel);
+    beam(leg,[.05,-1.65,.25],[.24,-5.72,0],.16,mat.steel);
+    const foot=box(leg,.91,.22,1.24,mat.steel,.31,-6.05,0);
+    leg.userData.foot=foot;
+    box(radial,.22,1.02,.63,mat.black,1.85,41.26,0);
+    const fin=new T.Group(); fin.position.set(1.87,41.35,0); radial.add(fin); fins.push(fin);
+    for (let n=0;n<=6;n++) {
+      box(fin,1.26,.105,.058,mat.steel,.63,0,(n/6-.5)*1.12);
+      box(fin,.058,.105,1.15,mat.steel,n/6*1.26,0,0);
+    }
+    for (const edge of [0,1.27]) box(fin,.13,.16,1.23,mat.black,edge,0,0);
+  }
+  const boosterBells=[];
+  function bell(model, x, z, r, h, lift=0) {
+    cyl(model,r*.52,r,h,mat.engine,x,h/2+lift,z,26,true);
+    ring(model,r,.048,mat.steel,x,lift+.045,z);
+    ring(model,r*.73,.065,mat.copper,x,h*.55+lift,z);
+    cyl(model,r*.49,r*.53,.3,mat.steel,x,h+lift,z,20);
+  }
+  for(let i=0;i<9;i++) {
+    const angle=(i-1)*Math.PI/4, radius=i ? 1.25 : 0;
+    const x=radius*Math.cos(angle), z=radius*Math.sin(angle);
+    bell(booster,x,z,i ? .37 : .43,1.26,.03);
+    boosterBells.push([x,.04,z]);
+  }
+  bell(upper,0,0,1.17,1.94,.31);
+  cyl(upper,1.83,1.67,1.35,mat.black,0,2.42);
+  cyl(upper,1.85,1.85,9.9,mat.white,0,7.93);
+  cyl(upper,1.86,1.86,.31,mat.stripe,0,12.35);
+  ring(upper,1.854,.029,mat.steel,0,12.64,0);
+  const fairing = [
+    [1.85,12.75],[2.07,13.48],[2.25,14.50],[2.26,16.76],[2.19,18.10],
+    [1.93,19.47],[1.52,20.72],[1.01,21.79],[.49,22.58],[.04,22.94],[0,22.96]
+  ];
+  mesh(upper,new T.LatheGeometry(fairing.map(([r,y])=>new T.Vector2(r,y)),64),mat.white);
+  vehicleDecal(upper,1.854,9,"02",1.35,1.53);
+  for (const degrees of [0,180]) {
+    const a=degrees*DEG;
+    const seam = fairing.map(([r,y])=>new T.Vector3((r+.012)*Math.sin(a),y,(r+.012)*Math.cos(a)));
+    upper.add(new T.Line(new T.BufferGeometry().setFromPoints(seam),new T.LineBasicMaterial({color:0x9aadb5})));
+  }
+
+  const exhaustMaterial = new T.ShaderMaterial({
+    transparent:true,depthWrite:false,side:T.DoubleSide,blending:T.AdditiveBlending,
+    uniforms:{moment:{value:0}},
+    vertexShader:`
+      varying vec2 vUv;
+      void main() {
+        vUv=uv;
+        gl_Position=projectionMatrix * modelViewMatrix * vec4(position,1.);
+        #include <logdepthbuf_vertex>
+      }
+    `.replace("varying vec2 vUv;","#include <logdepthbuf_pars_vertex>\nvarying vec2 vUv;"),
+    fragmentShader:`
+      #include <logdepthbuf_pars_fragment>
+      varying vec2 vUv;
+      uniform float moment;
+      void main() {
+        #include <logdepthbuf_fragment>
+        float u=vUv.y;
+        float shimmer=.82+.18*sin(vUv.x*56.+u*74.-moment*39.);
+        float opacity=pow(smoothstep(0.,1.,u),1.7)*shimmer;
+        vec3 rgb=mix(vec3(1.,.18,.045),vec3(1.,.86,.59),smoothstep(.27,.99,u));
+        gl_FragColor=vec4(rgb,opacity*.82);
+        #include <colorspace_fragment>
+      }
+    `
+  });
+  const coreMaterial = new T.MeshBasicMaterial({color:0xffebc2,transparent:true,opacity:.88,
+    depthWrite:false,blending:T.AdditiveBlending});
+  function plume(parent, coordinates, r) {
+    const [x,y,z]=coordinates;
+    const group=new T.Group(); group.position.set(x,y,z); parent.add(group);
+    mesh(group,new T.CylinderGeometry(r,r*.10,1,20,1,true),exhaustMaterial,0,-.5,0,false);
+    mesh(group,new T.CylinderGeometry(r*.55,r*.08,.68,16,1,true),coreMaterial,0,-.31,0,false);
+    return group;
+  }
+  const flames=boosterBells.map(b=>plume(booster,b,.52));
+  const upperFlame=plume(upper,[0,.35,0],1.04);
+  const flameLight=new T.PointLight(0xffa35d,420,46,2); booster.add(flameLight);
+  flameLight.position.y=-2;
+  const puffImage=document.createElement("canvas");
+  puffImage.width=puffImage.height=128;
+  const puffInk=puffImage.getContext("2d");
+  const image=puffInk.createImageData(128,128);
+  for(let y=0;y<128;y++) for(let x=0;x<128;x++) {
+    const d=Math.hypot((x-63.5)/63.5,(y-63.5)/63.5);
+    const variation=.8+.14*Math.sin(x*.29+y*.23)*Math.cos(y*.33-x*.11)+.06*hash(y*128+x);
+    const i=(y*128+x)*4;
+    image.data.set([232,228,217,Math.round(255*Math.max(0,1-d*d)**2.2*variation)],i);
+  }
+  puffInk.putImageData(image,0,0);
+  const puffTexture=new T.CanvasTexture(puffImage);
+  puffTexture.colorSpace=T.SRGBColorSpace;
+  const smoke=[];
+  for (let i=0;i<82;i++) {
+    const sprite=new T.Sprite(new T.SpriteMaterial({map:puffTexture,transparent:true,depthWrite:false,fog:true}));
+    scene.add(sprite);
+    smoke.push(sprite);
+  }
+  let impactTime=null, impactAge=0;
+  function paintSmoke(t) {
+    const launchActive=flight.t>=0 && (flight.events.liftoff || flight.phase==="Ignition" || flight.result?.outcome==="noLiftoff");
+    const crashed=flight.result && ["crashed","vehicleLost"].includes(flight.result.outcome) && flight.booster.grounded;
+    if (crashed && impactTime===null) impactTime=t;
+    const impact=impactTime!==null;
+    for (let i=0;i<smoke.length;i++) {
+      const part=smoke[i];
+      const age=impact ? impactAge-i*.078 : t-i*.066;
+      part.visible=Boolean((impact || launchActive) && age>=0 && age<(impact?26:18) && (impact || i*.066 < (flight.events.liftoff?.t ?? 5)+3.8));
+      if(!part.visible) continue;
+      const a=hash(i+72)*Math.PI*2;
+      const radial=1.7+age*(1.4+hash(i+26)*4.0)*Math.exp(-age*.025);
+      const flash=impact && i<33 && age<1.45;
+      const size=2.9+hash(i+19)*2.7+age*(1.3+hash(i+30)*1.40);
+      part.position.set((impact ? flight.booster.x : 0)+Math.cos(a)*radial+age*.42,
+        .4+age*(.18+hash(i+87)*(impact?2.4:.55))+size*.18,Math.sin(a)*radial);
+      part.scale.setScalar(size*(flash?1.42:1));
+      part.material.rotation=hash(i+10)*6+age*.04;
+      part.material.opacity=flash?.95:(impact?.70:.48)*Math.pow(1-age/(impact?26:18),1.65);
+      part.material.color.setHex(flash ? (i%2 ? 0xff7a24 : 0xffd783) : impact ? 0x454245 : 0xc3bdb0);
+      part.material.blending=flash ? T.AdditiveBlending : T.NormalBlending;
+    }
+  }
+  function makeTrail(color) {
+    const geometry=new T.BufferGeometry();
+    const attr=new T.BufferAttribute(new Float32Array(60000*3),3);
+    attr.setUsage(T.DynamicDrawUsage);
+    geometry.setAttribute("position",attr);
+    geometry.setDrawRange(0,0);
+    const line=new T.Line(geometry,new T.LineBasicMaterial({color,transparent:true,opacity:.78,depthWrite:false,fog:false}));
+    line.frustumCulled=false;
+    scene.add(line);
+    return {geometry, attr, count:0};
+  }
+  const boosterTrail=makeTrail(0xff9a5e), upperTrail=makeTrail(0x8ee5ff);
+  function track(trail,b) {
+    if (trail.count>=trail.attr.count) return;
+    trail.attr.setXYZ(trail.count++, b.x, Math.max(.12,b.y),0);
+    trail.attr.needsUpdate=true;
+    trail.geometry.setDrawRange(0,trail.count);
+  }
+
+  const look=new T.Vector3(), desiredLook=new T.Vector3(), desiredCamera=new T.Vector3();
+  const offset=new T.Vector3(), trackingPosition=new T.Vector3(90,30,119);
+  let lastMode=null, lastUpper=false, snap=true, separationAngle=0;
+  let azimuth=.73, elevation=.18, orbitDistance=137, dragPointer=null;
+  const surface=renderer.domElement;
+  surface.addEventListener("pointerdown", e => {
+    if (playback.camera!=="Orbit" || e.button!==0) return;
+    dragPointer={id:e.pointerId,x:e.clientX,y:e.clientY};
+    surface.setPointerCapture(e.pointerId);
+  });
+  surface.addEventListener("pointermove", e => {
+    if (playback.camera!=="Orbit" || dragPointer?.id!==e.pointerId) return;
+    azimuth-=(e.clientX-dragPointer.x)*.008;
+    elevation=clamp(elevation+(e.clientY-dragPointer.y)*.008,-.76,1.2);
+    dragPointer.x=e.clientX; dragPointer.y=e.clientY;
+  });
+  surface.addEventListener("lostpointercapture",() => { dragPointer=null; });
+  surface.addEventListener("wheel", e => {
+    if(playback.camera!=="Orbit") return;
+    e.preventDefault();
+    orbitDistance=clamp(orbitDistance*Math.exp(e.deltaY*.001),26,2800);
+  },{passive:false});
+  function resize() {
+    const w=viewport.clientWidth, h=Math.max(1,viewport.clientHeight);
+    renderer.setSize(w,h,false);
+    camera.aspect=w/h;
+    camera.updateProjectionMatrix();
+    snap=true;
+  }
+  addEventListener("resize",resize);
+  resize();
+
+  let markedSeparation=false, markedFinal=false;
+  view.reset = () => {
+    const style=skies[flight.s.world];
+    atmosphere.topColor.value.setHex(style.top);
+    atmosphere.horizonColor.value.setHex(style.horizon);
+    atmosphere.cloudAmount.value=style.clouds;
+    scene.fog.color.setHex(style.fog);
+    water.color.setHex(style.ocean);
+    mat.earth.color.setHex(style.land).lerp(new T.Color(0xffffff),.57);
+    for(const foam of breakers) foam.visible=flight.s.world==="Earth";
+    for(const trail of [boosterTrail,upperTrail]) {
+      trail.count=0;
+      trail.geometry.setDrawRange(0,0);
+    }
+    track(boosterTrail,flight.booster);
+    ship.position.x=flight.bargeX;
+    boosterPaint.color.copy(mat.white.color);
+    impactTime=null;
+    impactAge=0;
+    markedSeparation=markedFinal=false;
+    snap=true;
+  };
+  view.tick = () => {
+    if (flight.separated && !markedSeparation) {
+      const x=flight.events.separation.x;
+      const y=flight.events.separation.altitude;
+      track(upperTrail,{x,y});
+      separationAngle=flight.flipAngle;
+      markedSeparation=true;
+    }
+    if (flight.tick%4===0 || (flight.result && !markedFinal)) {
+      if (!markedFinal) track(boosterTrail,flight.booster);
+      if (flight.separated && !flight.upper.grounded) track(upperTrail,flight.upper);
+    }
+    if (flight.result && flight.booster.grounded) markedFinal=true;
+  };
+  function render(elapsed) {
+    const b=flight.booster, u=flight.upper;
+    const t=Math.max(0,flight.t);
+    const crash=flight.result?.outcome==="crashed" || flight.result?.outcome==="vehicleLost";
+    const crashedOnSurface=crash && b.grounded;
+    const nearShip=flight.separated && Math.abs(b.x-flight.bargeX)<100;
+    if (crashedOnSurface && !playback.paused && impactTime!==null) {
+      impactAge=Math.max(t-impactTime, impactAge+elapsed);
+    }
+    booster.position.set(b.x,Math.max(0,b.y)+(crashedOnSurface?1.8:0),0);
+    booster.rotation.z=-b.angle;
+    booster.rotation.x=0;
+    if (crash) {
+      const dt=Math.max(0,t-flight.finalT);
+      if (crashedOnSurface) {
+        const fall=clamp(impactAge/2,0,1);
+        booster.rotation.z=-1.52*Math.sin(fall*Math.PI/2);
+        booster.rotation.x=.10*fall;
+        boosterPaint.color.lerpColors(mat.white.color,new T.Color(0x555960),.85*fall);
+      } else booster.rotation.z+=Math.sin(dt*1.58)*1.15;
+    }
+    if (flight.separated) {
+      upper.position.set(u.x+45*Math.sin(separationAngle),Math.max(0,u.y)+45*Math.cos(separationAngle),0);
+      upper.rotation.z=-u.angle;
+    } else {
+      upper.position.set(b.x+45*Math.sin(b.angle),Math.max(0,b.y)+45*Math.cos(b.angle),0);
+      upper.rotation.z=-b.angle;
+    }
+    upper.visible=!u.grounded && !(crashedOnSurface && !flight.separated);
+    const deploy=flight.legs ? clamp((600-b.y)/190,0,1) : 0;
+    for (const leg of legs) {
+      const extension=deploy*.68;
+      leg.rotation.z=extension;
+      leg.scale.y=1/Math.cos(extension);
+      leg.userData.foot.rotation.z=-extension;
+    }
+    const finOpen=flight.fins ? clamp((t-flight.events.entryBurnEnd.t)/2.3,0,1) : 0;
+    for (const fin of fins) fin.rotation.z=-(1-finOpen)*Math.PI/2;
+    arm.rotation.y=-clamp((t+.10)*2.2,0,1)*1.02;
+    const altitudeScale=1+clamp(b.y/42000,0,2.05);
+    const pulse=.89+.085*Math.sin(t*37)+.035*Math.cos(t*63);
+    for(let i=0;i<flames.length;i++) {
+      const flame=flames[i];
+      flame.visible=b.n===9 || i===0 && b.n>0 || (b.n===3 && (i===2 || i===6));
+      flame.scale.set((.70+b.throttle*.32)*Math.sqrt(altitudeScale),(.15+.85*b.throttle)*11*altitudeScale*pulse,
+        (.70+b.throttle*.32)*Math.sqrt(altitudeScale));
+    }
+    flameLight.intensity=b.n ? 105*b.n*b.throttle : 0;
+    upperFlame.visible=u.n>0;
+    upperFlame.scale.set(1.22,26*pulse,1.22);
+    exhaustMaterial.uniforms.moment.value=t;
+    paintSmoke(t);
+
+    const focusUpper=upperCamera();
+    const vehicle=focusUpper ? upper : booster;
+    desiredLook.copy(vehicle.position);
+    const mode=playback.camera;
+    const followsStack=!flight.separated;
+    const stageHeight=followsStack?68:focusUpper?23:45;
+    const height=focusUpper ? u.y : b.y;
+    const landingView=!focusUpper && nearShip && b.y<360 && b.vy<=0;
+    desiredLook.y+=stageHeight*(landingView?.42:.46);
+    if (landingView) desiredLook.x+=(flight.bargeX-b.x)*.13;
+    if (mode==="Tracking") {
+      desiredCamera.copy(trackingPosition);
+    } else if (mode==="Orbit") {
+      offset.set(Math.sin(azimuth)*Math.cos(elevation),Math.sin(elevation),Math.cos(azimuth)*Math.cos(elevation));
+      desiredCamera.copy(desiredLook).addScaledVector(offset,orbitDistance);
+    } else {
+      const pull=clamp(height/5400,0,1);
+      const aspectPull=camera.aspect<.85 ? 1.23 : 1;
+      if (landingView) offset.set(73,29,95);
+      else if (focusUpper) offset.set(43,17,66);
+      else if (followsStack) offset.set(83-12*pull,18+6*pull,89+24*pull);
+      else offset.set(68+22*pull,15+12*pull,72+31*pull);
+      desiredCamera.copy(desiredLook).addScaledVector(offset,aspectPull);
+    }
+    const switched = lastMode!==mode || lastUpper!==focusUpper;
+    const alpha=snap || switched ? 1 : 1-Math.exp(-elapsed*6);
+    const oldLook=look.clone();
+    look.lerp(desiredLook,alpha);
+    if (mode==="Tracking") camera.position.copy(trackingPosition);
+    else {
+      // Interpolate the chase offset, so acceleration and fast playback cannot leave the target behind.
+      camera.position.sub(oldLook).lerp(desiredCamera.sub(desiredLook),alpha);
+      look.copy(desiredLook);
+      camera.position.add(look);
+    }
+    lastMode=mode; lastUpper=focusUpper; snap=false;
+    const distance=camera.position.distanceTo(look);
+    camera.fov=mode==="Tracking" ? clamp(2*Math.atan((stageHeight*.89)/Math.max(1,distance))/DEG,.002,42) : 42;
+    camera.updateProjectionMatrix();
+    camera.lookAt(look);
+    sky.position.copy(camera.position);
+    sea.position.x=Math.round(camera.position.x/1000000)*1000000;
+    atmosphere.height.value=Math.max(0,camera.position.y);
+    atmosphere.moment.value=t;
+    waveTime.value=t;
+    scene.fog.density=flight.s.world==="Moon" ? .000005 : .000015+.00023*Math.exp(-Math.max(0,camera.position.y)/8500);
+    const lightAnchor=mode==="Tracking" ? trackingPosition : vehicle.position;
+    sun.target.position.copy(lightAnchor);
+    sun.position.copy(lightAnchor).addScaledVector(sunDir,190);
+    renderer.render(scene,camera);
+  }
+  view.frame=render;
+  view.reset();
+  render(0);
+}
+</script>
+</body>
+</html>

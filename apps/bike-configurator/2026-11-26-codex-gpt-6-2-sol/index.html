@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GPT-6.2 Sol</title>
+  <link rel="icon" href="data:,">
+  <style>
+    :root {
+      color-scheme: light;
+      --color-bg: #F6F4F0;
+      --color-surface: #FFFFFF;
+      --color-text: #1B1A18;
+      --color-muted: #67625B;
+      --color-border: #DCD6CC;
+      --color-accent: #0E6B58;
+      --color-accent-contrast: #FFFFFF;
+      --color-danger: #B42318;
+      --color-disabled-bg: #ECE8E1;
+      --space-1: 4px;
+      --space-2: 8px;
+      --space-3: 12px;
+      --space-4: 16px;
+      --space-5: 24px;
+      --space-6: 32px;
+      --radius-control: 8px;
+      --radius-card: 12px;
+      --radius-pill: 999px;
+      --text-sm: 14px;
+      --text-md: 16px;
+      --text-lg: 20px;
+      --text-xl: 28px;
+      --duration-fast: 150ms;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        color-scheme: dark;
+        --color-bg: #121110;
+        --color-surface: #1D1B19;
+        --color-text: #F3F0EA;
+        --color-muted: #A59F96;
+        --color-border: #38342F;
+        --color-accent: #3BC4A5;
+        --color-accent-contrast: #0B0A09;
+        --color-danger: #F97066;
+        --color-disabled-bg: #2A2724;
+      }
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body {
+      margin: 0;
+      background-color: var(--color-bg);
+      color: var(--color-text);
+      font: var(--text-md)/24px system-ui, sans-serif;
+    }
+    header {
+      border-top: 4px solid var(--color-accent);
+      border-bottom: 1px solid var(--color-border);
+      background-color: var(--color-surface);
+    }
+    h1 {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: var(--space-5) var(--space-5);
+      font: 400 36px/1.1 Georgia, serif;
+      letter-spacing: -0.04em;
+    }
+    main {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 360px;
+      align-items: start;
+      gap: var(--space-6);
+      max-width: 1200px;
+      margin: var(--space-6) auto;
+      padding-inline: var(--space-5);
+    }
+    .configurator { display: grid; gap: var(--space-4); min-width: 0; }
+    .panel {
+      background-color: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-card);
+      padding: var(--space-5);
+    }
+    h2 {
+      margin: 0 0 var(--space-4);
+      font-size: var(--text-lg);
+      font-weight: 600;
+    }
+    p { margin: var(--space-2) 0 0; }
+    .field-label { display: block; font-size: var(--text-sm); font-weight: 600; margin-bottom: var(--space-1); }
+    input[type="text"] {
+      min-width: 0;
+      height: 40px;
+      padding: 0 var(--space-3);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-control);
+      background-color: var(--color-surface);
+      color: var(--color-text);
+      font: inherit;
+    }
+    #height-input { width: min(100%, 176px); }
+    #height-input[aria-invalid="true"] { border-color: var(--color-danger); }
+    .error { color: var(--color-danger); font-size: var(--text-sm); }
+    .recommendation { color: var(--color-accent); font-size: var(--text-sm); }
+    .warning, .hint { color: var(--color-muted); font-size: var(--text-sm); }
+    .cards { display: grid; gap: var(--space-3); grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .cards-frame, .cards-color { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .cards-frame { margin-top: var(--space-5); }
+    .cards-drivetrain { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .card {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      position: relative;
+      min-width: 0;
+      min-height: 82px;
+      background-color: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-card);
+      padding: var(--space-4);
+      cursor: pointer;
+    }
+    .card, button {
+      transition-property: border-color, background-color, color;
+      transition-duration: var(--duration-fast);
+    }
+    .card input {
+      position: absolute;
+      inline-size: 1px;
+      block-size: 1px;
+      margin: 0;
+      clip-path: inset(50%);
+      overflow: hidden;
+    }
+    .card [data-role="name"] {
+      padding-right: 17px;
+      color: var(--color-text);
+      font-size: var(--text-md);
+      font-weight: 600;
+      overflow-wrap: anywhere;
+    }
+    .card [data-role="price"] {
+      font-size: var(--text-sm);
+      color: var(--color-muted);
+      font-variant-numeric: tabular-nums;
+      line-height: 20px;
+    }
+    .card [data-role="check"] {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      width: 17px;
+      height: 17px;
+      margin: 2px 0;
+      color: var(--color-accent);
+    }
+    .card [data-role="badge"] {
+      position: absolute;
+      top: -1px;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      padding: 2px 8px;
+      background-color: var(--color-accent);
+      color: var(--color-accent-contrast);
+      border-radius: var(--radius-pill);
+      font-size: var(--text-sm);
+      line-height: 18px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .card [data-role="swatch"] {
+      width: 32px;
+      height: 32px;
+      margin-bottom: var(--space-2);
+      border-radius: 50%;
+      border: 1px solid var(--color-border);
+    }
+    .card [data-role="reason"] {
+      margin-top: var(--space-1);
+      color: var(--color-muted);
+      font-size: var(--text-sm);
+      line-height: 16px;
+    }
+    .cards-wheels [data-role="name"] { padding-right: 0; }
+    .cards-wheels .card { min-height: 120px; }
+    .cards-wheels .card:has(input:checked) [data-role="check"] { top: auto; bottom: 13px; }
+    .cards-color .card { min-height: 153px; }
+    .card:not(:has(input:checked, input:disabled)):hover { border-color: var(--color-muted); }
+    .card:has(input:checked) { border: 2px solid var(--color-accent); padding: 15px; }
+    .card:has(input:checked) [data-role="check"] { top: 13px; right: 13px; }
+    .card:has(input:checked) [data-role="badge"] { top: -2px; }
+    .card:has(input:disabled) { opacity: 0.45; cursor: not-allowed; }
+    .card:has(input:focus-visible), button:focus-visible, input[type="text"]:focus-visible {
+      outline: 2px solid var(--color-accent);
+      outline-offset: 2px;
+    }
+    button {
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.secondary {
+      padding: 0 var(--space-3);
+      height: 40px;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-control);
+      background-color: transparent;
+      color: var(--color-text);
+    }
+    button.secondary:hover:enabled { border-color: var(--color-muted); }
+    button.secondary:disabled { opacity: 0.45; cursor: not-allowed; }
+    .quantity { display: flex; gap: var(--space-3); align-items: center; }
+    .quantity button { width: 40px; padding: 0; }
+    .quantity span { min-width: 24px; text-align: center; font-variant-numeric: tabular-nums; }
+    .summary { position: sticky; top: var(--space-5); min-width: 0; }
+    .preview {
+      display: block;
+      width: 100%;
+      height: 200px;
+      margin-bottom: var(--space-4);
+      border-radius: var(--radius-control);
+      background-color: var(--color-bg);
+    }
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-2);
+      font-size: var(--text-sm);
+      line-height: 22px;
+    }
+    .summary-row [data-role="label"] {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: var(--color-muted);
+    }
+    .summary-row [data-role="value"] { flex-shrink: 0; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .summary-row.subgroup { margin-top: var(--space-2); }
+    .summary-row.total {
+      margin-top: var(--space-2);
+      padding-top: var(--space-2);
+      border-top: 1px solid var(--color-border);
+      line-height: var(--space-6);
+      font-size: var(--text-xl);
+      font-weight: 700;
+    }
+    .summary-row.total [data-role="label"] { color: var(--color-text); }
+    .summary-row.discount [data-role="value"] { color: var(--color-accent); }
+    .promo {
+      margin-top: var(--space-4);
+      padding-top: var(--space-3);
+      border-top: 1px solid var(--color-border);
+    }
+    .promo-controls { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-2); }
+    .promo-status { color: var(--color-muted); font-size: var(--text-sm); }
+    .promo-status.active { color: var(--color-accent); }
+    #promo-remove { margin-top: var(--space-2); }
+    .order {
+      width: 100%;
+      height: 48px;
+      margin-top: var(--space-4);
+      border: 0;
+      border-radius: var(--radius-control);
+      background-color: var(--color-accent);
+      color: var(--color-accent-contrast);
+      font-size: var(--text-md);
+    }
+    .order:disabled { background-color: var(--color-disabled-bg); color: var(--color-muted); cursor: not-allowed; }
+    .hint { text-align: center; }
+    .notice {
+      position: fixed;
+      z-index: 1;
+      bottom: var(--space-5);
+      left: 50%;
+      transform: translateX(-50%);
+      width: max-content;
+      max-width: min(480px, calc(100% - 32px));
+      padding: var(--space-3) var(--space-4);
+      border-left: 4px solid var(--color-accent);
+      border-radius: var(--radius-control);
+      background-color: var(--color-surface);
+      box-shadow: 0 4px 24px rgb(0 0 0 / 15%);
+      pointer-events: none;
+    }
+    .confirmation { max-width: 480px; margin: var(--space-6) auto; }
+    .confirmation dl { margin: var(--space-4) 0 var(--space-5); }
+    .confirmation dl div { display: flex; justify-content: space-between; gap: var(--space-2); padding: var(--space-2) 0; border-top: 1px solid var(--color-border); }
+    .confirmation dt { color: var(--color-muted); }
+    .confirmation dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+    @media (width < 1024px) {
+      main { grid-template-columns: minmax(0, 1fr); padding-inline: var(--space-4); }
+      h1 { padding-inline: var(--space-4); }
+      .summary { position: static; }
+      .cards-frame, .cards-color { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .cards-drivetrain { grid-template-columns: minmax(0, 1fr); }
+      .confirmation { margin-inline: max(16px, calc((100% - 480px) / 2)); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition-duration: 0s !important; animation-duration: 0s !important; }
+    }
+  </style>
+</head>
+<body>
+  <header data-testid="app-header"><h1>GPT-6.2 Sol</h1></header>
+  <main id="configuration">
+    <div class="configurator" data-testid="configurator">
+      <section class="panel" data-testid="section-rider">
+        <h2>1. Rider</h2>
+        <label class="field-label" for="height-input">Your height (cm)</label>
+        <input id="height-input" data-testid="height-input" type="text" inputmode="numeric" autocomplete="off">
+        <p class="error" id="height-error" data-testid="height-error" hidden>Enter a height between 150 and 200 cm.</p>
+        <p class="recommendation" data-testid="height-recommendation" hidden></p>
+      </section>
+      <section class="panel" data-testid="section-frame">
+        <h2 id="heading-frame">2. Frame</h2>
+        <div class="cards cards-frame" id="cards-frame" role="group" aria-labelledby="heading-frame"></div>
+        <p class="warning" data-testid="frame-warning" hidden></p>
+      </section>
+      <section class="panel" data-testid="section-wheels">
+        <h2 id="heading-wheels">3. Wheels</h2>
+        <div class="cards cards-wheels" id="cards-wheels" role="group" aria-labelledby="heading-wheels"></div>
+      </section>
+      <section class="panel" data-testid="section-drivetrain">
+        <h2 id="heading-drivetrain">4. Drivetrain</h2>
+        <div class="cards cards-drivetrain" id="cards-drivetrain" role="group" aria-labelledby="heading-drivetrain"></div>
+      </section>
+      <section class="panel" data-testid="section-color">
+        <h2 id="heading-color">5. Color</h2>
+        <div class="cards cards-color" id="cards-color" role="group" aria-labelledby="heading-color"></div>
+      </section>
+      <section class="panel" data-testid="section-accessories">
+        <h2 id="heading-accessory">6. Accessories</h2>
+        <div class="cards" id="cards-accessory" role="group" aria-labelledby="heading-accessory"></div>
+      </section>
+      <section class="panel" data-testid="section-quantity">
+        <h2>7. Quantity</h2>
+        <div class="quantity">
+          <button class="secondary" type="button" data-testid="qty-decrease" aria-label="Decrease quantity">−</button>
+          <span data-testid="qty-value"></span>
+          <button class="secondary" type="button" data-testid="qty-increase" aria-label="Increase quantity">+</button>
+        </div>
+      </section>
+    </div>
+    <aside class="panel summary" data-testid="summary">
+      <svg class="preview" data-testid="bike-preview" role="img" aria-label="Bicycle preview" viewBox="0 0 420 255">
+        <defs>
+          <pattern id="preview-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+            <path d="M20 0H0V20" fill="none" stroke="var(--color-border)" stroke-width="0.65"/>
+          </pattern>
+        </defs>
+        <rect width="420" height="255" fill="url(#preview-grid)"/>
+        <path d="M25 227H395" stroke="var(--color-border)" stroke-dasharray="4 5"/>
+        <g fill="none" stroke="var(--color-muted)" stroke-width="4">
+          <circle data-part="wheel" cx="107" cy="150" r="70"/>
+          <circle data-part="wheel" cx="313" cy="150" r="70"/>
+        </g>
+        <g fill="none" stroke="var(--color-muted)" stroke-width="0.9" opacity="0.48">
+          <path class="spokes" transform-origin="107 150" d="M37 150H177M107 80V220M58 101L156 199M58 199L156 101"/>
+          <path class="spokes" transform-origin="313 150" d="M243 150H383M313 80V220M264 101L362 199M264 199L362 101"/>
+        </g>
+        <g fill="none" stroke="var(--color-text)" stroke-linecap="round" stroke-linejoin="round">
+          <path stroke-width="5" d="M184 76L175 52M267 79L257 44L276 35H294L299 41M174 52H153L146 49"/>
+          <path stroke-width="3" d="M109 143L207 149M109 157L206 172"/>
+          <path data-part="frame" stroke-width="8" d="M107 150L184 76L270 85L208 160L107 150M184 76L208 160M270 85L313 150"/>
+          <circle cx="208" cy="160" r="12" fill="var(--color-surface)" stroke-width="3"/>
+          <path stroke-width="4" d="M208 160L224 178H237"/>
+          <circle cx="107" cy="150" r="4" fill="var(--color-surface)" stroke-width="2"/>
+          <circle cx="313" cy="150" r="4" fill="var(--color-surface)" stroke-width="2"/>
+        </g>
+        <g id="preview-accessories" fill="none" stroke="var(--color-text)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"></g>
+      </svg>
+      <div id="summary-lines"></div>
+      <form class="promo" id="promo-form">
+        <label class="field-label" for="promo-input">Promo code</label>
+        <div class="promo-controls">
+          <input id="promo-input" data-testid="promo-input" type="text" autocomplete="off" spellcheck="false">
+          <button class="secondary" type="submit" data-testid="promo-apply" disabled>Apply</button>
+        </div>
+        <p class="error" id="promo-error" data-testid="promo-error" hidden>This code is not valid.</p>
+        <p class="promo-status" data-testid="promo-status" hidden></p>
+        <button class="secondary" type="button" id="promo-remove" data-testid="promo-remove" hidden>Remove code</button>
+      </form>
+      <button class="order" type="button" data-testid="order-button" disabled>Order 1 bike</button>
+      <p class="hint" data-testid="order-hint">Enter your height to continue.</p>
+    </aside>
+  </main>
+  <div role="status"><div class="notice" data-testid="notice" hidden></div></div>
+  <section class="panel confirmation" data-testid="confirmation" aria-labelledby="confirmation-title" hidden>
+    <h2 id="confirmation-title" data-testid="confirmation-title" tabindex="-1">Order confirmed</h2>
+    <dl>
+      <div><dt>Order reference</dt><dd data-testid="confirmation-reference"></dd></div>
+      <div><dt>Total</dt><dd data-testid="confirmation-total"></dd></div>
+      <div><dt>Estimated delivery</dt><dd data-testid="confirmation-delivery"></dd></div>
+    </dl>
+    <button class="secondary" type="button" data-testid="confirmation-new">Configure another bike</button>
+  </section>
+  <script>
+    'use strict';
+
+    const catalog = {
+      frame: [
+        { id: 'S', name: 'Frame S', price: 119000n, maxHeight: 164 },
+        { id: 'M', name: 'Frame M', price: 119000n, maxHeight: 174 },
+        { id: 'L', name: 'Frame L', price: 124000n, maxHeight: 184 },
+        { id: 'XL', name: 'Frame XL', price: 129000n, maxHeight: 200 }
+      ],
+      wheels: [
+        { id: '275', name: '27.5" wheels', price: 0n, radius: 70 },
+        { id: '29', name: '29" wheels', price: 12000n, radius: 76 }
+      ],
+      drivetrain: [
+        { id: 'essential', name: 'Essential 1×10', price: 0n, days: 5 },
+        { id: 'sport', name: 'Sport 1×12', price: 24000n, days: 7 },
+        { id: 'pro', name: 'Pro Electronic 2×12', price: 69000n, days: 12 }
+      ],
+      color: [
+        { id: 'graphite', name: 'Graphite', paint: '#3A3A3C', price: 0n },
+        { id: 'sand', name: 'Sand', paint: '#D8C7A6', price: 0n },
+        { id: 'red', name: 'Racing Red', paint: '#C8102E', price: 6000n },
+        { id: 'glacier', name: 'Glacier', paint: '#A9D6E5', price: 0n }
+      ],
+      accessory: [
+        { id: 'mudguards', name: 'Mudguards', price: 4500n },
+        { id: 'rack', name: 'Rear rack', price: 6900n },
+        { id: 'lights', name: 'Lights', price: 3990n },
+        { id: 'kickstand', name: 'Kickstand', price: 2450n }
+      ]
+    };
+
+    const testElement = id => document.querySelector(`[data-testid="${id}"]`);
+    const heightInput = testElement('height-input');
+    const promoInput = testElement('promo-input');
+    const promoApply = testElement('promo-apply');
+    const promoStatus = testElement('promo-status');
+    const orderButton = testElement('order-button');
+    const confirmation = testElement('confirmation');
+    const notice = testElement('notice');
+    const preview = testElement('bike-preview');
+    const previewAccessories = document.getElementById('preview-accessories');
+    const promoCodes = new Set(['SPRING10', 'WELCOME50', 'FREESHIP']);
+    const closedDates = new Set(['20261224', '20261225', '20261231', '20270101']);
+    const dateFormat = new Intl.DateTimeFormat('en-GB', {
+      weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
+    });
+    const dash = '—';
+    let state;
+    let orderCount = 0;
+    let displayedOrder;
+
+    function amount(cents) {
+      const euros = (cents / 100n).toLocaleString('en-US');
+      return `€${euros}.${String(cents % 100n).padStart(2, '0')}`;
+    }
+
+    const surcharge = cents => cents === 0n ? 'Included' : `+${amount(cents)}`;
+    const fraction = (cents, numerator, denominator) => (cents * numerator + denominator / 2n) / denominator;
+    const dateKey = date => String(date.getFullYear()).padStart(4, '0')
+      + String(date.getMonth() + 1).padStart(2, '0') + String(date.getDate()).padStart(2, '0');
+
+    function deliveryDate(drivetrain) {
+      let days = drivetrain.days + (state.color === 'red' ? 3 : 0) + (state.quantity >= 3 ? 2 : 0);
+      const date = new Date();
+      date.setHours(12, 0, 0, 0);
+      while (days > 0) {
+        date.setDate(date.getDate() + 1);
+        if (date.getDay() !== 0 && date.getDay() !== 6 && !closedDates.has(dateKey(date))) days--;
+      }
+      return dateFormat.format(date);
+    }
+
+    function calculate({ frame, wheels, drivetrain, color, accessories }) {
+      const colorPrice = color.id === 'red' && drivetrain.id === 'pro' ? 0n : color.price;
+      const unit = (frame?.price ?? 0n) + wheels.price + drivetrain.price + colorPrice
+        + accessories.reduce((sum, accessory) => sum + accessory.price, 0n);
+      const subtotal = unit * BigInt(state.quantity);
+      const quantityDiscount = state.quantity >= 3 ? fraction(subtotal, 5n, 100n) : 0n;
+      const afterQuantity = subtotal - quantityDiscount;
+      const springActive = Boolean(frame) && afterQuantity >= 150000n;
+      const welcomeActive = state.quantity < 3;
+      const active = (state.promo === 'SPRING10' && springActive)
+        || (state.promo === 'WELCOME50' && welcomeActive) || state.promo === 'FREESHIP';
+      let promoDiscount = 0n;
+      if (active && state.promo === 'SPRING10') promoDiscount = fraction(afterQuantity, 10n, 100n);
+      if (active && state.promo === 'WELCOME50') promoDiscount = 5000n;
+      const merchandise = afterQuantity - promoDiscount;
+      const shipping = state.promo === 'FREESHIP' || merchandise >= 200000n ? 0n : 4900n;
+      const total = merchandise + shipping;
+      const vat = fraction(total, 20n, 120n);
+      return { colorPrice, unit, subtotal, quantityDiscount, promoDiscount, active, shipping, total, vat };
+    }
+
+    function setMessage(element, message) {
+      if (!message) element.hidden = true;
+      if (element.textContent !== message) element.textContent = message;
+      if (message) element.hidden = false;
+    }
+
+    function fieldError(field, error, show) {
+      error.hidden = !show;
+      if (show) {
+        field.setAttribute('aria-invalid', 'true');
+        field.setAttribute('aria-describedby', error.id);
+      } else {
+        field.removeAttribute('aria-invalid');
+        field.removeAttribute('aria-describedby');
+      }
+    }
+
+    function selectFrame(id) {
+      state.frame = id;
+      if (id === 'S' && state.wheels === '29') {
+        state.wheels = '275';
+        setMessage(notice, '29" wheels were replaced by 27.5" wheels: not available with frame S.');
+      }
+    }
+
+    function toggleAccessory(id, checked) {
+      if (checked) state.accessories.add(id);
+      else state.accessories.delete(id);
+      if (id === 'rack' && checked && !state.accessories.has('mudguards')) {
+        state.accessories.add('mudguards');
+        setMessage(notice, 'Mudguards were added: required by the rear rack.');
+      }
+      if (id === 'mudguards' && !checked && state.accessories.delete('rack')) {
+        setMessage(notice, 'Rear rack was removed: it requires mudguards.');
+      }
+    }
+
+    function makeCard(group, option) {
+      const card = document.createElement('label');
+      card.className = 'card';
+      card.dataset.testid = `card-${group}-${option.id}`;
+      card.innerHTML = `
+        <input type="${group === 'accessory' ? 'checkbox' : 'radio'}" name="${group}">
+        ${option.paint ? '<span data-role="swatch" aria-hidden="true"></span>' : ''}
+        <span data-role="name"></span>
+        <span data-role="price"></span>
+        <svg data-role="check" viewBox="0 0 20 20" aria-hidden="true" hidden>
+          <circle cx="10" cy="10" r="10" fill="currentColor"/>
+          <path d="m5.5 10 3 3 6-6" fill="none" stroke="var(--color-accent-contrast)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span data-role="reason" hidden></span>
+        ${group === 'frame' ? '<span data-role="badge" hidden>Recommended</span>' : ''}`;
+
+      const input = card.querySelector('input');
+      const part = role => card.querySelector(`[data-role="${role}"]`);
+      input.value = option.id;
+      input.setAttribute('aria-label', option.name);
+      part('name').textContent = option.name;
+      const price = part('price');
+      price.textContent = group === 'frame' ? amount(option.price) : surcharge(option.price);
+      if (option.paint) part('swatch').style.backgroundColor = option.paint;
+      const reason = part('reason');
+      reason.id = `${card.dataset.testid}-reason`;
+
+      input.addEventListener('change', () => {
+        setMessage(notice, '');
+        if (group === 'frame') {
+          state.automatic = false;
+          selectFrame(option.id);
+        } else if (group === 'accessory') {
+          toggleAccessory(option.id, input.checked);
+        } else {
+          state[group] = option.id;
+        }
+        render();
+      });
+      if (group === 'frame') {
+        input.addEventListener('click', () => { state.automatic = false; });
+        input.addEventListener('keyup', event => {
+          if (event.key === ' ' && input.checked) state.automatic = false;
+        });
+      }
+
+      document.getElementById(`cards-${group}`).append(card);
+      return { group, option, input, price, reason, check: part('check'), badge: part('badge') };
+    }
+
+    const cards = Object.entries(catalog).flatMap(([group, options]) => options.map(option => makeCard(group, option)));
+
+    function renderCards() {
+      for (const { group, option, input, price, reason, check, badge } of cards) {
+        const selected = group === 'accessory' ? state.accessories.has(option.id) : state[group] === option.id;
+        input.checked = selected;
+        check.toggleAttribute('hidden', !selected);
+        if (badge) badge.hidden = state.recommended !== option.id;
+
+        let message = '';
+        if (group === 'wheels' && option.id === '29' && state.frame === 'S') message = 'Not available with frame S';
+        if (group === 'color' && option.id === 'glacier') message = 'Out of stock';
+        input.disabled = Boolean(message);
+        if (message) input.setAttribute('aria-describedby', reason.id);
+        else input.removeAttribute('aria-describedby');
+        setMessage(reason, message);
+
+        if (group === 'color' && option.id === 'red') {
+          price.textContent = state.drivetrain === 'pro' ? 'Included with Pro' : surcharge(option.price);
+        }
+      }
+    }
+
+    const rowDefinitions = [
+      ['frame'], ['wheels'], ['drivetrain'], ['color'],
+      ...catalog.accessory.map(option => [`accessory-${option.id}`, option.name]),
+      ['unit', 'Unit price', 'subgroup'], ['quantity', 'Quantity'], ['subtotal', 'Subtotal'],
+      ['qty-discount', 'Quantity discount (5%)', 'discount'], ['promo', '', 'discount'],
+      ['shipping', 'Shipping'], ['total', 'Total', 'total'], ['vat', 'Including VAT (20%)'],
+      ['delivery', 'Estimated delivery', 'subgroup']
+    ];
+    const rows = new Map();
+    for (const [key, title = '', extraClass = ''] of rowDefinitions) {
+      const row = document.createElement('div');
+      row.className = `summary-row ${extraClass}`.trim();
+      row.dataset.testid = `summary-line-${key}`;
+      row.innerHTML = '<span data-role="label"></span><span data-role="value"></span>';
+      row.firstElementChild.textContent = title;
+      document.getElementById('summary-lines').append(row);
+      rows.set(key, row);
+    }
+
+    function setRow(key, value, label) {
+      const row = rows.get(key);
+      row.hidden = value === null;
+      if (value === null) return;
+      if (label !== undefined) row.firstElementChild.textContent = label;
+      row.lastElementChild.textContent = value;
+    }
+
+    function renderSummary(parts, prices, delivery) {
+      const { frame, wheels, drivetrain, color } = parts;
+      const withFrame = cents => frame ? amount(cents) : dash;
+      setRow('frame', frame ? amount(frame.price) : dash, frame?.name ?? 'Frame');
+      setRow('wheels', surcharge(wheels.price), wheels.name);
+      setRow('drivetrain', surcharge(drivetrain.price), drivetrain.name);
+      setRow('color', surcharge(prices.colorPrice), color.name);
+      for (const option of catalog.accessory) {
+        setRow(`accessory-${option.id}`, state.accessories.has(option.id) ? surcharge(option.price) : null);
+      }
+      setRow('unit', withFrame(prices.unit));
+      setRow('quantity', `× ${state.quantity}`);
+      setRow('subtotal', withFrame(prices.subtotal));
+      setRow('qty-discount', frame && state.quantity >= 3 ? `−${amount(prices.quantityDiscount)}` : null);
+      setRow('promo', frame && prices.promoDiscount > 0n ? `−${amount(prices.promoDiscount)}` : null, `Code ${state.promo}`);
+      setRow('shipping', frame && prices.shipping === 0n ? 'Free' : withFrame(prices.shipping));
+      setRow('total', withFrame(prices.total));
+      setRow('vat', withFrame(prices.vat));
+      setRow('delivery', delivery);
+    }
+
+    function renderPreview(wheels, color) {
+      preview.querySelectorAll('[data-part="frame"]').forEach(part => part.style.stroke = color.paint);
+      preview.querySelectorAll('[data-part="wheel"]').forEach(wheel => wheel.setAttribute('r', wheels.radius));
+      preview.querySelectorAll('.spokes').forEach(spokes => spokes.setAttribute('transform', `scale(${wheels.radius / 70})`));
+      const radius = wheels.radius + 7;
+      let details = '';
+      if (state.accessories.has('mudguards')) {
+        for (const x of [107, 313]) {
+          const dx = Math.round(radius * 0.94);
+          const y = 150 - Math.round(radius * 0.342);
+          details += `<path data-part="mudguard" d="M${x - dx} ${y}a${radius} ${radius} 0 0 1 ${dx * 2} 0"/>`;
+        }
+      }
+      if (state.accessories.has('rack')) details += '<path data-part="rack" d="M51 58H144L174 68M82 58L107 141"/>';
+      if (state.accessories.has('lights')) details += '<path data-part="light" d="M276 70H291V80H279Z" fill="var(--color-accent)" stroke="var(--color-accent)"/>';
+      if (state.accessories.has('kickstand')) details += '<path data-part="kickstand" d="M199 161L182 218H173"/>';
+      previewAccessories.innerHTML = details;
+    }
+
+    function render() {
+      const parts = {
+        frame: catalog.frame.find(option => option.id === state.frame),
+        wheels: catalog.wheels.find(option => option.id === state.wheels),
+        drivetrain: catalog.drivetrain.find(option => option.id === state.drivetrain),
+        color: catalog.color.find(option => option.id === state.color),
+        accessories: catalog.accessory.filter(option => state.accessories.has(option.id))
+      };
+      const prices = calculate(parts);
+      const delivery = deliveryDate(parts.drivetrain);
+      displayedOrder = { total: amount(prices.total), delivery };
+      renderCards();
+      renderSummary(parts, prices, delivery);
+      renderPreview(parts.wheels, parts.color);
+
+      const recommended = state.recommended;
+      fieldError(heightInput, testElement('height-error'), Boolean(state.height.trim() && !recommended));
+      setMessage(testElement('height-recommendation'), recommended ? `Recommended frame: ${recommended}` : '');
+      const gap = catalog.frame.indexOf(parts.frame) - catalog.frame.findIndex(option => option.id === recommended);
+      const warning = recommended && parts.frame && Math.abs(gap) >= 2
+        ? `Frame ${state.frame} is ${Math.abs(gap)} sizes ${gap > 0 ? 'larger' : 'smaller'} than recommended.`
+        : '';
+      setMessage(testElement('frame-warning'), warning);
+
+      testElement('qty-decrease').disabled = state.quantity === 1;
+      testElement('qty-increase').disabled = state.quantity === 5;
+      testElement('qty-value').textContent = state.quantity;
+      orderButton.disabled = !recommended || !parts.frame;
+      orderButton.textContent = `Order ${state.quantity} ${state.quantity === 1 ? 'bike' : 'bikes'}`;
+      testElement('order-hint').hidden = Boolean(recommended);
+
+      let status = '';
+      if (state.promo) {
+        if (prices.active) status = `Code ${state.promo} applied.`;
+        else if (state.promo === 'SPRING10') status = 'SPRING10 requires €1,500.00 or more after the quantity discount.';
+        else status = 'WELCOME50 cannot be combined with the quantity discount.';
+      }
+      promoStatus.classList.toggle('active', prices.active);
+      setMessage(promoStatus, status);
+      testElement('promo-remove').hidden = !state.promo;
+    }
+
+    heightInput.addEventListener('input', () => {
+      if (heightInput.value !== state.height) setMessage(notice, '');
+      state.height = heightInput.value;
+      const text = state.height.trim();
+      const height = Number(text);
+      state.recommended = /^[0-9]+$/.test(text) && height >= 150 && height <= 200
+        ? catalog.frame.find(option => height <= option.maxHeight).id : null;
+      if (state.automatic && state.recommended) selectFrame(state.recommended);
+      render();
+    });
+
+    for (const [key, step] of [['decrease', -1], ['increase', 1]]) {
+      testElement(`qty-${key}`).addEventListener('click', () => {
+        state.quantity += step;
+        setMessage(notice, '');
+        render();
+      });
+    }
+
+    const promoError = testElement('promo-error');
+    promoInput.addEventListener('input', () => {
+      fieldError(promoInput, promoError, false);
+      promoApply.disabled = !promoInput.value.trim();
+    });
+    const promoForm = document.getElementById('promo-form');
+    promoInput.addEventListener('keydown', event => {
+      if (event.key === 'Enter' && !event.isComposing) {
+        event.preventDefault();
+        if (!promoApply.disabled) promoForm.requestSubmit(promoApply);
+      }
+    });
+    promoForm.addEventListener('submit', event => {
+      event.preventDefault();
+      const code = promoInput.value.trim().toUpperCase();
+      if (!code) return;
+      if (!promoCodes.has(code)) {
+        fieldError(promoInput, promoError, true);
+        return;
+      }
+      state.promo = code;
+      promoInput.value = '';
+      promoApply.disabled = true;
+      fieldError(promoInput, promoError, false);
+      render();
+    });
+    testElement('promo-remove').addEventListener('click', () => {
+      state.promo = null;
+      render();
+    });
+
+    const configuration = document.getElementById('configuration');
+    orderButton.addEventListener('click', () => {
+      orderCount++;
+      testElement('confirmation-reference').textContent = `BK-${dateKey(new Date())}-${String(orderCount).padStart(3, '0')}`;
+      testElement('confirmation-total').textContent = displayedOrder.total;
+      testElement('confirmation-delivery').textContent = displayedOrder.delivery;
+      configuration.hidden = true;
+      setMessage(notice, '');
+      confirmation.hidden = false;
+      testElement('confirmation-title').focus();
+    });
+
+    function resetConfiguration() {
+      state = {
+        height: '', recommended: null, automatic: true, frame: null,
+        wheels: '275', drivetrain: 'essential', color: 'graphite',
+        accessories: new Set(), quantity: 1, promo: null
+      };
+      heightInput.value = '';
+      promoInput.value = '';
+      promoApply.disabled = true;
+      fieldError(promoInput, promoError, false);
+      setMessage(notice, '');
+      render();
+    }
+
+    testElement('confirmation-new').addEventListener('click', () => {
+      resetConfiguration();
+      confirmation.hidden = true;
+      configuration.hidden = false;
+      heightInput.focus();
+    });
+    resetConfiguration();
+  </script>
+</body>
+</html>

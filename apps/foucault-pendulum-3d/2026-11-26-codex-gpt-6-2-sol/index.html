@@ -1,0 +1,1107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0d131b">
+<title>GPT-6.2 Sol</title>
+<style>
+:root{color-scheme:dark;--text:#f0eee8;--muted:#a2a9b2;--dim:#858f9e;--line:#ffffff17;--gold:#eac17d;--dark:#111922;--sans:"Segoe UI",system-ui,sans-serif;--mono:"Cascadia Mono","SFMono-Regular",Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:#0c121a;color:var(--text);font:13px var(--sans);overflow:hidden}
+button,input,select{font:inherit;color:inherit}
+button,select{cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible,canvas:focus-visible{outline:2px solid #f0c981;outline-offset:3px}
+button:disabled{cursor:default;opacity:.57}
+#stage,#stage canvas,.vignette{position:fixed;inset:0;width:100%;height:100%;display:block}
+#stage canvas{touch-action:none}
+.vignette{pointer-events:none;background:linear-gradient(180deg,#080d16da 0%,transparent 20%,transparent 73%,#070b13c9 100%),radial-gradient(ellipse at 50% 43%,transparent 34%,#070a1085 100%)}
+header{position:fixed;inset:0 0 auto;display:flex;align-items:center;justify-content:space-between;padding:24px 30px;z-index:2;pointer-events:none}
+header>*{pointer-events:auto}
+.identity{display:flex;align-items:center;gap:12px}
+.emblem{width:36px;height:36px;border:1px solid #d6a96075;border-radius:50%;position:relative;background:#1e1b19;box-shadow:inset 0 0 0 4px #0f141b}
+.emblem:before{content:"";position:absolute;left:17px;top:7px;width:1px;height:19px;background:var(--gold);transform:rotate(-24deg);transform-origin:top}
+.emblem:after{content:"";position:absolute;left:21px;top:21px;width:6px;height:6px;background:var(--gold);border-radius:50%;box-shadow:0 0 10px #f6b96785}
+h1{font-size:19px;font-weight:620;letter-spacing:.015em;margin:0}
+.camera-bar,.speed-bar{display:flex;gap:3px;align-items:center}
+.camera-bar{padding:4px;border:1px solid var(--line);border-radius:11px;background:#111820db;box-shadow:0 8px 24px #0004}
+.segment{border:1px solid transparent;border-radius:6px;background:none;color:#adb5c0;min-height:31px;padding:0 12px;white-space:nowrap}
+.segment:hover{color:var(--text);background:#ffffff09}
+.segment[aria-pressed=true]{background:#eac17d19;border-color:#eac17d3c;color:#f3ce92}
+.panel{position:fixed;top:94px;width:274px;max-height:calc(100dvh - 206px);overflow:auto;scrollbar-width:thin;background:linear-gradient(145deg,#161f2af5,#101820ee);backdrop-filter:blur(15px);border:1px solid #a5b5c527;border-radius:13px;box-shadow:0 14px 55px #04070c65;z-index:1}
+#settings-panel{left:30px}
+#readout-panel{right:30px;width:264px}
+summary{list-style:none;display:flex;align-items:center;gap:9px;padding:15px 16px;cursor:pointer;min-height:48px;font-size:12px;font-weight:660;letter-spacing:.105em;text-transform:uppercase}
+summary::-webkit-details-marker{display:none}
+summary:after{content:"";width:6px;height:6px;margin-left:auto;border:solid #aab4c1;border-width:0 1px 1px 0;transform:rotate(45deg) translateY(-2px)}
+details[open] summary:after{transform:rotate(225deg) translate(-1px,-1px)}
+summary .icon{width:15px;height:15px;color:var(--gold);display:grid;place-items:center;font-size:15px}
+.panel-body{border-top:1px solid var(--line);padding:14px 16px 16px}
+.field{display:grid;gap:7px;margin-bottom:13px}
+.field-head{display:flex;align-items:center;justify-content:space-between;min-height:18px;gap:5px}
+.field-head label,.field-head>span:first-child{color:#c9cdd3;font-size:12px}
+output,.numeric{font-family:var(--mono);font-variant-numeric:tabular-nums}
+output{color:var(--gold);font-size:11px}
+input[type=range]{appearance:none;width:100%;height:15px;padding:0;margin:0;background:transparent;cursor:pointer;--fill:50%}
+input[type=range]::-webkit-slider-runnable-track{height:3px;border-radius:10px;background:linear-gradient(90deg,#bd9258 0 var(--fill),#36414f var(--fill) 100%)}
+input[type=range]::-moz-range-track{height:3px;border-radius:10px;background:linear-gradient(90deg,#bd9258 0 var(--fill),#36414f var(--fill) 100%)}
+input[type=range]::-webkit-slider-thumb{appearance:none;background:#f0cd92;border:1px solid #17191f;border-radius:50%;width:11px;height:11px;margin-top:-4px;box-shadow:0 0 0 2px #e2b56f24}
+input[type=range]::-moz-range-thumb{background:#f0cd92;border:1px solid #17191f;border-radius:50%;width:10px;height:10px;box-shadow:0 0 0 2px #e2b56f24}
+.presets{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px}
+.preset{white-space:nowrap;background:#ffffff06;border:1px solid #ffffff18;border-radius:5px;padding:5px 3px;font-size:10px;color:#bbc3cc}
+.preset:hover{background:#ffffff12;color:var(--text)}
+.preset[aria-pressed=true]{color:#f4cd8b;background:#eac17d17;border-color:#eac17d45}
+.inline-field{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:30px;margin:0 0 10px;color:#c9cdd3;font-size:12px}
+.inline-field:last-child{margin-bottom:0}
+select{background:#202a36;border:1px solid #ffffff22;border-radius:6px;padding:4px 7px}
+select option{background:#202a36}
+.switch{display:inline-flex;align-items:center;gap:7px;white-space:nowrap;color:#c7ccd3;cursor:pointer;font-size:11px}
+.switch input{appearance:none;width:27px;height:15px;border:1px solid #71809370;border-radius:99px;background:#1a2430;position:relative;margin:0;cursor:pointer}
+.switch input:after{content:"";position:absolute;top:2px;left:2px;border-radius:50%;width:9px;height:9px;background:#a1acbb;transition:transform .15s}
+.switch input:checked{background:#b88a4970;border-color:#d9aa63a0}
+.switch input:checked:after{transform:translateX(12px);background:#f6ce8c}
+.readout-body{padding-top:13px}
+.caption{color:var(--muted);font-size:10px;letter-spacing:.09em;text-transform:uppercase}
+#sim-time{display:block;margin:5px 0 12px;font-size:27px;line-height:1.12;color:#f4d5a4;letter-spacing:.035em}
+.data{margin:0;border-top:1px solid var(--line);padding:8px 0;display:grid;gap:7px}
+.data>div,.energy-row,.energy-total{display:flex;align-items:baseline;justify-content:space-between;gap:5px}
+.data dt,.energy-row span:first-child,.energy-total span:first-child{color:#b3bdc8;font-size:11px}
+.data dd{margin:0;color:var(--text);font-size:11px;text-align:right}
+.energy{border-top:1px solid var(--line);padding-top:11px;display:grid;gap:6px}
+.energy-row{font-size:10px}
+.energy-bar{height:3px;border-radius:10px;background:#36404b;overflow:hidden}
+.energy-bar i{display:block;width:0;height:100%;background:var(--bar);border-radius:10px}
+.energy-total{border-top:1px solid var(--line);padding-top:7px;margin-top:3px;font-size:11px}
+#playback{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:8px;padding:7px;border:1px solid #a8b9cc30;border-radius:12px;background:#111922f2;box-shadow:0 10px 40px #0008;z-index:2}
+.action{background:#222c38;border:1px solid #ffffff18;border-radius:7px;min-height:34px;padding:0 10px;display:flex;align-items:center;gap:7px;white-space:nowrap;font-size:12px}
+.action:hover:enabled{background:#303b49}
+.action.primary{background:#edc080;color:#231913;border-color:#ffdfab;font-weight:650}
+.action.primary:hover:enabled{background:#ffcf8e}
+kbd{font:9px var(--mono);border:1px solid currentColor;border-radius:4px;padding:1px 3px;opacity:.65}
+.separator{width:1px;height:24px;background:var(--line);margin:0 2px}
+#playback .switch{padding:0 5px}
+#scene-status{position:fixed;left:50%;bottom:87px;transform:translateX(-50%);display:flex;align-items:center;gap:8px;color:#ede5d4;background:#101820dd;border:1px solid #a1adbb35;border-radius:26px;padding:6px 11px;white-space:nowrap;font-size:11px;pointer-events:none}
+#scene-status:before{content:"";width:6px;height:6px;border-radius:50%;background:#ebba74;box-shadow:0 0 8px #ffbd7499}
+#scene-status[data-phase=swinging]:before{background:#92c4bb;box-shadow:0 0 7px #92c4bb88}
+#message{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);padding:15px 22px;border-radius:8px;background:#17222e;max-width:70vw;text-align:center}
+[hidden]{display:none!important}
+@media(max-width:1050px){header{padding:20px}#settings-panel{left:20px;width:238px}#readout-panel{right:20px;width:230px}.panel{top:80px;max-height:calc(100dvh - 181px)}}
+@media(max-width:700px){header{padding:12px}.identity{gap:6px}.emblem{width:27px;height:27px}.emblem:before{left:12px;top:5px;height:14px}.emblem:after{left:15px;top:15px;width:5px;height:5px}h1{font-size:14px}.camera-bar{padding:2px}.segment{min-height:28px;padding:0 6px;font-size:11px}.panel{top:62px;max-height:calc(100dvh - 187px)}#settings-panel{left:8px;width:min(222px,48vw)}#readout-panel{right:8px;width:min(213px,47vw)}summary{padding:9px 10px;min-height:36px;font-size:10px}.panel-body{padding:10px 9px}#playback{bottom:10px;width:max-content;max-width:calc(100% - 14px);flex-wrap:wrap;justify-content:center;gap:4px;padding:5px}.action{min-height:29px;padding:0 6px;font-size:11px}#playback .separator{display:none}#playback kbd{display:none}#scene-status{bottom:96px}.preset{font-size:9px}}
+@media(max-height:700px) and (min-width:701px){.panel{top:75px;max-height:calc(100dvh - 145px)}header{padding-top:15px}#playback{bottom:12px}#scene-status{bottom:69px}}
+</style>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
+</script>
+</head>
+<body>
+<div id="stage"></div>
+<div class="vignette" aria-hidden="true"></div>
+<header>
+  <div class="identity"><span class="emblem" aria-hidden="true"></span><h1>GPT-6.2 Sol</h1></div>
+  <div class="camera-bar" role="group" aria-label="Camera">
+    <button class="segment" data-camera="hall" aria-pressed="true">Hall</button>
+    <button class="segment" data-camera="overhead" aria-pressed="false">Overhead</button>
+    <button class="segment" data-camera="orbit" aria-pressed="false">Orbit</button>
+  </div>
+</header>
+<details id="settings-panel" class="panel" open>
+  <summary><span class="icon" aria-hidden="true">&#9881;</span> Settings</summary>
+  <div class="panel-body">
+    <div class="field">
+      <div class="field-head"><label for="latitude">Latitude</label><output for="latitude" id="latitude-value">48.8462° N</output></div>
+      <input type="range" id="latitude" min="-90" max="90" step="0.0001" value="48.8462">
+      <div class="presets" role="group" aria-label="Latitude presets">
+        <button class="preset" data-latitude="48.8462" aria-pressed="true">Paris</button><button class="preset" data-latitude="90" aria-pressed="false">North Pole</button><button class="preset" data-latitude="0" aria-pressed="false">Equator</button><button class="preset" data-latitude="-33.87" aria-pressed="false">Sydney</button>
+      </div>
+    </div>
+    <div class="field">
+      <div class="field-head"><label for="wireLength">Wire length</label><output for="wireLength" id="wireLength-value">67 m</output></div>
+      <input type="range" id="wireLength" min="10" max="100" step=".25" value="67">
+    </div>
+    <div class="field">
+      <div class="field-head"><label for="bobMass">Bob mass</label><output for="bobMass" id="bobMass-value">28 kg</output></div>
+      <input type="range" id="bobMass" min="5" max="50" step=".25" value="28">
+    </div>
+    <div class="field">
+      <div class="field-head"><label for="releaseDistance">Release distance</label><output for="releaseDistance" id="releaseDistance-value">3.00 m</output></div>
+      <input type="range" id="releaseDistance" min=".5" max="5" step=".05" value="3">
+    </div>
+    <div class="field">
+      <div class="field-head"><label for="gravity">Gravity</label><output for="gravity" id="gravity-value">9.81 m/s²</output></div>
+      <input type="range" id="gravity" min="1.62" max="9.81" step=".01" value="9.81">
+      <div class="presets" role="group" aria-label="Gravity presets">
+        <button class="preset" data-gravity="9.81" aria-pressed="true">Earth</button><button class="preset" data-gravity="3.71" aria-pressed="false">Mars</button><button class="preset" data-gravity="1.62" aria-pressed="false">Moon</button>
+      </div>
+    </div>
+    <div class="inline-field"><label for="rotationMultiplier">Earth rotation</label><select id="rotationMultiplier"><option value="1">×1</option><option value="10">×10</option><option value="100">×100</option><option value="1000">×1000</option></select></div>
+    <div class="inline-field"><label for="airDrag">Air drag</label><label class="switch"><input type="checkbox" role="switch" id="airDrag" aria-label="Air drag"><span id="drag-label">Off</span></label></div>
+  </div>
+</details>
+<details id="readout-panel" class="panel" open>
+  <summary><span class="icon" aria-hidden="true">&#9673;</span> Live readout</summary>
+  <div class="panel-body readout-body">
+    <div class="caption">Time since release</div>
+    <span id="sim-time" class="numeric">00:00:00</span>
+    <dl class="data">
+      <div><dt>Full swings</dt><dd class="numeric" id="count">0</dd></div>
+      <div><dt>Last period</dt><dd class="numeric" id="period">—</dd></div>
+      <div><dt>Plane azimuth</dt><dd class="numeric" id="azimuth">—</dd></div>
+      <div><dt>Precession rate</dt><dd class="numeric" id="precessionRate">—</dd></div>
+      <div><dt>Full turn</dt><dd class="numeric" id="fullTurnHours">—</dd></div>
+      <div><dt>Amplitude</dt><dd class="numeric" id="amplitude">—</dd></div>
+      <div><dt>Last pass miss</dt><dd class="numeric" id="missDistance">—</dd></div>
+      <div><dt>Pins fallen</dt><dd class="numeric" id="fallen">0 / 36</dd></div>
+    </dl>
+    <div class="energy">
+      <div class="caption">Energy</div>
+      <div class="energy-row"><span>Kinetic</span><span class="numeric" id="kinetic">0.00 J</span></div><div class="energy-bar" aria-hidden="true"><i id="kinetic-bar" style="--bar:#8eafd4"></i></div>
+      <div class="energy-row"><span>Potential</span><span class="numeric" id="potential">0.00 J</span></div><div class="energy-bar" aria-hidden="true"><i id="potential-bar" style="--bar:#e2b678"></i></div>
+      <div class="energy-row"><span>Dissipated</span><span class="numeric" id="dissipated">0.00 J</span></div><div class="energy-bar" aria-hidden="true"><i id="dissipated-bar" style="--bar:#a28cc2"></i></div>
+      <div class="energy-total"><span>Total</span><span class="numeric" id="energy-total">0.00 J</span></div>
+    </div>
+  </div>
+</details>
+<div id="scene-status" data-phase="held" role="status">Held by thread</div>
+<div id="playback" role="group" aria-label="Playback">
+  <button id="release" class="action primary" aria-keyshortcuts="L">Release <kbd>L</kbd></button>
+  <button id="reset" class="action" aria-keyshortcuts="R">Reset <kbd>R</kbd></button>
+  <button id="pause" class="action" aria-keyshortcuts="Space"><span id="pause-label">Pause</span> <kbd>Space</kbd></button>
+  <span class="separator" aria-hidden="true"></span>
+  <div class="speed-bar" role="group" aria-label="Simulation speed">
+    <button class="segment" data-speed=".25" aria-pressed="false">0.25×</button><button class="segment" data-speed="1" aria-pressed="true">1×</button><button class="segment" data-speed="60" aria-pressed="false">60×</button><button class="segment" data-speed="600" aria-pressed="false">600×</button><button class="segment" data-speed="3600" aria-pressed="false">3600×</button>
+  </div>
+  <span class="separator" aria-hidden="true"></span>
+  <label class="switch"><input id="trace-toggle" type="checkbox" role="switch" checked>Trace</label>
+</div>
+<div id="message" role="alert" hidden></div>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+// The integrator uses east, north, up. Rendering maps these to +X, -Z, +Y.
+const STEP = .01;
+const MAX_STEPS = 48000;
+const DEG = Math.PI / 180;
+const BOB_RADIUS = .19;
+const FLOOR_GAP = .017;
+const PIN_HEIGHT = .18;
+const PIN_RADIUS = .033;
+const PIN_COUNT = 36;
+const TRACE_PERIOD = 5;
+const TRACE_LIFETIME = 74;
+const defaults = {
+  latitude: 48.8462, gravity: 9.81, wireLength: 67, bobMass: 28, releaseDistance: 3,
+  rotationMultiplier: 1, airDrag: false, speed: 1, camera: 'hall', trace: true
+};
+const settings = {...defaults};
+
+function makeExperiment(config, recordTrace = () => {}) {
+  const length = config.wireLength;
+  const gravity = config.gravity;
+  const mass = config.bobMass;
+  const release = config.releaseDistance;
+  const omega = 7.2921e-5 * config.rotationMultiplier;
+  const omegaNorth = omega * Math.cos(config.latitude * DEG);
+  const omegaUp = omega * Math.sin(config.latitude * DEG);
+  const drag = config.airDrag ? .5 * 1.225 * .47 * Math.PI * BOB_RADIUS ** 2 / mass : 0;
+  const pinRing = .9 * release;
+  const pinEast = Array.from({length: PIN_COUNT}, (_, i) => pinRing * Math.sin(i * 10 * DEG));
+  const pinNorth = Array.from({length: PIN_COUNT}, (_, i) => pinRing * Math.cos(i * 10 * DEG));
+  const knockedAt = new Float64Array(PIN_COUNT);
+  const kick = gravity * STEP / 2;
+  const springDirection = -Math.sqrt(1 - (release / length) ** 2);
+  let x = 0, y = release / length, z = springDirection;
+  let vx = 0, vy = 0, vz = 0;
+  let steps = 0, dissipated = 0, fallen = 0;
+  let lastRdot = 0, lastEast = 0, lastNorth = release, lastR2 = release ** 2;
+  let halves = 0, count = 0, period = null, lastFull = 0;
+  let lastExtremeT = 0, lastExtremeE = 0, lastExtremeN = release;
+  let amplitude = null, missDistance = null;
+  let azimuth = null, precessionRate = null, fullTurnHours = null;
+  let samples = 0, previousAngle = 0, angleUnwrapped = 0;
+  let meanT = 0, meanAngle = 0, timeSquares = 0, timeAngle = 0;
+
+  // At fixed wire direction n, tension removes the radial part of each force.
+  // The tangent projection of -2 Ω × v is -2 (Ω · n) n × v.
+  // Its flow is an exact rotation of the velocity, leaving position untouched.
+  function turnAndDrag() {
+    const angle = -STEP * (omegaNorth * y + omegaUp * z);
+    const cos = Math.cos(angle), sin = Math.sin(angle);
+    const a = cos * vx + sin * (y * vz - z * vy);
+    const b = cos * vy + sin * (z * vx - x * vz);
+    const c = cos * vz + sin * (x * vy - y * vx);
+    vx = a; vy = b; vz = c;
+    if (drag) {
+      const speed2 = a*a + b*b + c*c;
+      const ratio = 1 / (1 + drag * Math.sqrt(speed2) * STEP / 2);
+      dissipated += .5 * mass * speed2 * (1 - ratio * ratio);
+      vx *= ratio; vy *= ratio; vz *= ratio;
+    }
+  }
+
+  function measureExtreme(t, east, north) {
+    halves++;
+    if (halves % 2 === 0) {
+      count++;
+      period = t - lastFull;
+      lastFull = t;
+    }
+    amplitude = Math.hypot(east, north);
+    // Opposite turning points define the long direction of the swing.
+    const de = east - lastExtremeE, dn = north - lastExtremeN;
+    if (Math.hypot(de,dn) > 1e-7) {
+      const angle = ((Math.atan2(de,dn) / DEG % 180) + 180) % 180;
+      const measurementTime = (t + lastExtremeT) / 7200;
+      const delta = ((angle - previousAngle + 270) % 180) - 90;
+      angleUnwrapped = samples ? angleUnwrapped + delta : angle;
+      previousAngle = angle;
+      azimuth = angle;
+      samples++;
+      const dt = measurementTime - meanT;
+      meanT += dt / samples;
+      meanAngle += (angleUnwrapped - meanAngle) / samples;
+      timeSquares += dt * (measurementTime - meanT);
+      timeAngle += dt * (angleUnwrapped - meanAngle);
+      if (samples > 1 && timeSquares > 0) {
+        precessionRate = timeAngle / timeSquares;
+        fullTurnHours = Math.abs(precessionRate) > 1e-10 ? 360 / Math.abs(precessionRate) : null;
+      }
+    }
+    lastExtremeT = t;
+    lastExtremeE = east;
+    lastExtremeN = north;
+  }
+
+  function checkPins(east, north, up, radius2) {
+    if (fallen === PIN_COUNT) return;
+    const reach = BOB_RADIUS + PIN_RADIUS;
+    if (radius2 < (pinRing - reach) ** 2 || radius2 > (pinRing + reach) ** 2) return;
+    const vertical = Math.max(0, up + BOB_RADIUS + FLOOR_GAP - PIN_HEIGHT);
+    if (vertical > BOB_RADIUS) return;
+    const limit = (PIN_RADIUS + Math.sqrt(BOB_RADIUS ** 2 - vertical ** 2)) ** 2;
+    for (let i = 0; i < PIN_COUNT; i++) {
+      if (knockedAt[i]) continue;
+      const de = east - pinEast[i], dn = north - pinNorth[i];
+      if (de * de + dn * dn <= limit) {
+        knockedAt[i] = steps * STEP;
+        fallen++;
+      }
+    }
+  }
+
+  function step() {
+    // Symmetric splitting: gravity kick, velocity forces, geodesic drift,
+    // velocity forces, gravity kick. The exact drift supplies the normal
+    // centripetal acceleration from the ideal wire and preserves its length.
+    vx += kick * z * x;
+    vy += kick * z * y;
+    vz += kick * (z * z - 1);
+    turnAndDrag();
+    const speed = Math.sqrt(vx*vx + vy*vy + vz*vz);
+    if (speed > 0) {
+      const arc = speed * STEP / length;
+      const cos = Math.cos(arc), sin = Math.sin(arc);
+      const a = x * cos + vx / speed * sin;
+      const b = y * cos + vy / speed * sin;
+      const c = z * cos + vz / speed * sin;
+      vx = vx * cos - x * speed * sin;
+      vy = vy * cos - y * speed * sin;
+      vz = vz * cos - z * speed * sin;
+      const norm = 1 / Math.sqrt(a*a + b*b + c*c);
+      x = a * norm; y = b * norm; z = c * norm;
+      const radial = x * vx + y * vy + z * vz;
+      vx -= x * radial; vy -= y * radial; vz -= z * radial;
+    }
+    turnAndDrag();
+    vx += kick * z * x;
+    vy += kick * z * y;
+    vz += kick * (z * z - 1);
+    steps++;
+
+    const east = length * x, north = length * y;
+    const radius2 = east*east + north*north;
+    const rdot = east * vx + north * vy;
+    if (lastRdot > 0 && rdot <= 0) {
+      const part = lastRdot / (lastRdot - rdot);
+      measureExtreme((steps - 1 + part) * STEP,
+        lastEast + part * (east - lastEast), lastNorth + part * (north - lastNorth));
+    } else if (lastRdot < 0 && rdot >= 0) {
+      const part = lastRdot / (lastRdot - rdot);
+      const e = lastEast + part * (east - lastEast);
+      const n = lastNorth + part * (north - lastNorth);
+      const r2 = Math.min(e*e + n*n, radius2, lastR2);
+      const rise = r2 / (length + Math.sqrt(length * length - r2));
+      missDistance = Math.sqrt(r2 + rise * rise);
+    }
+    const up = radius2 / (length * (1 - z));
+    checkPins(east, north, up, radius2);
+    if (steps % TRACE_PERIOD === 0) recordTrace(east, north, steps * STEP);
+    lastRdot = rdot; lastEast = east; lastNorth = north; lastR2 = radius2;
+  }
+
+  function snapshot() {
+    const speed2 = vx*vx + vy*vy + vz*vz;
+    const up = length * (x*x + y*y) / (1 - z);
+    return {
+      bob: {east: x * length, north: y * length, up, speed: Math.sqrt(speed2)},
+      swing: {count, period, azimuth, precessionRate, fullTurnHours, amplitude, missDistance},
+      time: {simulated: steps * STEP},
+      energy: {kinetic: .5 * mass * speed2, potential: mass * gravity * up, dissipated},
+      pins: {standing: PIN_COUNT - fallen, fallen}
+    };
+  }
+  return {step, snapshot, knockedAt, pinEast, pinNorth};
+}
+
+const $ = id => document.getElementById(id);
+const all = selector => [...document.querySelectorAll(selector)];
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x101720);
+scene.fog = new THREE.FogExp2(0x172029, .0043);
+let renderer;
+try {
+  renderer = new THREE.WebGLRenderer({antialias: true, powerPreference: 'high-performance'});
+} catch (error) {
+  $('message').hidden = false;
+  $('message').textContent = 'This simulation needs a browser with WebGL 2 enabled.';
+  throw error;
+}
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1.65));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.16;
+renderer.domElement.setAttribute('aria-label', 'Three-dimensional Foucault pendulum. In Orbit view, drag to rotate the camera.');
+renderer.domElement.tabIndex = 0;
+$('stage').append(renderer.domElement);
+
+const generator = new THREE.PMREMGenerator(renderer);
+const room = new RoomEnvironment();
+const environment = generator.fromScene(room, .07);
+scene.environment = environment.texture;
+scene.environmentIntensity = .47;
+room.dispose();
+generator.dispose();
+
+const standard = (color, roughness = .8, metalness = 0, extra = {}) =>
+  new THREE.MeshStandardMaterial({color, roughness, metalness, ...extra});
+const stone = standard(0x858591, .89);
+const trim = standard(0xa79e92, .79);
+const recess = standard(0x424b5a, .91);
+const deckStone = standard(0x4c545b, .66);
+const brass = standard(0xd2a55f, .28, .8, {envMapIntensity: 1.18});
+const ornament = standard(0xaf8354, .51, .72);
+const wireMaterial = standard(0x9da8b2, .31, .72);
+const glass = standard(0x8aadc3, .46, .19, {emissive:0x4a81ad, emissiveIntensity:.58});
+const glow = standard(0xffc480, .37, .32, {emissive:0xf5a656, emissiveIntensity:1.5});
+const hall = new THREE.Group();
+scene.add(hall);
+const PIVOT_Y = 102;
+const PIVOT = new THREE.Vector3(0, PIVOT_Y, 0);
+const UP = new THREE.Vector3(0, 1, 0);
+const box = new THREE.BoxGeometry(1,1,1);
+const cylinder = new THREE.CylinderGeometry(1,1,1,20);
+const columnBase = new THREE.CylinderGeometry(.86,1,1,20);
+const sphere = new THREE.SphereGeometry(1,24,16);
+const dummy = new THREE.Object3D();
+
+function mesh(geometry, material, parent = hall, cast = false) {
+  const model = new THREE.Mesh(geometry, material);
+  model.castShadow = cast;
+  model.receiveShadow = true;
+  parent.add(model);
+  return model;
+}
+
+function groupInstances(parent, geometry, material, items) {
+  if (!items.length) return;
+  const batch = new THREE.InstancedMesh(geometry, material, items.length);
+  for (let i = 0; i < items.length; i++) {
+    const {position, size, rotation = 0, tilt = 0, shade = 1} = items[i];
+    dummy.position.set(...position);
+    dummy.scale.set(...size);
+    dummy.rotation.set(0, rotation, tilt, 'YXZ');
+    dummy.updateMatrix();
+    batch.setMatrixAt(i, dummy.matrix);
+    batch.setColorAt(i, new THREE.Color().setRGB(shade,shade,shade));
+  }
+  batch.receiveShadow = true;
+  parent.add(batch);
+}
+
+function band(radius, height, width, y, material, parent = hall) {
+  const geometry = new THREE.CylinderGeometry(radius, radius, height, 128, 1, true);
+  const model = mesh(geometry, material, parent);
+  model.material.side = THREE.DoubleSide;
+  model.position.y = y;
+  if (width) {
+    const lip = mesh(new THREE.TorusGeometry(radius, width, 8, 128),material,parent);
+    lip.rotation.x = Math.PI / 2;
+    lip.position.y = y;
+  }
+  return model;
+}
+
+function circleFloor(radius, y, material, parent = hall) {
+  const floor = mesh(new THREE.CircleGeometry(radius, 160), material, parent);
+  floor.rotation.x = -Math.PI / 2;
+  floor.position.y = y;
+  return floor;
+}
+
+function archedShape(width, jamb) {
+  const shape = new THREE.Shape();
+  shape.moveTo(-width / 2,0);
+  shape.lineTo(width / 2,0);
+  shape.lineTo(width / 2,jamb);
+  shape.absarc(0,jamb,width / 2,0,Math.PI,false);
+  shape.lineTo(-width / 2,0);
+  return shape;
+}
+
+function constructHall() {
+  const wall = standard(0x343d4a, .89, 0, {side:THREE.BackSide});
+  const shell = mesh(new THREE.CylinderGeometry(44,44,76,96,1,true), wall);
+  shell.position.y = 38;
+  circleFloor(44, 0, deckStone);
+  const pier = [], plinth = [], shaft = [], molding = [], blocks = [], bricks = [], pane = [], frame = [], sconces = [];
+  const bays = 20;
+  const archWidth = 6.05, jamb = 9.9;
+  const windowShape = new THREE.ShapeGeometry(archedShape(archWidth - 1.05, jamb - .85),24);
+  const windowMaterial = glass;
+  windowMaterial.side = THREE.DoubleSide;
+
+  for (const tier of [0, 25, 50]) {
+    for (let i = 0; i < bays; i++) {
+      const angle = (i+.5) * 2 * Math.PI / bays;
+      const support = i * 2 * Math.PI / bays;
+      const facing = Math.PI / 2 - angle;
+      const point = (rad, tangent, y) => [rad*Math.cos(angle)+tangent*Math.sin(angle),
+        tier+y,rad*Math.sin(angle)-tangent*Math.cos(angle)];
+      const base = (rad,y) => [rad * Math.cos(support),tier+y,rad * Math.sin(support)];
+      const shade = [.83, .9, .97, .94, .88][i % 5];
+      pier.push({position:base(42,12.2),size:[2.6,24.4,2.8],rotation:-support,shade});
+      shaft.push({position:base(39.05,9.8),size:[.68,16.2,.68],shade});
+      plinth.push({position:base(39.05,1.15),size:[1.08,1.3,1.08],shade});
+      plinth.push({position:base(39.05,18.24),size:[1.04,1.19,1.04],shade});
+      molding.push({position:base(39.05,.35),size:[1.9,.55,1.9],rotation:-support,shade});
+      molding.push({position:base(39.05,19),size:[2.04,.55,2.04],rotation:-support,shade});
+      const archCenter = 6.25 + jamb;
+      for (let j = 0; j <= 16; j++) {
+        const t = j * Math.PI / 16;
+        const w = archWidth / 2 + .36;
+        blocks.push({position:point(42.06,w*Math.cos(t),archCenter+w*Math.sin(t)),
+          size:[.77,.61,.72],rotation:facing,tilt:t,shade: j === 8 ? 1.13 : shade});
+      }
+      for (const sign of [-1,1]) {
+        blocks.push({position:point(42.05,sign*(archWidth / 2 + .36),6.25+jamb/2),
+          size:[.75,jamb,.72],rotation:facing,shade});
+      }
+      const fill = mesh(windowShape, tier === 0 ? recess : windowMaterial);
+      fill.material.side = THREE.DoubleSide;
+      fill.position.set(...point(42.55,0,6.25));
+      fill.rotation.y = facing;
+      if (tier > 0) {
+        for (const mullion of [-1.26, 0, 1.26]) {
+          pane.push({position:point(42.39,mullion,12),size:[.11,mullion ? 11.5 : 12.9,.13],rotation:facing,shade});
+        }
+        for (const rail of [8,11.05,14.1,16.75]) {
+          pane.push({position:point(42.39,0,rail),size:[4.96,.12,.13],rotation:facing,shade});
+        }
+      }
+      frame.push({position:point(41.9,0,6.23),size:[7.1,.34,1.1],rotation:facing,shade});
+      for (const z of [2.8,4.8,21.15,22.7]) {
+        bricks.push({position:point(43.2,0,z),size:[10.3,1.3,.54],rotation:facing,shade});
+      }
+      const lamp = base(38.28,5.1);
+      sconces.push({position:lamp,size:[.17,.46,.17],shade});
+      if (i % 4 === 1 && tier === 25) {
+        const light = new THREE.PointLight(0xffbe81,70,17,1.55);
+        light.position.set(...lamp);
+        light.position.multiply(new THREE.Vector3(.96,1,.96));
+        hall.add(light);
+      }
+    }
+    band(41.5,1,.12,tier+1.05,trim);
+    band(40.85,.58,.11,tier+20.03,trim);
+    band(41.35,1.22,.13,tier+23.85,trim);
+  }
+
+  groupInstances(hall,box,stone,pier);
+  groupInstances(hall,columnBase,trim,plinth);
+  groupInstances(hall,cylinder,stone,shaft);
+  groupInstances(hall,box,trim,molding);
+  groupInstances(hall,box,trim,blocks);
+  groupInstances(hall,box,recess,bricks);
+  groupInstances(hall,box,ornament,pane);
+  groupInstances(hall,box,trim,frame);
+  groupInstances(hall,sphere,glow,sconces);
+
+  const domeBase = 74.8, domeRise = 27.7, domeRadius = 41.5;
+  const dome = new THREE.SphereGeometry(1,128,48,0,Math.PI*2,.105,Math.PI/2-.105);
+  dome.scale(domeRadius,domeRise,domeRadius);
+  const domeMaterial = standard(0x5e6470,.87,.1,{side:THREE.BackSide});
+  mesh(dome,domeMaterial).position.y = domeBase;
+  const domePoint = (a,t) => new THREE.Vector3(
+    domeRadius*Math.sin(t)*Math.cos(a), domeBase+domeRise*Math.cos(t),
+    domeRadius*Math.sin(t)*Math.sin(a));
+  for (let i = 0; i < bays; i++) {
+    const angle = i * Math.PI * 2 / bays;
+    const nodes = Array.from({length:22}, (_, j) => domePoint(angle,.108+j*(Math.PI/2-.108)/21));
+    const rib = new THREE.CatmullRomCurve3(nodes);
+    mesh(new THREE.TubeGeometry(rib,32,i%5===0?.39:.23,7,false), i%5===0 ? ornament : trim);
+  }
+  for (const theta of [.32,.54,.77,1.01,1.25,1.46,1.56]) {
+    const rad = domeRadius*Math.sin(theta), h = domeBase+domeRise*Math.cos(theta);
+    band(rad,.31,.12,h,trim);
+  }
+  const oculus = standard(0x99c3db,.54,.15,{emissive:0x608bb1,emissiveIntensity:.85,side:THREE.DoubleSide});
+  circleFloor(4.6,102.42,oculus);
+  band(4.55,.7,.18,102,ornament);
+  band(4.87,.37,.075,101.65,trim);
+  const fitting = mesh(new THREE.CylinderGeometry(.62,.36,.42,36),ornament);
+  fitting.position.y = 102.16;
+  for (let i = 0; i < 8; i++) {
+    const a = i*Math.PI/4;
+    const brace = mesh(box,ornament);
+    brace.position.set(2.48*Math.sin(a),102.22,2.48*Math.cos(a));
+    brace.scale.set(.095,.085,4.5);
+    brace.rotation.y = a;
+  }
+}
+constructHall();
+
+scene.add(new THREE.HemisphereLight(0xcbdff9, 0x73717a, 1.75));
+const ceilingLight = new THREE.DirectionalLight(0xbcdbff, 1.4);
+ceilingLight.position.set(-19, 110, -17);
+scene.add(ceilingLight);
+const mainLight = new THREE.DirectionalLight(0xffdbac, 3.1);
+mainLight.castShadow = true;
+mainLight.shadow.mapSize.set(2048,2048);
+Object.assign(mainLight.shadow.camera,{left:-11,right:11,top:11,bottom:-11,near:.5,far:80});
+mainLight.shadow.camera.updateProjectionMatrix();
+mainLight.shadow.normalBias = .027;
+mainLight.shadow.bias = -.00008;
+scene.add(mainLight, mainLight.target);
+const bounce = new THREE.PointLight(0xf6b97b, 110, 35, 1.6);
+scene.add(bounce);
+
+const arena = new THREE.Group();
+hall.add(arena);
+const DIAL_RADIUS = 6.85;
+
+function makeDialTexture() {
+  const surface = document.createElement('canvas');
+  surface.width = surface.height = 2048;
+  const c = surface.getContext('2d');
+  const center = 1024;
+  c.translate(center,center);
+  const disk = c.createRadialGradient(-180,-210,90,0,0,1024);
+  disk.addColorStop(0,'#555850');
+  disk.addColorStop(.59,'#3a4240');
+  disk.addColorStop(.83,'#282f30');
+  disk.addColorStop(1,'#20292c');
+  c.fillStyle = disk;
+  c.fillRect(-1024,-1024,2048,2048);
+  function ring(radius, color, width=2) {
+    c.beginPath(); c.arc(0,0,radius,0,2*Math.PI);
+    c.strokeStyle=color; c.lineWidth=width; c.stroke();
+  }
+  let seed = 39219;
+  const next = () => {
+    seed = (Math.imul(seed,1664525) + 1013904223) >>> 0;
+    return seed / 4294967296;
+  };
+  for (let i=0; i<23500; i++) {
+    const x = next()*2048-1024, y = next()*2048-1024;
+    c.fillStyle = i%3 ? '#ffffff0b' : '#07151526';
+    c.fillRect(x,y,next()*3+1,1+next()*2);
+  }
+  c.strokeStyle = '#79837b35';
+  c.lineWidth = 1.4;
+  for (let i=0; i<16; i++) {
+    const a = i * Math.PI / 8;
+    c.beginPath();
+    c.moveTo(Math.sin(a)*87,-Math.cos(a)*87);
+    c.lineTo(Math.sin(a)*654,-Math.cos(a)*654);
+    c.stroke();
+  }
+  for (const r of [135,266,398,530,650]) ring(r,'#c2ac7f3a',1.5);
+  ring(670,'#423d32',16);
+  ring(681,'#ad8759',2.5);
+  ring(688,'#e5bf82',2.5);
+  ring(847,'#b89161',2.75);
+  ring(865,'#776449',2);
+  ring(954,'#b89161',3);
+  ring(965,'#d8ad72',2);
+  ring(1002,'#8b714f',7);
+
+  for (let degree=0; degree<360; degree++) {
+    const a = degree * DEG;
+    const major = degree % 10 === 0, middle = degree % 5 === 0;
+    c.save();
+    c.rotate(a);
+    c.strokeStyle = major ? '#f2d19c' : middle ? '#c4a777' : '#8d826b';
+    c.lineWidth = major ? 4 : middle ? 2.7 : 1.45;
+    c.beginPath(); c.moveTo(0,-842); c.lineTo(0,major ? -781 : middle ? -807 : -822); c.stroke();
+    c.restore();
+    if (major) {
+      c.fillStyle = '#dec7a2';
+      c.font = '32px Georgia, serif';
+      c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.fillText(String(degree), Math.sin(a)*740, -Math.cos(a)*740);
+    }
+  }
+  for (const [letter,angle] of [['N',0],['E',90],['S',180],['W',270]]) {
+    c.save(); c.rotate(angle * DEG);
+    c.fillStyle='#e7bd78';
+    c.beginPath(); c.moveTo(0,-951); c.lineTo(9,-941); c.lineTo(0,-932); c.lineTo(-9,-941); c.fill();
+    c.restore();
+    c.fillStyle='#efd5aa';
+    c.font='bold 59px Georgia, serif';
+    c.fillText(letter,Math.sin(angle*DEG)*898,-Math.cos(angle*DEG)*898);
+  }
+  for (let i=0; i<8; i++) {
+    c.save(); c.rotate(i * Math.PI / 4);
+    const tip = i%2 ? -76 : -115;
+    for (const side of [-1,1]) {
+      c.fillStyle = side === 1 ? '#b58d59' : '#dad0aa';
+      c.beginPath(); c.moveTo(0,tip); c.lineTo(side*12,-13); c.lineTo(0,0); c.closePath(); c.fill();
+    }
+    c.restore();
+  }
+  ring(18,'#f4d7a0',4);
+  const texture = new THREE.CanvasTexture(surface);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.anisotropy = Math.min(12,renderer.capabilities.getMaxAnisotropy());
+  return texture;
+}
+
+function buildArena() {
+  const turntable = standard(0x55575a,.81,.12);
+  const dialMaterial = standard(0xb5a99a,.63,.18,{map:makeDialTexture()});
+  circleFloor(38.5,-.033,deckStone,arena);
+  band(38.5,.75,.07,-.4,recess,arena);
+  band(36.7,.037,.027,-.012,trim,arena);
+  band(29,.037,.024,-.012,trim,arena);
+  band(13.9,.035,.022,-.012,ornament,arena);
+  band(9.9,.033,.019,-.012,trim,arena);
+  band(8.1,.035,.019,-.012,trim,arena);
+  circleFloor(7.14,-.018,turntable,arena);
+  circleFloor(DIAL_RADIUS,0,dialMaterial,arena);
+  band(6.96,.045,.041,.006,ornament,arena);
+  band(7.07,.038,.017,.002,trim,arena);
+  const inlays = [], grout = [], stones = [];
+  for (let i=0; i<48; i++) {
+    const a = i * Math.PI / 24;
+    const point = (radius,y) => [radius*Math.sin(a), y, -radius*Math.cos(a)];
+    grout.push({position:point(23.9,-.015),size:[.028,.007,27.3],rotation:-a,shade:.8});
+    grout.push({position:point(8.6,-.010),size:[.04,.009,2.8],rotation:-a,shade:.9});
+    if (i % 2 === 0) inlays.push({position:point(7.57,-.012),size:[.095,.017,.33],rotation:-a,shade:i%4 ? .81 : 1.08});
+    for (const r of [11.7,16.85,23.5,32.8]) {
+      stones.push({position:point(r,-.03),size:[r*.106,.013,r*.21],rotation:-a,shade:[.74,.87,.92,.79,.83,.96][(i+Math.round(r))%6]});
+    }
+  }
+  groupInstances(arena,box,ornament,inlays);
+  groupInstances(arena,box,recess,grout);
+  groupInstances(arena,box,deckStone,stones);
+}
+buildArena();
+
+const bobModel = mesh(new THREE.SphereGeometry(BOB_RADIUS,48,32),brass,scene,true);
+const wireModel = mesh(new THREE.CylinderGeometry(.015,.015,1,10),wireMaterial,scene,true);
+const threadMaterial = standard(0xe8ba79,.82,.04,{emissive:0x5e3b18,emissiveIntensity:.48});
+const thread = mesh(new THREE.CylinderGeometry(.009,.009,1,8),threadMaterial,scene);
+const threadAnchor = mesh(new THREE.CylinderGeometry(.042,.067,.076,16),ornament,arena);
+const burn = mesh(sphere,glow,scene);
+burn.visible = false;
+const pinTray = new THREE.Group();
+arena.add(pinTray);
+const pinBody = new THREE.CylinderGeometry(.021,PIN_RADIUS,.147,16);
+const pinCap = new THREE.SphereGeometry(.025,16,10);
+const socket = new THREE.CylinderGeometry(.047,.049,.012,16);
+const pinMetal = standard(0xd4ac70,.36,.66);
+const pinModels = [];
+for (let i=0; i<PIN_COUNT; i++) {
+  const base = new THREE.Group();
+  const hinge = new THREE.Group();
+  base.add(hinge);
+  hinge.position.y = .008;
+  pinTray.add(base);
+  mesh(socket,ornament,base).position.y = .006;
+  mesh(pinBody,pinMetal,hinge,true).position.y = .0735;
+  mesh(pinCap,brass,hinge,true).position.y = .147;
+  pinModels.push({base,hinge});
+}
+
+const traceSlots = Math.ceil(TRACE_LIFETIME / (TRACE_PERIOD * STEP));
+const positions = new Float32Array(traceSlots * 6);
+const traceTimes = new Float32Array(traceSlots * 2);
+const trailGeometry = new THREE.BufferGeometry();
+const trailPositions = new THREE.BufferAttribute(positions,3).setUsage(THREE.DynamicDrawUsage);
+const trailTimes = new THREE.BufferAttribute(traceTimes,1).setUsage(THREE.DynamicDrawUsage);
+trailGeometry.setAttribute('position',trailPositions);
+trailGeometry.setAttribute('born',trailTimes);
+const traceMaterial = new THREE.ShaderMaterial({
+  transparent:true, depthWrite:false,
+  uniforms:{now:{value:0}, lifetime:{value:TRACE_LIFETIME}, ink:{value:new THREE.Color(0xebbc77)}},
+  vertexShader:
+    'attribute float born; varying float stamp; void main(){stamp=born;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
+  fragmentShader:
+    'uniform vec3 ink; uniform float now,lifetime; varying float stamp; void main(){float a=clamp(1.0-(now-stamp)/lifetime,0.0,1.0); if(a<=0.0) discard;gl_FragColor=vec4(ink,.78*a*a);}'
+});
+const trail = new THREE.LineSegments(trailGeometry,traceMaterial);
+trail.frustumCulled = false;
+arena.add(trail);
+let traceCursor = 0, traceSize = 0, traceE = 0, traceN = 0, traceDirty = false;
+function recordTrace(east,north,when) {
+  const point = 6 * traceCursor, stamp = 2 * traceCursor;
+  positions[point] = traceE;
+  positions[point+1] = .012;
+  positions[point+2] = -traceN;
+  positions[point+3] = east;
+  positions[point+4] = .012;
+  positions[point+5] = -north;
+  traceTimes[stamp] = traceTimes[stamp+1] = when;
+  traceE = east;
+  traceN = north;
+  traceCursor = (traceCursor + 1) % traceSlots;
+  traceSize = Math.min(traceSlots,traceSize+1);
+  traceDirty = true;
+}
+
+const hallCam = new THREE.PerspectiveCamera(87,1,.15,235);
+const orbitCam = new THREE.PerspectiveCamera(49,1,.12,235);
+const overheadCam = new THREE.OrthographicCamera(-8,8,8,-8,.15,130);
+overheadCam.up.set(0,0,-1);
+const orbit = new OrbitControls(orbitCam,renderer.domElement);
+orbit.enableDamping = true;
+orbit.dampingFactor = .12;
+orbit.enablePan = false;
+orbit.minDistance = 3;
+orbit.maxDistance = 39;
+orbit.maxPolarAngle = Math.PI / 2 - .025;
+orbit.enabled = false;
+
+let experiment, held = true, paused = false, countdown = 1, carry = 0;
+let lastWall = 0, burnedAt = -Infinity, readAt = -Infinity;
+const lineVector = new THREE.Vector3();
+const anchorWorld = new THREE.Vector3();
+
+function placeCylinder(model,first,second) {
+  lineVector.subVectors(second,first);
+  model.position.copy(first).addScaledVector(lineVector,.5);
+  model.scale.y = lineVector.length();
+  model.quaternion.setFromUnitVectors(UP,lineVector.normalize());
+}
+
+function positionCameras() {
+  const floor = arena.position.y;
+  const width = innerWidth, height = innerHeight;
+  const aspect = width / Math.max(1,height);
+  const dist = 13 + settings.wireLength * .145;
+  const viewer = floor + 2.82;
+  hallCam.position.set(dist*.14,viewer,dist);
+  hallCam.aspect = aspect;
+  const top = Math.atan2(PIVOT_Y-viewer,dist);
+  const bottom = Math.atan2(floor-viewer,Math.max(1,dist-DIAL_RADIUS));
+  const elevation = (top+bottom)*.5;
+  hallCam.fov = Math.max(66,(top-bottom)/DEG + 11);
+  hallCam.lookAt(0,viewer+dist*Math.tan(elevation),0);
+  hallCam.updateProjectionMatrix();
+
+  overheadCam.position.set(0,floor+Math.min(20,settings.wireLength-.65),0);
+  overheadCam.lookAt(0,floor,0);
+  const half = Math.max(8.25,8.25/aspect);
+  overheadCam.left = -half*aspect; overheadCam.right = half*aspect;
+  overheadCam.top = half; overheadCam.bottom = -half;
+  overheadCam.updateProjectionMatrix();
+  orbitCam.aspect = aspect;
+  orbitCam.updateProjectionMatrix();
+}
+
+function resetOrbit() {
+  const floor = arena.position.y;
+  orbit.target.set(0,floor + 1.45,0);
+  orbitCam.position.set(11,floor+8.5,14);
+  orbit.update();
+}
+
+function updateModels(state,now) {
+  const {east,north,up} = state.bob;
+  bobModel.position.set(east,PIVOT_Y-settings.wireLength+up,-north);
+  placeCylinder(wireModel,bobModel.position,PIVOT);
+  thread.visible = held;
+  if (held) {
+    anchorWorld.copy(threadAnchor.position);
+    anchorWorld.y += arena.position.y+.04;
+    placeCylinder(thread,bobModel.position,anchorWorld);
+  }
+  const burnAge = (now - burnedAt) / 1000;
+  burn.visible = burnAge < .42;
+  if (burn.visible) {
+    burn.position.set(0,PIVOT_Y-settings.wireLength+.54+burnAge*.35,-settings.releaseDistance-.25);
+    const size = .13*(1-burnAge/.42);
+    burn.scale.set(size,size*1.55,size);
+  }
+  for (let i=0;i<PIN_COUNT;i++) {
+    const hit = experiment.knockedAt[i];
+    const fall = hit ? Math.min(1,(state.time.simulated-hit)/.22) : 0;
+    pinModels[i].hinge.rotation.x = -Math.PI/2 * fall * fall;
+  }
+  if (traceDirty) {
+    trailPositions.needsUpdate = true;
+    trailTimes.needsUpdate = true;
+    trailGeometry.setDrawRange(0,traceSize*2);
+    traceDirty = false;
+  }
+  traceMaterial.uniforms.now.value = state.time.simulated;
+}
+
+const rangeControls = ['latitude','wireLength','bobMass','releaseDistance','gravity'];
+const measurements = ['count','period','azimuth','precessionRate','fullTurnHours','amplitude','missDistance'];
+const energyFields = ['kinetic','potential','dissipated'];
+const labels = Object.fromEntries([...measurements,...energyFields,'fallen','energy-total','sim-time'].map(id => [id,$(id)]));
+const energyBars = energyFields.map(key => $(key+'-bar'));
+
+function setText(element,value) {
+  if (element.textContent !== value) element.textContent = value;
+}
+
+function syncExperimentControls() {
+  for (const key of rangeControls) {
+    const input = $(key);
+    input.value = settings[key];
+    const percent = 100 * (input.valueAsNumber - Number(input.min)) / (Number(input.max) - Number(input.min));
+    input.style.setProperty('--fill',percent+'%');
+  }
+  const lat = settings.latitude;
+  const degrees = Math.abs(lat).toFixed(4).replace(/\.?0+$/,'');
+  setText($('latitude-value'), lat === 0 ? '0°' : degrees + '° ' + (lat < 0 ? 'S' : 'N'));
+  setText($('wireLength-value'), settings.wireLength + ' m');
+  setText($('bobMass-value'), settings.bobMass + ' kg');
+  setText($('releaseDistance-value'), settings.releaseDistance.toFixed(2) + ' m');
+  setText($('gravity-value'), settings.gravity.toFixed(2) + ' m/s²');
+  $('rotationMultiplier').value = settings.rotationMultiplier;
+  $('airDrag').checked = settings.airDrag;
+  setText($('drag-label'), settings.airDrag ? 'On' : 'Off');
+  for (const key of ['latitude','gravity']) {
+    for (const button of all('[data-'+key+']')) {
+      button.setAttribute('aria-pressed', String(Number(button.dataset[key]) === settings[key]));
+    }
+  }
+}
+
+function hms(time) {
+  const seconds = Math.floor(time + 1e-7);
+  return [Math.floor(seconds/3600), Math.floor(seconds/60)%60, seconds%60]
+    .map(value => String(value).padStart(2,'0')).join(':');
+}
+
+function phase() {
+  return held ? 'held' : paused ? 'paused' : 'swinging';
+}
+
+function readout(state) {
+  const {swing,energy,time,pins} = state;
+  const measuring = (value, digits, units) => value === null ? '—' : value.toFixed(digits) + units;
+  setText(labels['sim-time'],hms(time.simulated));
+  setText(labels.count,String(swing.count));
+  setText(labels.period,measuring(swing.period,3,' s'));
+  const direction = swing.azimuth === null ? null : Number(swing.azimuth.toFixed(2)) % 180;
+  setText(labels.azimuth,measuring(direction,2,'°'));
+  const rate = swing.precessionRate;
+  const roundedRate = rate === null ? null : Number(rate.toFixed(3));
+  setText(labels.precessionRate, (roundedRate > 0 ? '+' : '') + measuring(roundedRate,3,' °/h'));
+  const turn = swing.fullTurnHours;
+  setText(labels.fullTurnHours, turn !== null && turn >= 1e5 ? turn.toExponential(2)+' h'
+    : measuring(turn,3,' h'));
+  setText(labels.amplitude,measuring(swing.amplitude,3,' m'));
+  setText(labels.missDistance,measuring(swing.missDistance,4,' m'));
+  setText(labels.fallen,pins.fallen + ' / ' + PIN_COUNT);
+  const total = energy.kinetic + energy.potential + energy.dissipated;
+  energyFields.forEach((key,index) => {
+    setText(labels[key], energy[key].toFixed(2)+' J');
+    energyBars[index].style.width = (total > 0 ? 100*energy[key]/total : 0)+'%';
+  });
+  setText(labels['energy-total'],total.toFixed(2)+' J');
+}
+
+function syncPlayback() {
+  const status = $('scene-status');
+  status.dataset.phase = phase();
+  setText(status, held ? (paused && countdown !== null ? 'Release countdown paused' : 'Held by thread')
+    : paused ? 'Simulation paused' : 'Pendulum swinging');
+  $('release').disabled = !held;
+  setText($('pause-label'), paused ? 'Play' : 'Pause');
+}
+
+function reset(now, auto = false) {
+  const oldFloor = arena.position.y;
+  held = true;
+  paused = false;
+  countdown = auto ? 1 : null;
+  carry = 0;
+  lastWall = now;
+  burnedAt = -Infinity;
+  readAt = -Infinity;
+  traceCursor = traceSize = 0;
+  traceE = 0;
+  traceN = settings.releaseDistance;
+  traceDirty = true;
+  experiment = makeExperiment(settings,recordTrace);
+  arena.position.y = PIVOT_Y-settings.wireLength-BOB_RADIUS-FLOOR_GAP;
+  mainLight.target.position.set(0,arena.position.y,0);
+  mainLight.position.set(6,arena.position.y+17,5);
+  bounce.position.set(-5,arena.position.y+4,6);
+  threadAnchor.position.set(0,.039,-settings.releaseDistance-.68);
+  for (let i=0;i<PIN_COUNT;i++) {
+    const pin = pinModels[i].base;
+    pin.position.set(experiment.pinEast[i],0,-experiment.pinNorth[i]);
+    pin.rotation.y = -i * 10 * DEG;
+  }
+  positionCameras();
+  if (auto || !oldFloor) resetOrbit();
+  else if (oldFloor !== arena.position.y) {
+    const lift = arena.position.y - oldFloor;
+    orbit.target.y += lift;
+    orbitCam.position.y += lift;
+    orbit.update();
+  }
+  const state = experiment.snapshot();
+  updateModels(state,now);
+  readout(state);
+  syncPlayback();
+}
+
+function release(now) {
+  if (!held) return;
+  held = false;
+  paused = false;
+  countdown = null;
+  burnedAt = now;
+  syncPlayback();
+}
+
+function advance(now) {
+  if (now <= lastWall) return;
+  let interval = (now-lastWall)/1000;
+  lastWall = now;
+  if (paused) return;
+  if (held) {
+    if (countdown === null) return;
+    countdown -= interval;
+    if (countdown > 1e-9) return;
+    interval = Math.max(0,-countdown);
+    release(now - interval*1000);
+  }
+  carry += interval*settings.speed;
+  const steps = Math.min(MAX_STEPS,Math.floor((carry + 1e-10)/STEP));
+  carry -= steps*STEP;
+  for (let i=0;i<steps;i++) experiment.step();
+}
+
+function changeExperiment(key,value) {
+  if (settings[key] === value) return;
+  settings[key] = value;
+  syncExperimentControls();
+  reset(performance.now());
+}
+
+for (const key of rangeControls) {
+  $(key).addEventListener('input',event => changeExperiment(key,event.target.valueAsNumber));
+}
+for (const key of ['latitude','gravity']) {
+  for (const button of all('[data-'+key+']')) {
+    button.addEventListener('click',() => changeExperiment(key,Number(button.dataset[key])));
+  }
+}
+$('rotationMultiplier').addEventListener('change',event => changeExperiment('rotationMultiplier',Number(event.target.value)));
+$('airDrag').addEventListener('change',event => changeExperiment('airDrag',event.target.checked));
+
+$('trace-toggle').addEventListener('change',event => {
+  settings.trace = event.target.checked;
+  trail.visible = settings.trace;
+});
+
+const cameras = {hall:hallCam,overhead:overheadCam,orbit:orbitCam};
+for (const button of all('[data-camera]')) {
+  button.addEventListener('click',() => {
+    settings.camera = button.dataset.camera;
+    orbit.enabled = settings.camera === 'orbit';
+    renderer.domElement.style.cursor = orbit.enabled ? 'grab' : '';
+    for (const item of all('[data-camera]')) item.setAttribute('aria-pressed',String(item === button));
+  });
+}
+for (const button of all('[data-speed]')) {
+  button.addEventListener('click',() => {
+    advance(performance.now());
+    settings.speed = Number(button.dataset.speed);
+    for (const item of all('[data-speed]')) item.setAttribute('aria-pressed',String(item === button));
+  });
+}
+
+function onRelease() {
+  const now = performance.now();
+  advance(now);
+  release(now);
+}
+
+function onReset() { reset(performance.now()); }
+
+function togglePause() {
+  advance(performance.now());
+  paused = !paused;
+  syncPlayback();
+}
+
+$('release').addEventListener('click',onRelease);
+$('reset').addEventListener('click',onReset);
+$('pause').addEventListener('click',togglePause);
+window.addEventListener('keydown',event => {
+  if (event.repeat || event.ctrlKey || event.altKey || event.metaKey) return;
+  if (event.target instanceof HTMLElement && event.target.closest('textarea,[contenteditable=true]')) return;
+  if (event.code === 'Space') {
+    if (event.target instanceof HTMLElement && event.target.closest('input,select,summary')) return;
+    event.preventDefault();
+    togglePause();
+  } else if (event.key.toLowerCase() === 'l') onRelease();
+  else if (event.key.toLowerCase() === 'r') onReset();
+});
+
+window.pendulumState = () => {
+  const state = experiment.snapshot();
+  state.bob = {phase:phase(),...state.bob};
+  state.settings = {...settings};
+  return state;
+};
+
+function resize() {
+  renderer.setSize(innerWidth,innerHeight);
+  positionCameras();
+}
+window.addEventListener('resize',resize);
+document.addEventListener('visibilitychange',() => {lastWall = performance.now();});
+if (matchMedia('(max-width: 700px)').matches) {
+  $('settings-panel').open = false;
+  $('readout-panel').open = false;
+}
+syncExperimentControls();
+renderer.setSize(innerWidth,innerHeight);
+reset(performance.now(),true);
+
+renderer.setAnimationLoop(now => {
+  advance(now);
+  const state = experiment.snapshot();
+  updateModels(state,now);
+  if (now-readAt >= 80) {
+    readout(state);
+    readAt = now;
+  }
+  if (orbit.enabled) orbit.update();
+  renderer.render(scene,cameras[settings.camera]);
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,1120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>GPT-6.2 Sol</title>
+<style>
+:root{--bg:#0b1119;--panel:#101821;--line:#263441;--muted:#8c9fae;--text:#eaf2f6;--aqua:#75e5d2;--mono:ui-monospace,SFMono-Regular,Consolas,monospace;--sans:system-ui,-apple-system,"Segoe UI",sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:13px var(--sans)}
+button,select,input{font:inherit}button,select{color:inherit}button{cursor:pointer}button:disabled{cursor:default;opacity:.42}button:focus-visible,select:focus-visible,input:focus-visible,canvas:focus-visible{outline:2px solid var(--aqua);outline-offset:2px}
+#app{min-height:100dvh;display:grid;grid-template-rows:68px minmax(465px,1fr) auto;padding:0 24px;max-width:1900px;margin:auto}
+header{display:flex;gap:16px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}
+.identity,.header-status,.panel-heading,.control-buttons,.select-wrap,.stage-foot,.boat-title{display:flex;align-items:center;gap:9px}
+.insignia{width:34px;height:34px;display:grid;place-items:center;background:#14312f;border:1px solid #2a5450;border-radius:9px;color:var(--aqua)}
+h1,h2,p{margin:0}h1{font-size:20px;font-weight:650;letter-spacing:-.04em}h2{font-size:12px;font-weight:650}.eyebrow{font:10px var(--mono);letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+.header-status{font:11px var(--mono);color:#aebfc9}.dot{width:7px;height:7px;border-radius:50%;background:var(--aqua);box-shadow:0 0 11px #71e9d286}.dot.paused{background:#f0bb73;box-shadow:none}
+.workspace{min-height:0;display:grid;grid-template-columns:174px minmax(0,1fr) 224px;gap:14px;padding:14px 0}
+.panel,.stage,.controls{border:1px solid var(--line);border-radius:12px;background:var(--panel);min-width:0}.panel{display:flex;flex-direction:column;overflow:hidden}.panel-heading{height:48px;flex:none;padding:0 13px;border-bottom:1px solid var(--line)}.panel-heading svg{color:var(--aqua)}
+.palette{display:grid;gap:5px;padding:10px}.material{display:grid;grid-template-columns:26px 1fr;gap:9px;align-items:center;text-align:left;min-width:0;padding:7px;background:#141f29;border:1px solid #23333f;border-radius:7px}.material:hover,.material[aria-pressed="true"]{background:#1a3436;border-color:#5aa693}.material strong,.material small{display:block}.material strong{font-size:11px;font-weight:650}.material small{font:9px var(--mono);color:#a8bcc7;margin-top:3px;white-space:nowrap}
+.swatch{height:23px;width:23px;border-radius:5px;border:1px solid #ffffff36;box-shadow:inset 0 1px 3px #ffffff44,inset -4px -5px 8px #0004;background:var(--swatch)}.plank-swatch{height:13px;transform:rotate(-20deg)}
+.aside-hint{font-size:11px;color:var(--muted);line-height:1.5;padding:4px 13px 12px}.stage{position:relative;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 51% 46%,#213c49,#101e2b 61%,#101821)}
+#canvas-host,#labels{position:absolute;inset:0}canvas{width:100%;height:100%;display:block;touch-action:none;cursor:inherit}#canvas-host.placing{cursor:crosshair}#canvas-host.dragging{cursor:grabbing}#canvas-host.orbiting{cursor:grab}
+.stage-top,.stage-foot{position:absolute;left:13px;right:13px;z-index:2;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;pointer-events:none}.stage-top{top:13px}.stage-foot{bottom:12px;align-items:center}.stage-top button,.stage-top .views{pointer-events:auto}
+.views{display:flex;gap:3px;padding:3px;border:1px solid #3b4f5b;background:#101a24eb;border-radius:8px}.views button{border:1px solid transparent;padding:5px 9px;border-radius:5px;background:transparent;color:#9db1bf;font-size:11px}.views button:hover{color:#fff}.views button[aria-pressed="true"]{background:#244343;color:#a6fae9;border-color:#36605c}
+.stage-spec,.stage-clock,#mode-hint{padding:6px 8px;background:#101a24eb;border:1px solid #3b4f5b;border-radius:6px;font:10px var(--mono);color:#bed0d8}.stage-spec{text-align:right;line-height:1.6}.stage-spec b,.stage-clock b{color:#a0f2e1;font-weight:500}#mode-hint{text-align:right;font:11px var(--sans);color:#d3e0e4}
+#labels{z-index:1;pointer-events:none;overflow:hidden}.tag{position:absolute;top:0;left:0;display:none;padding:4px 6px 5px 8px;border:1px solid #526878;border-left:2px solid var(--tag,#8fcfc8);border-radius:4px;background:#0d1923eb;white-space:nowrap;box-shadow:0 2px 6px #0005;color:#edf6fa;font:10px var(--sans)}.tag strong{font-weight:650}.tag span{display:block;margin-top:2px;color:#acc1cd;font:9px var(--mono)}
+.records{min-height:80px;flex:1;overflow:auto;padding:0 12px;max-height:calc(100dvh - 320px)}.record{display:grid;grid-template-columns:7px 1fr auto;align-items:start;gap:7px;padding:8px 0;border-bottom:1px solid #23323e}.record:last-child{border-bottom:0}.record i{width:6px;height:6px;border-radius:2px;margin-top:5px;background:var(--tag)}.record strong{font-size:11px;font-weight:650}.record small{display:block;font:9px var(--mono);margin-top:3px;color:#9db0be}.record output{align-self:center;color:#a3f0e0;font:10px var(--mono);text-align:right}.record output.pending{color:var(--muted)}.empty{padding:13px 0;color:var(--muted);font-size:11px;line-height:1.5}.count{margin-left:auto;color:var(--muted);font:10px var(--mono)}
+.boat-box{padding:12px;border-top:1px solid var(--line);background:#121d27}.boat-title{justify-content:space-between}.boat-title strong{font-size:11px}.boat-title span{font:9px var(--mono);color:var(--aqua)}.boat-stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;margin:11px 0}.boat-stats div{display:grid;gap:4px}.boat-stats span{color:var(--muted);font-size:10px}.boat-stats output{font:10px var(--mono);color:#e5f2f6;min-width:0}.action{padding:7px 9px;border:1px solid #3b515d;border-radius:6px;background:#1a2a35;font-size:11px;white-space:nowrap}.action:hover:not(:disabled){background:#29434b;border-color:#6a9a9a}.boat-box button{width:100%}.action.primary{color:#a5fae8;border-color:#3c7166;background:#193936}
+.controls{display:grid;grid-template-columns:auto minmax(360px,1fr);gap:14px;align-items:center;padding:11px 12px;margin-bottom:14px}.control-buttons{gap:6px;flex-wrap:wrap}.control-buttons .action{min-height:33px}.setting-grid{display:grid;grid-template-columns:minmax(120px,1.05fr) repeat(3,minmax(78px,1fr));gap:11px}.setting{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 4px;min-width:0}.setting label{font-size:10px;color:#b3c4cf;white-space:nowrap}.setting output{font:9px var(--mono);color:#b9f4e8;white-space:nowrap}.setting select,.setting input{grid-column:1/-1;width:100%;margin:0;min-width:0}.setting input{height:22px;accent-color:#75e5d2}.select-wrap{gap:5px}.select-wrap select,.setting select{border:1px solid #3b515d;border-radius:6px;background:#182732;padding:5px;color:#e7f2f5;font-size:11px;min-height:27px}.select-wrap select{min-height:33px}
+.load-message{position:absolute;z-index:3;left:50%;top:50%;transform:translate(-50%,-50%);max-width:75%;padding:12px 16px;border:1px solid #516b77;border-radius:8px;background:#111d28;text-align:center;color:#d9eef2}.load-message[hidden]{display:none}
+@media(min-width:1200px){.workspace{grid-template-columns:190px minmax(0,1fr) 250px;gap:16px}.controls{gap:23px;padding:12px 15px}.setting-grid{gap:19px}}
+@media(max-width:1050px){#app{padding:0 13px}.workspace{grid-template-columns:144px minmax(0,1fr) 188px;gap:9px}.controls{gap:10px}.boat-stats output{font-size:9px}.palette{padding:8px}.material{gap:6px}.panel-heading{padding:0 10px}}
+@media(max-width:820px){#app{grid-template-rows:57px auto auto}.workspace{grid-template-columns:minmax(0,1fr) 180px;grid-template-rows:auto minmax(385px,55dvh)}.stage{grid-row:2;grid-column:1}.palette-panel{grid-column:1/-1}.palette-panel .panel-heading,.aside-hint{display:none}.palette{display:flex;overflow:auto}.material{flex:1 0 84px;grid-template-columns:18px 1fr;padding:5px}.swatch{width:17px;height:17px}.plank-swatch{height:10px}.controls{grid-template-columns:1fr}.records{max-height:290px}}
+@media(max-width:570px){#app{padding:0 8px}.workspace{display:flex;flex-direction:column;gap:8px;padding:8px 0}.stage{height:max(330px,52dvh)}.records{max-height:180px}.readout-panel .panel-heading{height:38px}.boat-box{display:grid;grid-template-columns:1fr 1fr;gap:7px}.boat-stats{margin:0}.boat-box button{grid-column:1/-1}.setting-grid{grid-template-columns:1fr 1fr}.stage-top,.stage-foot{left:8px;right:8px}.stage-spec{font-size:9px}.header-status{font-size:10px}}
+</style>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/","cannon-es":"https://cdn.jsdelivr.net/npm/cannon-es@0.20.0/dist/cannon-es.js"}}
+</script>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="identity">
+      <span class="insignia" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6v13h18V6M3 12c2.2 0 2.2-2 4.5-2s2.3 2 4.5 2 2.2-2 4.5-2 2.3 2 4.5 2M10 5l2-2 2 2"/></svg></span>
+      <h1>GPT-6.2 Sol</h1>
+    </div>
+    <div class="header-status"><span class="dot" id="run-dot"></span><span id="run-status">Initializing</span></div>
+  </header>
+  <main class="workspace">
+    <section class="panel palette-panel" aria-labelledby="palette-heading">
+      <div class="panel-heading"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5Zm9 5v9l-9 5-9-5V8m9 5v9"/></svg><h2 id="palette-heading">Objects</h2></div>
+      <div class="palette" id="palette" aria-label="Drop an object"></div>
+      <p class="aside-hint">Select an object, then click above the tank to drop it.</p>
+    </section>
+    <section class="stage" id="stage" aria-label="Interactive 3D buoyancy tank">
+      <div id="canvas-host"></div>
+      <div id="labels" aria-hidden="true"></div>
+      <div class="stage-top"><div class="views" aria-label="Camera view"><button data-camera="side" aria-pressed="true">Side</button><button data-camera="top" aria-pressed="false">Top</button><button data-camera="orbit" aria-pressed="false">Orbit</button></div><div class="stage-spec">3.0 × 1.5 × 1.2 m<br><b id="tank-liquid">Fresh water</b> · 0.80 m fill</div></div>
+      <div class="stage-foot"><div class="stage-clock">TIME <b id="sim-clock">00.0 s</b></div><div id="mode-hint">Drag an object to move it</div></div>
+      <div class="load-message" id="load-message" role="status">Loading the 3D tank…</div>
+    </section>
+    <section class="panel readout-panel" aria-labelledby="readout-heading">
+      <div class="panel-heading"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 18h18M4 14l4-5 4 4 6-8 2 2"/></svg><h2 id="readout-heading">Body readout</h2><span id="body-count" class="count">0</span></div>
+      <div class="records" id="records"><p class="empty" id="empty-records">Waiting for the first drop…</p></div>
+      <div class="boat-box">
+        <div class="boat-title"><strong>Steel boat</strong><span id="boat-status">AWAITING DROP</span></div>
+        <div class="boat-stats"><div><span>Draft</span><output id="draft">—</output></div><div><span>Freeboard</span><output id="freeboard">—</output></div><div><span>Weights</span><output id="weight-count">0</output></div></div>
+        <button class="action" id="add-weight" disabled>+ Add weight · 5 kg</button>
+      </div>
+    </section>
+  </main>
+  <section class="controls" aria-label="Simulation controls">
+    <div class="control-buttons">
+      <button class="action primary" id="pause"><span aria-hidden="true">Ⅱ</span> Pause</button>
+      <div class="select-wrap"><select id="speed" aria-label="Simulation speed"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option></select></div>
+      <button class="action" id="reset">Reset</button>
+      <button class="action" id="waves">Make waves</button>
+    </div>
+    <div class="setting-grid">
+      <div class="setting"><label for="liquid">Liquid</label><output id="liquid-density" for="liquid">1000 kg/m³</output><select id="liquid"><option value="fresh">Fresh water</option><option value="sea">Sea water</option><option value="oil">Oil</option></select></div>
+      <div class="setting"><label for="gravity">Gravity</label><output id="gravity-value" for="gravity">9.81 m/s²</output><input id="gravity" type="range" min="0.5" max="20" value="9.81" step="0.01"></div>
+      <div class="setting"><label for="density">Custom density</label><output id="density-value" for="density">720 kg/m³</output><input id="density" type="range" min="100" max="3000" value="720" step="1"></div>
+      <div class="setting"><label for="drag">Liquid drag</label><output id="drag-value" for="drag">1.00×</output><input id="drag" type="range" min="0.25" max="2.5" value="1" step="0.05"></div>
+    </div>
+  </section>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import * as CANNON from 'cannon-es';
+
+const $ = id => document.getElementById(id);
+const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+const formatDensity = density => `${density} kg/m³`;
+const HALF_X = 1.5, HALF_Z = 0.75, RIM = 1.2, LEVEL = 0.8;
+const STEP = 1 / 120, MAX_STEPS = 12;
+const LIQUIDS = {
+  fresh: {name:'Fresh water', density:1000, drag:1, surface:0x64cddd, sides:0x369fc5, line:0x96ecf5},
+  sea: {name:'Sea water', density:1025, drag:1.14, surface:0x55cfac, sides:0x279f88, line:0x93f1cb},
+  oil: {name:'Oil', density:880, drag:2.18, surface:0xe3ad56, sides:0xc07829, line:0xffd581}
+};
+const MATERIALS = {
+  cork: {name:'Cork', density:240, color:'#d9a778', swatch:'radial-gradient(circle at 22% 29%,#69452c 10%,transparent 15%),radial-gradient(circle at 72% 60%,#865634 12%,transparent 17%),#c78d59'},
+  pine: {name:'Pine', density:500, color:'#e3b576', swatch:'repeating-linear-gradient(78deg,#9f6c45 0 1px,#d6a36d 2px 5px,#e2b47f 6px 8px)'},
+  ice: {name:'Ice', density:917, color:'#a6e0f6', swatch:'linear-gradient(140deg,#e9fbff,#82b7d3 45%,#c4edfc 56%,#5182a1)'},
+  aluminium: {name:'Aluminium', density:2700, color:'#beced8', swatch:'repeating-linear-gradient(0deg,#a0aeb9 0 1px,#d1dbe1 2px 3px)'},
+  steel: {name:'Steel', density:7850, color:'#96a9b7', swatch:'linear-gradient(135deg,#9cadb9,#344452 47%,#536d83)'},
+  custom: {name:'Custom', color:'#c0afff', swatch:'linear-gradient(135deg,#d3beff,#7357a9 80%)'},
+  plank: {name:'Pine plank', density:500, color:'#e3b576'},
+  boat: {name:'Steel boat', density:7850, color:'#93dfd6'},
+  weight: {name:'Steel weight', density:7850, color:'#adc0cb'}
+};
+MATERIALS.plank.swatch = MATERIALS.pine.swatch;
+const settings = {liquid:'fresh', gravity:9.81, customDensity:720, liquidDrag:1, speed:1, camera:'side', paused:false, selectedObject:null};
+const sequence = [
+  {tick:120, type:'cork', x:-1.13, z:.26}, {tick:240, type:'pine', x:-.66, z:.28},
+  {tick:360, type:'ice', x:-.17, z:.31}, {tick:480, type:'aluminium', x:.39, z:.34},
+  {tick:600, type:'steel', x:1.05, z:.27}, {tick:840, type:'plank', x:-.75, z:-.30},
+  {tick:1080, type:'boat', x:.68, z:-.28}
+];
+for (const type of ['cork','pine','ice','aluminium','steel','custom','plank']) {
+  const material = MATERIALS[type];
+  const button = document.createElement('button');
+  button.className = 'material';
+  button.dataset.object = type;
+  button.setAttribute('aria-pressed','false');
+  button.innerHTML = `<span class="swatch${type === 'plank' ? ' plank-swatch' : ''}" style="--swatch:${material.swatch}" aria-hidden="true"></span><span><strong>${material.name}</strong><small>${formatDensity(material.density ?? settings.customDensity)}</small></span>`;
+  $('palette').append(button);
+}
+
+const scene = new THREE.Scene();
+scene.fog = new THREE.FogExp2(0x182b36,.069);
+const renderer = new THREE.WebGLRenderer({alpha:true, antialias:true});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio,1.8));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.18;
+renderer.domElement.setAttribute('aria-label','Buoyancy tank. Drag objects to move them. In Orbit view, drag the background to rotate.');
+renderer.domElement.tabIndex = 0;
+$('canvas-host').append(renderer.domElement);
+const pmrem = new THREE.PMREMGenerator(renderer);
+const room = new RoomEnvironment();
+scene.environment = pmrem.fromScene(room,.05).texture;
+room.dispose();
+pmrem.dispose();
+
+const camera = new THREE.OrthographicCamera(-2,2,1.4,-1.4,.025,45);
+const focus = new THREE.Vector3(0,.66,0);
+const controls = new OrbitControls(camera,renderer.domElement);
+controls.enablePan = false;
+controls.enableDamping = true;
+controls.dampingFactor = .12;
+controls.minZoom = .65;
+controls.maxZoom = 2.2;
+controls.minPolarAngle = .12;
+controls.maxPolarAngle = Math.PI * .495;
+
+const key = new THREE.DirectionalLight(0xe0f5ff,2.65);
+key.position.set(-3.4,5.8,3.1);
+key.target.position.set(0,.28,0);
+key.castShadow = true;
+key.shadow.mapSize.set(2048,2048);
+Object.assign(key.shadow.camera,{left:-3.4,right:3.4,top:3,bottom:-3,near:.2,far:12});
+key.shadow.normalBias = .018;
+key.shadow.bias = -.0003;
+scene.add(key,key.target,new THREE.HemisphereLight(0xa8e0f7,0x31505b,1.28));
+const rimLight = new THREE.DirectionalLight(0x77d3df,1.65);
+rimLight.position.set(2.5,3,-4);
+scene.add(rimLight);
+
+function boxMesh(x,y,z,material,parent=scene) {
+  const mesh = new THREE.Mesh(new THREE.BoxGeometry(x,y,z),material);
+  parent.add(mesh);
+  return mesh;
+}
+function standard(color,roughness,metalness=0) {
+  return new THREE.MeshStandardMaterial({color,roughness,metalness});
+}
+function line(points,color,opacity=1,parent=scene) {
+  const geometry = new THREE.BufferGeometry().setFromPoints(points.map(point => new THREE.Vector3(...point)));
+  const mesh = new THREE.Line(geometry,new THREE.LineBasicMaterial({color,transparent:opacity<1,opacity,depthWrite:false}));
+  parent.add(mesh);
+  return mesh;
+}
+
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(42,42),standard(0x182a36,.96));
+ground.rotation.x = -Math.PI/2;
+ground.position.y = -.36;
+ground.receiveShadow = true;
+scene.add(ground);
+const grid = new THREE.GridHelper(21,42,0x2b4958,0x25404e);
+grid.position.y = -.357;
+grid.material.transparent = true;
+grid.material.opacity = .46;
+scene.add(grid);
+const pedestal = boxMesh(3.50,.25,1.92,standard(0x253744,.75,.28));
+pedestal.position.y = -.205;
+pedestal.castShadow = pedestal.receiveShadow = true;
+const plinthTop = boxMesh(3.38,.076,1.81,standard(0x405763,.60,.35));
+plinthTop.position.y = -.061;
+plinthTop.receiveShadow = true;
+const tankFloor = boxMesh(3.05,.025,1.55,standard(0x668891,.55,.22));
+tankFloor.position.y = -.0125;
+tankFloor.receiveShadow = true;
+const deckLine = line([[-1.57,-.099,.965],[1.57,-.099,.965]],0x58878b,.85);
+deckLine.renderOrder = 1;
+const boltMaterial = standard(0x8398a1,.38,.76);
+for (const x of [-1.55,1.55]) for (const z of [-.82,.82]) {
+  const bolt = new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,.009,6),boltMaterial);
+  bolt.position.set(x,-.021,z);
+  scene.add(bolt);
+}
+const floorGuide = new THREE.LineBasicMaterial({color:0xa9c4c8,transparent:true,opacity:.20,depthWrite:false});
+const guidePoints = [];
+for (let i=-6;i<=6;i++) guidePoints.push(i*.23,.002,-.70,i*.23,.002,.70);
+for (let i=-3;i<=3;i++) guidePoints.push(-1.45,.002,i*.23,1.45,.002,i*.23);
+const guideGeometry = new THREE.BufferGeometry();
+guideGeometry.setAttribute('position',new THREE.Float32BufferAttribute(guidePoints,3));
+scene.add(new THREE.LineSegments(guideGeometry,floorGuide));
+
+const glass = new THREE.MeshPhysicalMaterial({color:0x9edce8,metalness:.12,roughness:.14,transparent:true,opacity:.16,clearcoat:1,clearcoatRoughness:.11,depthWrite:false,side:THREE.DoubleSide});
+const verticalEdges = standard(0x4c818b,.28,.46);
+const lipMaterial = standard(0x70a4ac,.31,.48);
+const panels = [];
+const wallDefinitions = [
+  {length:3, x:0, z:HALF_Z, nx:0,nz:1, rotation:0},
+  {length:3, x:0, z:-HALF_Z, nx:0,nz:-1, rotation:0},
+  {length:1.5, x:HALF_X, z:0, nx:1,nz:0, rotation:Math.PI/2},
+  {length:1.5, x:-HALF_X, z:0, nx:-1,nz:0, rotation:Math.PI/2}
+];
+for (const wall of wallDefinitions) {
+  const panel = new THREE.Mesh(new THREE.PlaneGeometry(wall.length,RIM),glass);
+  panel.position.set(wall.x + wall.nx*.008,RIM/2,wall.z + wall.nz*.008);
+  panel.rotation.y = wall.rotation;
+  scene.add(panel);
+  panels.push(panel);
+  for (const y of [.012,RIM]) {
+    const rail = boxMesh(wall.length+.022,.013,.019,lipMaterial);
+    rail.position.set(wall.x,y,wall.z);
+    rail.rotation.y = wall.rotation;
+  }
+}
+for (const x of [-HALF_X,HALF_X]) for (const z of [-HALF_Z,HALF_Z]) {
+  const edge = boxMesh(.015,RIM,.015,verticalEdges);
+  edge.position.set(x,RIM/2,z);
+}
+const gauge = [];
+for (let i=1;i<=12;i++) {
+  const y = i/10;
+  const length = i%2 ? .023 : .047;
+  gauge.push(-1.42,y,.762,-1.42+length,y,.762);
+}
+const gaugeGeo = new THREE.BufferGeometry();
+gaugeGeo.setAttribute('position',new THREE.Float32BufferAttribute(gauge,3));
+const gaugeMesh = new THREE.LineSegments(gaugeGeo,new THREE.LineBasicMaterial({color:0x98c6ce,transparent:true,opacity:.68,depthWrite:false}));
+gaugeMesh.renderOrder = 10;
+scene.add(gaugeMesh);
+
+const waterMaterial = new THREE.MeshPhysicalMaterial({color:0x64cddd,roughness:.24,metalness:.15,transparent:true,opacity:.35,clearcoat:.9,clearcoatRoughness:.12,side:THREE.DoubleSide,depthWrite:false});
+const waterSideMaterial = new THREE.MeshPhysicalMaterial({color:0x369fc5,roughness:.40,metalness:.03,transparent:true,opacity:.24,side:THREE.DoubleSide,depthWrite:false});
+const waterlineMaterial = new THREE.LineBasicMaterial({color:0x96ecf5,transparent:true,opacity:.86,depthWrite:false});
+const waterGeometry = new THREE.PlaneGeometry(2*HALF_X,2*HALF_Z,68,34);
+waterGeometry.rotateX(-Math.PI/2);
+const waterSurface = new THREE.Mesh(waterGeometry,waterMaterial);
+waterSurface.renderOrder = 5;
+scene.add(waterSurface);
+const waterWalls = [];
+for (const wall of wallDefinitions) {
+  const divisions = wall.rotation ? 34 : 68;
+  const coordinates = [];
+  const indices = [];
+  const linePoints = [];
+  for (let i=0;i<=divisions;i++) {
+    const along = (i/divisions-.5)*wall.length;
+    const x = wall.x + (wall.rotation ? 0 : along);
+    const z = wall.z + (wall.rotation ? along : 0);
+    coordinates.push(x,.002,z,x,LEVEL,z);
+    linePoints.push(x,LEVEL,z);
+    if (i) { const a=2*(i-1); indices.push(a,a+1,a+2,a+1,a+3,a+2); }
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position',new THREE.Float32BufferAttribute(coordinates,3));
+  geo.setIndex(indices);
+  geo.computeVertexNormals();
+  const mesh = new THREE.Mesh(geo,waterSideMaterial);
+  const edgeGeo = new THREE.BufferGeometry();
+  edgeGeo.setAttribute('position',new THREE.Float32BufferAttribute(linePoints,3));
+  const edge = new THREE.Line(edgeGeo,waterlineMaterial);
+  edge.renderOrder = 9;
+  scene.add(mesh,edge);
+  waterWalls.push({mesh,edge});
+}
+const paddle = new THREE.Group();
+paddle.position.set(-1.423,.88,0);
+scene.add(paddle);
+const paddleBlade = boxMesh(.025,.37,.36,standard(0x5c9da5,.32,.43),paddle);
+paddleBlade.position.y = -.03;
+const paddleStem = boxMesh(.025,.18,.033,lipMaterial,paddle);
+paddleStem.position.y = .235;
+paddleBlade.castShadow = true;
+
+function hash(n) {
+  const value = Math.sin(n * 127.1 + 311.7) * 43758.5453;
+  return value - Math.floor(value);
+}
+function makeTexture(type) {
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 128;
+  const ctx = canvas.getContext('2d');
+  const image = ctx.createImageData(128,128);
+  for (let y=0;y<128;y++) for (let x=0;x<128;x++) {
+    const index = (y*128+x)*4;
+    const noise = hash(index*.19)-.5;
+    let rgb;
+    if (type==='pine') {
+      const grain = Math.sin(x*.61 + Math.sin(y*.035+x*.07)*1.8) + .70*Math.sin(x*1.7+Math.sin(y*.079)*.61);
+      const shade = grain*12 + noise*13;
+      rgb = [185+shade,128+shade,76+shade*.8];
+    } else if (type==='cork') {
+      const scale = 6;
+      const cell = Math.floor(x/scale)+29*Math.floor(y/scale);
+      const speckle = hash(cell)*31 + noise*31 - (noise < -.40 ? 37 : 0);
+      rgb = [153+speckle,99+speckle,58+speckle*.75];
+    } else {
+      const grain = (hash(y*.35)-.5)*32 + noise*8 + 9*Math.sin(y*.22);
+      rgb = [162+grain,171+grain,177+grain];
+    }
+    for (let channel=0;channel<3;channel++) image.data[index+channel]=rgb[channel];
+    image.data[index+3]=255;
+  }
+  ctx.putImageData(image,0,0);
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.anisotropy = Math.min(8,renderer.capabilities.getMaxAnisotropy());
+  return texture;
+}
+const corkMap=makeTexture('cork'), pineMap=makeTexture('pine'), metalMap=makeTexture('aluminium');
+const looks = {
+  cork:new THREE.MeshStandardMaterial({map:corkMap,roughness:.89}),
+  pine:new THREE.MeshStandardMaterial({map:pineMap,roughness:.60}),
+  ice:new THREE.MeshPhysicalMaterial({color:0xa0def4,transparent:true,opacity:.72,roughness:.19,metalness:.08,clearcoat:1,clearcoatRoughness:.15,depthWrite:false}),
+  aluminium:new THREE.MeshStandardMaterial({map:metalMap,roughness:.35,metalness:.78}),
+  steel:new THREE.MeshStandardMaterial({map:metalMap,color:0x657483,roughness:.42,metalness:.75}),
+  custom:standard(0x9371d4,.35,.28),
+  boat:standard(0x476975,.40,.70),
+  weight:standard(0x48535f,.43,.77)
+};
+looks.plank = looks.pine;
+const boatTrim = standard(0xa3c7cd,.28,.70);
+const boatStripe = standard(0x6bcdbc,.43,.38);
+const hullWaterMaterial = new THREE.MeshPhysicalMaterial({color:0x51b4cc,transparent:true,opacity:.53,roughness:.29,metalness:.1,depthWrite:false,side:THREE.DoubleSide});
+
+const world = new CANNON.World({gravity:new CANNON.Vec3(0,-settings.gravity,0),allowSleep:false});
+world.broadphase = new CANNON.SAPBroadphase(world);
+world.solver.iterations = 20;
+world.solver.tolerance = .0002;
+world.defaultContactMaterial.friction = .42;
+world.defaultContactMaterial.restitution = .06;
+world.defaultContactMaterial.contactEquationStiffness = 1e8;
+world.defaultContactMaterial.contactEquationRelaxation = 3;
+
+function collider(body,dimensions,offset=[0,0,0]) {
+  body.addShape(new CANNON.Box(new CANNON.Vec3(...dimensions.map(size=>size/2))),new CANNON.Vec3(...offset));
+}
+function boundary(dimensions,position) {
+  const body = new CANNON.Body({mass:0,position:new CANNON.Vec3(...position)});
+  collider(body,dimensions);
+  world.addBody(body);
+}
+boundary([3.18,.12,1.68],[0,-.06,0]);
+for (const side of [-1,1]) {
+  boundary([.075,RIM,1.67],[side*(HALF_X+.0375),RIM/2,0]);
+  boundary([3.15,RIM,.075],[0,RIM/2,side*(HALF_Z+.0375)]);
+}
+
+let objects = [];
+let boat = null;
+let ripples = [];
+let waveStarts = [];
+let tick = 0;
+let sequenceIndex = 0;
+let nextId = 1;
+let queuedWeights = 0;
+let nextWeightTick = 0;
+let simulationTime = 0;
+let accumulator = 0;
+let drag = null;
+let press = null;
+
+// Distances and velocities are in SI units. Both drawing and hydrostatics sample this surface.
+function surfaceHeight(x,z,time=simulationTime) {
+  let height = LEVEL + .0014*Math.sin(4.4*x+2.1*z-2.1*time) + .0010*Math.sin(6.4*z-2.7*x+1.55*time);
+  for (const start of waveStarts) {
+    const age=time-start;
+    for (let leg=0;leg<3;leg++) {
+      const travel=leg*3+(leg%2 ? 1.5-x : x+1.5);
+      const local=age-travel/1.25;
+      if (local<=0 || local>=3.1) continue;
+      const envelope=Math.sin(Math.PI*local/3.1)**2;
+      height += .055*(.55**leg)*envelope*Math.sin(7.3*local)*Math.exp(-.075*travel)*Math.cos(1.0*z);
+    }
+  }
+  for (const ripple of ripples) {
+    const age=time-ripple.time;
+    const distance=Math.hypot(x-ripple.x,z-ripple.z);
+    const fromFront=distance-age*.92;
+    if (Math.abs(fromFront)>.37) continue;
+    const envelope=Math.exp(-((fromFront/.145)**2) - age*1.22 - distance*.65)*Math.min(1,age*12);
+    height += ripple.amplitude*envelope*Math.cos(24*fromFront);
+  }
+  return height;
+}
+function waterVelocity(x,y,z) {
+  let velocity = 0;
+  const depth = Math.max(0,LEVEL-y);
+  if (!waveStarts.length || depth>.49) return 0;
+  for (const start of waveStarts) {
+    const age = simulationTime-start;
+    for (let leg=0;leg<3;leg++) {
+      const travel=leg*3+(leg%2 ? 1.5-x : x+1.5);
+      const local=age-travel/1.25;
+      if (local<=0 || local>=3.1) continue;
+      const envelope=Math.sin(Math.PI*local/3.1)**2;
+      velocity += (leg%2?-1:1)*(.55**leg)*envelope*(.22*Math.sin(7.3*local)+.043)*Math.exp(-.075*travel)*Math.cos(z);
+    }
+  }
+  return velocity*Math.exp(-7*depth)*(1-depth/.49);
+}
+
+// Clip each oriented box cell against the tangent plane of the nearby water surface.
+// Tetrahedra from a point on the plane integrate the clipped faces. The cut face has zero moment about that origin.
+const faces = [[0,3,2,1],[4,5,6,7],[0,4,7,3],[1,2,6,5],[0,1,5,4],[3,7,6,2]];
+const corners = [ [-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1],[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1] ];
+const samplePoints = corners.map(()=>new CANNON.Vec3());
+const sampleHeights = new Float64Array(8);
+const rotatedCenter = new CANNON.Vec3();
+const facePolygon = [];
+const intersections = Array.from({length:8},()=>new CANNON.Vec3());
+function cell(dimensions,offset=[0,0,0]) {
+  return {
+    volume:dimensions.reduce((product,size)=>product*size,1),
+    center:new CANNON.Vec3(...offset),
+    corners:corners.map(sign=>new CANNON.Vec3(...dimensions.map((size,index)=>offset[index]+sign[index]*size*.5)))
+  };
+}
+function subdivide(dimensions,axis,pieces) {
+  const sizes = dimensions.slice();
+  sizes[axis] /= pieces;
+  return Array.from({length:pieces},(_,index)=>{
+    const offset=[0,0,0];
+    offset[axis]=sizes[axis]*(index-(pieces-1)/2);
+    return cell(sizes,offset);
+  });
+}
+function submerged(body,cells,result) {
+  let volume=0, mx=0, my=0, mz=0;
+  for (const part of cells) {
+    body.quaternion.vmult(part.center,rotatedCenter);
+    const x=body.position.x+rotatedCenter.x;
+    const z=body.position.z+rotatedCenter.z;
+    const height=surfaceHeight(x,z)-body.position.y;
+    const sample=.017;
+    const dx=(surfaceHeight(x+sample,z)-surfaceHeight(x-sample,z))/(2*sample);
+    const dz=(surfaceHeight(x,z+sample)-surfaceHeight(x,z-sample))/(2*sample);
+    let inside=0;
+    for (let i=0;i<8;i++) {
+      const point=samplePoints[i];
+      body.quaternion.vmult(part.corners[i],point);
+      const distance=point.y-height-(point.x-rotatedCenter.x)*dx-(point.z-rotatedCenter.z)*dz;
+      sampleHeights[i]=distance;
+      if (distance<=0) inside++;
+    }
+    if (!inside) continue;
+    if (inside===8) {
+      volume+=part.volume;
+      mx+=part.volume*rotatedCenter.x;
+      my+=part.volume*rotatedCenter.y;
+      mz+=part.volume*rotatedCenter.z;
+      continue;
+    }
+    const ox=rotatedCenter.x, oy=height, oz=rotatedCenter.z;
+    for (const face of faces) {
+      facePolygon.length=0;
+      let used=0;
+      for (let i=0;i<4;i++) {
+        const a=face[i], b=face[(i+1)%4];
+        const da=sampleHeights[a], db=sampleHeights[b];
+        if (da<=0) facePolygon.push(samplePoints[a]);
+        if ((da<=0)!==(db<=0)) {
+          const point=intersections[used++];
+          samplePoints[a].lerp(samplePoints[b],da/(da-db),point);
+          facePolygon.push(point);
+        }
+      }
+      if (facePolygon.length<3) continue;
+      const a=facePolygon[0];
+      const ax=a.x-ox, ay=a.y-oy, az=a.z-oz;
+      for (let i=1;i<facePolygon.length-1;i++) {
+        const b=facePolygon[i], c=facePolygon[i+1];
+        const bx=b.x-ox, by=b.y-oy, bz=b.z-oz;
+        const cx=c.x-ox, cy=c.y-oy, cz=c.z-oz;
+        const v=(ax*(by*cz-bz*cy)+ay*(bz*cx-bx*cz)+az*(bx*cy-by*cx))/6;
+        volume+=v;
+        mx+=v*(ox+a.x+b.x+c.x)*.25;
+        my+=v*(oy+a.y+b.y+c.y)*.25;
+        mz+=v*(oz+a.z+b.z+c.z)*.25;
+      }
+    }
+  }
+  result.volume=Math.max(0,volume);
+  if (volume>1e-10) result.center.set(mx/volume,my/volume,mz/volume);
+  else result.center.setZero();
+  return result;
+}
+
+function attachRecord(entry) {
+  const tag = document.createElement('div');
+  tag.className='tag';
+  tag.style.setProperty('--tag',entry.color);
+  tag.innerHTML=`<strong>${entry.name}</strong><span></span>`;
+  entry.tagLabel=tag.lastElementChild;
+  entry.tag=tag;
+  $('labels').append(tag);
+  if (entry.type==='boat' || entry.type==='weight') return;
+  const row=document.createElement('div');
+  row.className='record';
+  row.style.setProperty('--tag',entry.color);
+  row.innerHTML=`<i aria-hidden="true"></i><div><strong>${entry.name}</strong><small>${formatDensity(entry.density)}</small></div><output></output>`;
+  entry.row=row;
+  entry.value=row.lastElementChild;
+  $('records').append(row);
+}
+
+function register(type,body,mesh,cells,volume,radius) {
+  const material=MATERIALS[type];
+  const entry={id:`body-${nextId++}`,type,name:material.name,color:material.color,density:material.density??settings.customDensity,
+    body,mesh,cells,volume,radius,measurement:{volume:0,center:new CANNON.Vec3()},fraction:0,
+    state:'sinking',quiet:0,settled:false,lastSplash:-10,wet:false};
+  mesh.userData.entry=entry;
+  mesh.position.copy(body.position);
+  mesh.quaternion.copy(body.quaternion);
+  world.addBody(body);
+  objects.push(entry);
+  attachRecord(entry);
+  return entry;
+}
+function newBody(mass,position) {
+  return new CANNON.Body({mass,position:new CANNON.Vec3(...position),linearDamping:.019,angularDamping:.032});
+}
+function spawnSolid(type,x,z,position=null,orientation=null) {
+  const dims=type==='plank' ? [.20,1,.10] : type==='weight' ? [.15,.045,5/(7850*.15*.045)] : [.20,.20,.20];
+  const volume=dims.reduce((product,size)=>product*size,1);
+  const density=MATERIALS[type].density??settings.customDensity;
+  const body=newBody(density*volume,position??[x,type==='plank'?1.64:1.47,z]);
+  collider(body,dims);
+  if (orientation) body.quaternion.copy(orientation);
+  else if (type==='plank') {
+    body.quaternion.setFromEuler(.065,0,.018,'XYZ');
+    body.angularVelocity.set(.025,0,.004);
+  } else {
+    const angles=type==='ice' ? [.02,.38,.015] : [.096,(nextId%7)*.19,.12];
+    body.quaternion.setFromEuler(...angles,'XYZ');
+  }
+  const mesh=boxMesh(...dims,looks[type]);
+  mesh.castShadow=mesh.receiveShadow=true;
+  if (type==='ice') mesh.renderOrder=4;
+  const cells=type==='plank'?subdivide(dims,1,5):[cell(dims)];
+  return register(type,body,mesh,cells,volume,Math.hypot(...dims)/2);
+}
+
+const HULL=[.60,.20,.40], HULL_MASS=10.5, HULL_WALL=.014;
+const hullRim=[[-.3,.1,-.2],[-.3,.1,.2],[.3,.1,-.2],[.3,.1,.2]].map(point=>new CANNON.Vec3(...point));
+function hullParts(thickness) {
+  return [
+    {size:[.60,thickness,.40],offset:[0,-.10+thickness/2,0]},
+    ...[-1,1].flatMap(sign=>[
+      {size:[thickness,.20-thickness,.40],offset:[sign*(.30-thickness/2),thickness/2,0]},
+      {size:[.60-2*thickness,.20-thickness,thickness],offset:[0,thickness/2,sign*(.20-thickness/2)]}
+    ])
+  ];
+}
+function physicalWallThickness() {
+  const outside=.60*.20*.40;
+  const steelVolume=HULL_MASS/MATERIALS.boat.density;
+  let lo=0,hi=.025;
+  for (let i=0;i<28;i++) {
+    const t=(lo+hi)/2;
+    const inside=(.60-2*t)*(.20-t)*(.40-2*t);
+    if (outside-inside<steelVolume) lo=t;
+    else hi=t;
+  }
+  return (lo+hi)/2;
+}
+function spawnBoat(x,z) {
+  const body=newBody(HULL_MASS,[x,surfaceHeight(x,z)+.104,z]);
+  body.velocity.y=-.055;
+  const mesh=new THREE.Group();
+  scene.add(mesh);
+  for (const part of hullParts(HULL_WALL)) {
+    collider(body,part.size,part.offset);
+    const shape=boxMesh(...part.size,looks.boat,mesh);
+    shape.position.set(...part.offset);
+    shape.castShadow=shape.receiveShadow=true;
+  }
+  for (const sign of [-1,1]) {
+    const trim=boxMesh(.603,.009,.019,boatTrim,mesh);
+    trim.position.set(0,.095,sign*.194);
+    const cap=boxMesh(.019,.009,.38,boatTrim,mesh);
+    cap.position.set(sign*.294,.095,0);
+    const stripe=boxMesh(.47,.014,.003,boatStripe,mesh);
+    stripe.position.set(0,.049,sign*.201);
+  }
+  const interiorWater = new THREE.Mesh(new THREE.PlaneGeometry(.57,.37),hullWaterMaterial);
+  interiorWater.rotation.x=-Math.PI/2;
+  interiorWater.renderOrder=4;
+  interiorWater.visible=false;
+  mesh.add(interiorWater);
+  boat=register('boat',body,mesh,subdivide(HULL,0,3),.048,.38);
+  boat.floodedCells=hullParts(physicalWallThickness()).map(part=>cell(part.size,part.offset));
+  boat.rim=hullRim;
+  boat.flooded=false;
+  boat.weights=0;
+  boat.draftCm=0;
+  boat.freeboardCm=0;
+  boat.interiorWater=interiorWater;
+  boat.floodTime=0;
+}
+
+const weightSites=[[0,0],[-.17,0],[.17,0],[0,-.113],[0,.113],[-.17,-.113],[.17,.113],[-.17,.113],[.17,-.113]];
+const tempPoint=new CANNON.Vec3();
+const tempOffset=new CANNON.Vec3();
+const force=new CANNON.Vec3();
+const zero=new CANNON.Vec3();
+const hullBottom=new CANNON.Vec3(0,-.10,0);
+function addWeight() {
+  const site=weightSites[boat.weights%weightSites.length];
+  tempOffset.set(site[0],.265,site[1]);
+  boat.body.pointToWorldFrame(tempOffset,tempPoint);
+  const weight=spawnSolid('weight',0,0,[tempPoint.x,tempPoint.y,tempPoint.z],boat.body.quaternion);
+  weight.body.velocity.copy(boat.body.velocity);
+  weight.body.velocity.y-=.10;
+  boat.weights++;
+}
+function boatGeometry(entry,checkFlooding) {
+  const body=entry.body;
+  body.pointToWorldFrame(hullBottom,tempPoint);
+  entry.draftCm=Math.max(0,(surfaceHeight(tempPoint.x,tempPoint.z)-tempPoint.y)*100);
+  let freeboard=Infinity;
+  for (const rimPoint of entry.rim) {
+    body.pointToWorldFrame(rimPoint,tempPoint);
+    freeboard=Math.min(freeboard,tempPoint.y-surfaceHeight(tempPoint.x,tempPoint.z));
+  }
+  entry.freeboardCm=freeboard*100;
+  if (checkFlooding && !entry.flooded && freeboard<-.001) {
+    entry.flooded=true;
+    entry.floodTime=simulationTime;
+    entry.quiet=0;
+    entry.settled=false;
+    addRipple(body.position.x,body.position.z,.035);
+    queuedWeights=0;
+  }
+}
+function addRipple(x,z,amplitude) {
+  ripples.push({x,z,amplitude,time:simulationTime});
+  if (ripples.length>24) ripples.shift();
+}
+
+function fluidForces(entry) {
+  const {body,measurement}=entry;
+  if (entry.type==='boat') boatGeometry(entry,true);
+  submerged(body,entry.cells,measurement);
+  const fraction=clamp(measurement.volume/entry.volume,0,1);
+  if (fraction>.005 && !entry.wet && body.velocity.y<-.13 && simulationTime-entry.lastSplash>.45) {
+    const amplitude=clamp(.009+Math.abs(body.velocity.y)*.007+entry.volume*.17,.010,.039);
+    addRipple(body.position.x,body.position.z,amplitude);
+    entry.lastSplash=simulationTime;
+  }
+  if (fraction>.005) entry.wet=true;
+  if (fraction<.001) entry.wet=false;
+  if (fraction<=0) return;
+
+  // Once overtopped, water occupies the interior and only submerged steel displaces liquid.
+  if (entry.flooded) submerged(body,entry.floodedCells,measurement);
+  const liquid=LIQUIDS[settings.liquid];
+  force.set(0,liquid.density*settings.gravity*measurement.volume,0);
+  body.applyForce(force,measurement.center);
+  const wet=Math.min(1,fraction*2.25);
+  const area=entry.volume**(2/3);
+  const vx=body.velocity.x-waterVelocity(body.position.x,body.position.y,body.position.z);
+  const vy=body.velocity.y;
+  const vz=body.velocity.z;
+  const resistance=liquid.density*liquid.drag*settings.liquidDrag*area*wet*(1.28+.55*Math.hypot(vx,vy,vz));
+  const dragLimit=body.mass*.22/STEP;
+  const coefficient=Math.min(resistance,dragLimit);
+  force.set(-vx*coefficient,-vy*coefficient,-vz*coefficient);
+  body.applyForce(force,zero);
+  body.vectorToLocalFrame(body.angularVelocity,tempOffset);
+  const angular=wet*4.1*liquid.drag*settings.liquidDrag;
+  tempOffset.x*=-body.inertia.x*angular;
+  tempOffset.y*=-body.inertia.y*angular;
+  tempOffset.z*=-body.inertia.z*angular;
+  body.vectorToWorldFrame(tempOffset,tempPoint);
+  body.applyTorque(tempPoint);
+}
+
+function dragForce() {
+  if (!drag) return;
+  const body=drag.entry.body;
+  body.vectorToWorldFrame(drag.local,tempOffset);
+  body.angularVelocity.cross(tempOffset,tempPoint);
+  force.set(
+    (drag.target.x-body.position.x-tempOffset.x)*112-(body.velocity.x+tempPoint.x)*18,
+    (drag.target.y-body.position.y-tempOffset.y)*112-(body.velocity.y+tempPoint.y)*18+settings.gravity,
+    (drag.target.z-body.position.z-tempOffset.z)*112-(body.velocity.z+tempPoint.z)*18
+  );
+  const length=force.length();
+  force.scale(body.mass*Math.min(1,75/Math.max(length,1)),force);
+  body.applyForce(force,tempOffset);
+}
+
+function measure(entry) {
+  const {body,measurement}=entry;
+  submerged(body,entry.cells,measurement);
+  entry.fraction=clamp(measurement.volume/entry.volume,0,1);
+  body.updateAABB();
+  const nearFloor=body.aabb.lowerBound.y<.016 && Math.abs(body.velocity.y)<.12;
+  const canFloat=entry.type==='boat' ? !entry.flooded : entry.density<=LIQUIDS[settings.liquid].density;
+  entry.state=nearFloor?'bottom':canFloat && entry.fraction>.005?'floating':'sinking';
+  const quiet=drag?.entry!==entry && body.velocity.length()<.02;
+  entry.quiet=quiet?entry.quiet+1:0;
+  entry.settled=entry.quiet>=120;
+  if (entry.type==='boat') boatGeometry(entry,false);
+}
+
+function simulate() {
+  tick++;
+  simulationTime=tick*STEP;
+  ripples=ripples.filter(ripple=>simulationTime-ripple.time<4.4);
+  waveStarts=waveStarts.filter(start=>simulationTime-start<10.4);
+  if (sequenceIndex<sequence.length && tick===sequence[sequenceIndex].tick) {
+    const item=sequence[sequenceIndex++];
+    if (item.type==='boat') spawnBoat(item.x,item.z);
+    else spawnSolid(item.type,item.x,item.z);
+  }
+  if (queuedWeights && boat && !boat.flooded && tick>=nextWeightTick) {
+    addWeight();
+    queuedWeights--;
+    nextWeightTick=tick+51;
+  }
+  for (const entry of objects) fluidForces(entry);
+  dragForce();
+  world.step(STEP);
+  for (const entry of objects) measure(entry);
+}
+
+function rebuild() {
+  pointerEnd();
+  for (const entry of objects) {
+    world.removeBody(entry.body);
+    scene.remove(entry.mesh);
+    entry.mesh.traverse(child=>child.geometry?.dispose());
+    entry.tag.remove();
+    entry.row?.remove();
+  }
+  world.time=0;
+  world.stepnumber=0;
+  world.accumulator=0;
+  world.gravity.set(0,-settings.gravity,0);
+  objects=[];
+  boat=null;
+  ripples=[];
+  waveStarts=[];
+  tick=0;
+  sequenceIndex=0;
+  nextId=1;
+  queuedWeights=0;
+  nextWeightTick=0;
+  simulationTime=0;
+  accumulator=0;
+  const liquid=LIQUIDS[settings.liquid];
+  waterMaterial.color.setHex(liquid.surface);
+  waterSideMaterial.color.setHex(liquid.sides);
+  waterlineMaterial.color.setHex(liquid.line);
+  hullWaterMaterial.color.setHex(liquid.surface);
+  waterSideMaterial.opacity=settings.liquid==='oil'?.31:.24;
+  $('tank-liquid').textContent=liquid.name;
+  $('liquid-density').textContent=formatDensity(liquid.density);
+  lastSurfaceTick=-1;
+  updateReadout();
+}
+
+const pointer = new THREE.Vector2();
+const raycaster = new THREE.Raycaster();
+const dropPlane = new THREE.Plane(new THREE.Vector3(0,1,0),-1.47);
+const fallbackPlane = new THREE.Plane(new THREE.Vector3(0,0,1),0);
+const pointerHit = new THREE.Vector3();
+const offset3 = new THREE.Vector3();
+const normal3 = new THREE.Vector3();
+const ghost = new THREE.Mesh(new THREE.RingGeometry(.052,.065,36),new THREE.MeshBasicMaterial({color:0xb5fff0,transparent:true,opacity:.9,side:THREE.DoubleSide,depthWrite:false}));
+ghost.rotation.x=-Math.PI/2;
+ghost.renderOrder=11;
+ghost.visible=false;
+scene.add(ghost);
+
+function cameraMode(mode) {
+  settings.camera=mode;
+  camera.zoom=1;
+  camera.up.set(0,1,0);
+  if (mode==='top') {
+    camera.position.set(0,6,0);
+    camera.up.set(0,0,-1);
+  } else if (mode==='orbit') camera.position.set(3.25,2.8,5.6);
+  else camera.position.set(2.18,2.12,6.4);
+  controls.target.copy(focus);
+  if (mode==='orbit') controls.update();
+  else camera.lookAt(focus);
+  camera.updateMatrixWorld();
+  camera.updateProjectionMatrix();
+  for (const button of document.querySelectorAll('[data-camera]')) button.setAttribute('aria-pressed',String(button.dataset.camera===mode));
+  syncPointerUI();
+}
+function syncPointerUI() {
+  controls.enabled=settings.camera==='orbit' && !settings.selectedObject && !drag;
+  const host=$('canvas-host');
+  host.classList.toggle('placing',!!settings.selectedObject && !drag);
+  host.classList.toggle('dragging',!!drag);
+  host.classList.toggle('orbiting',controls.enabled);
+  $('mode-hint').textContent=drag ? (settings.camera==='top'?'Scroll to lift or lower':'Release to let go') : settings.selectedObject ? `Click to drop ${MATERIALS[settings.selectedObject].name.toLowerCase()} · Esc to cancel` : settings.camera==='orbit'?'Drag the background to orbit':'Drag an object to move it';
+}
+function selectObject(type) {
+  settings.selectedObject=type;
+  for (const button of document.querySelectorAll('[data-object]')) button.setAttribute('aria-pressed',String(button.dataset.object===type));
+  ghost.visible=false;
+  syncPointerUI();
+}
+function castPointer(event) {
+  const bounds=renderer.domElement.getBoundingClientRect();
+  pointer.set((event.clientX-bounds.left)/bounds.width*2-1,1-(event.clientY-bounds.top)/bounds.height*2);
+  raycaster.setFromCamera(pointer,camera);
+}
+function dropTarget() {
+  const hit=raycaster.ray.intersectPlane(dropPlane,pointerHit);
+  if (hit && Math.abs(hit.x)<HALF_X && Math.abs(hit.z)<HALF_Z) return true;
+  if (settings.camera==='top') return false;
+  const fallback=raycaster.ray.intersectPlane(fallbackPlane,pointerHit);
+  if (!fallback || Math.abs(fallback.x)>HALF_X || fallback.y<.66 || fallback.y>2.15) return false;
+  fallback.y=1.47;
+  return true;
+}
+function pointerDown(event) {
+  if (event.button!==0) return;
+  castPointer(event);
+  const canvas=renderer.domElement;
+  if (!settings.selectedObject) {
+    const hits=raycaster.intersectObjects(objects.map(entry=>entry.mesh),true);
+    const hit=hits.find(candidate=>candidate.object.visible);
+    if (hit) {
+      let root=hit.object;
+      while (root && !root.userData.entry) root=root.parent;
+      const entry=root.userData.entry;
+      const local=entry.body.pointToLocalFrame(new CANNON.Vec3(hit.point.x,hit.point.y,hit.point.z));
+      camera.getWorldDirection(normal3);
+      drag={entry,local,id:event.pointerId,target:hit.point.clone(),plane:new THREE.Plane().setFromNormalAndCoplanarPoint(normal3,hit.point)};
+      entry.quiet=0;
+      entry.settled=false;
+      canvas.setPointerCapture(event.pointerId);
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      syncPointerUI();
+      return;
+    }
+  }
+  if (settings.selectedObject) {
+    press={id:event.pointerId,x:event.clientX,y:event.clientY};
+    canvas.setPointerCapture(event.pointerId);
+  }
+}
+function pointerMove(event) {
+  castPointer(event);
+  if (drag?.id===event.pointerId) {
+    const hit=raycaster.ray.intersectPlane(drag.plane,pointerHit);
+    if (!hit) return;
+    drag.target.set(clamp(hit.x,-1.45,1.45),clamp(hit.y,.07,2.38),clamp(hit.z,-.71,.71));
+  } else if (settings.selectedObject) {
+    ghost.visible=dropTarget();
+    if (ghost.visible) ghost.position.set(clamp(pointerHit.x,-1.34,1.34),1.47,clamp(pointerHit.z,-.59,.59));
+  }
+}
+function pointerEnd(event) {
+  const id=event?.pointerId ?? drag?.id ?? press?.id;
+  if (drag && drag.id===id) drag=null;
+  if (press && press.id===id) {
+    if (event?.type==='pointerup' && settings.selectedObject && Math.hypot(event.clientX-press.x,event.clientY-press.y)<6) {
+      castPointer(event);
+      if (dropTarget()) spawnSolid(settings.selectedObject,clamp(pointerHit.x,-1.34,1.34),clamp(pointerHit.z,-.59,.59));
+    }
+    press=null;
+  }
+  if (id!==undefined && renderer.domElement.hasPointerCapture(id)) renderer.domElement.releasePointerCapture(id);
+  syncPointerUI();
+}
+const canvas=renderer.domElement;
+canvas.addEventListener('pointerdown',pointerDown,true);
+canvas.addEventListener('pointermove',pointerMove);
+for (const name of ['pointerup','pointercancel','lostpointercapture']) canvas.addEventListener(name,pointerEnd);
+canvas.addEventListener('pointerleave',()=>{ghost.visible=false;});
+canvas.addEventListener('wheel',event=>{
+  if (!drag || settings.camera!=='top') return;
+  offset3.set(0,clamp(drag.target.y-event.deltaY*.002,.07,2.38)-drag.target.y,0);
+  drag.target.add(offset3);
+  drag.plane.translate(offset3);
+  event.preventDefault();
+},{passive:false});
+
+function togglePause() {
+  settings.paused=!settings.paused;
+  accumulator=0;
+  updateReadout();
+}
+document.querySelectorAll('[data-object]').forEach(button=>button.addEventListener('click',()=>selectObject(settings.selectedObject===button.dataset.object?null:button.dataset.object)));
+document.querySelectorAll('[data-camera]').forEach(button=>button.addEventListener('click',()=>cameraMode(button.dataset.camera)));
+$('pause').addEventListener('click',togglePause);
+$('reset').addEventListener('click',rebuild);
+$('waves').addEventListener('click',()=>{
+  if (!waveStarts.length || simulationTime-waveStarts.at(-1)>.75) {
+    waveStarts.push(simulationTime);
+    if (waveStarts.length>6) waveStarts.shift();
+  }
+  updateReadout();
+});
+$('add-weight').addEventListener('click',()=>{
+  if (boat && !boat.flooded) queuedWeights++;
+  updateReadout();
+});
+$('speed').addEventListener('change',event=>{settings.speed=Number(event.target.value);});
+$('liquid').addEventListener('change',event=>{settings.liquid=event.target.value;rebuild();});
+$('gravity').addEventListener('input',event=>{
+  settings.gravity=Number(event.target.value);
+  world.gravity.set(0,-settings.gravity,0);
+  $('gravity-value').textContent=`${settings.gravity.toFixed(2)} m/s²`;
+});
+$('density').addEventListener('input',event=>{
+  settings.customDensity=Number(event.target.value);
+  $('density-value').textContent=formatDensity(settings.customDensity);
+  document.querySelector('[data-object="custom"] small').textContent=formatDensity(settings.customDensity);
+});
+$('drag').addEventListener('input',event=>{
+  settings.liquidDrag=Number(event.target.value);
+  $('drag-value').textContent=`${settings.liquidDrag.toFixed(2)}×`;
+});
+window.addEventListener('keydown',event=>{
+  if (event.code==='Escape' && settings.selectedObject) selectObject(null);
+  if (event.code!=='Space' || event.repeat || event.target.closest?.('button,input,select,textarea,[contenteditable]')) return;
+  event.preventDefault();
+  togglePause();
+});
+
+const stateText={sinking:'Sinking',floating:'Floating',bottom:'On the bottom'};
+function setText(element,text) {
+  if (element.textContent!==text) element.textContent=text;
+}
+function updateReadout() {
+  const currentTime=simulationTime.toFixed(1).padStart(4,'0');
+  setText($('sim-clock'),`${currentTime} s`);
+  setText($('run-status'),settings.paused?'Paused':'Simulation running');
+  $('run-dot').classList.toggle('paused',settings.paused);
+  setText($('pause'),settings.paused?'▶ Play':'Ⅱ Pause');
+  const count=objects.filter(entry=>entry.row).length;
+  setText($('body-count'),String(objects.length));
+  $('empty-records').hidden=count>0;
+  for (const entry of objects) {
+    const fraction=`${Math.round(entry.fraction*100)}% submerged`;
+    const state=stateText[entry.state];
+    setText(entry.tagLabel,`${formatDensity(entry.density)} · ${entry.settled?`${fraction} · ${state}`:'settling'}`);
+    if (!entry.row) continue;
+    setText(entry.value,entry.settled?`${Math.round(entry.fraction*100)}%`:'settling');
+    entry.value.classList.toggle('pending',!entry.settled);
+    setText(entry.row.querySelector('small'),entry.settled?`${formatDensity(entry.density)} · ${state}`:formatDensity(entry.density));
+  }
+  setText($('boat-status'),!boat?'AWAITING DROP':boat.flooded?(boat.state==='bottom'?'ON BOTTOM':'FLOODED'):boat.settled?'AFLOAT':'SETTLING');
+  setText($('draft'),boat?(boat.settled?`${boat.draftCm.toFixed(1)} cm`:'settling'):'—');
+  setText($('freeboard'),boat?(boat.settled?`${boat.freeboardCm.toFixed(1)} cm`:'settling'):'—');
+  setText($('weight-count'),String(boat?.weights??0));
+  $('add-weight').disabled=!boat || boat.flooded;
+  setText($('add-weight'),queuedWeights?`+ Add weight · ${queuedWeights} queued`:'+ Add weight · 5 kg');
+  $('waves').classList.toggle('primary',waveStarts.length>0);
+}
+
+let viewWidth=1,viewHeight=1;
+let lastSurfaceTick=-1;
+function resize() {
+  const bounds=$('stage').getBoundingClientRect();
+  viewWidth=Math.max(1,bounds.width-2);
+  viewHeight=Math.max(1,bounds.height-2);
+  const aspect=viewWidth/viewHeight;
+  const height=Math.max(2.28,3.97/aspect);
+  camera.left=-height*aspect/2;
+  camera.right=-camera.left;
+  camera.top=height/2;
+  camera.bottom=-camera.top;
+  camera.updateProjectionMatrix();
+  renderer.setSize(viewWidth,viewHeight,false);
+}
+new ResizeObserver(resize).observe($('stage'));
+function drawWater() {
+  if (lastSurfaceTick===tick) return;
+  lastSurfaceTick=tick;
+  const positions=waterGeometry.attributes.position;
+  for (let index=0;index<positions.count;index++) positions.setY(index,surfaceHeight(positions.getX(index),positions.getZ(index)));
+  positions.needsUpdate=true;
+  waterGeometry.computeVertexNormals();
+  for (const {mesh,edge} of waterWalls) {
+    const positions=mesh.geometry.attributes.position;
+    const points=edge.geometry.attributes.position;
+    for (let index=0;index<points.count;index++) {
+      const y=surfaceHeight(points.getX(index),points.getZ(index));
+      points.setY(index,y);
+      positions.setY(index*2+1,y);
+    }
+    positions.needsUpdate=points.needsUpdate=true;
+  }
+  const lastWave=waveStarts.at(-1);
+  const age=lastWave===undefined?Infinity:simulationTime-lastWave;
+  paddle.rotation.z=age<3.1?.30*Math.sin(7.3*age)*Math.sin(Math.PI*age/3.1)**2:0;
+}
+const projected=new THREE.Vector3();
+const occupied=[];
+function layOutTags() {
+  occupied.length=0;
+  for (const entry of objects) {
+    const anchor=entry.body.position;
+    projected.set(anchor.x,anchor.y+(entry.type==='plank'?.14:.10),anchor.z).project(camera);
+    const visible=Math.abs(projected.x)<1.05 && Math.abs(projected.y)<1.05 && Math.abs(projected.z)<1;
+    entry.tag.style.display=visible?'block':'none';
+    if (!visible) continue;
+    const width=entry.tag.offsetWidth,height=entry.tag.offsetHeight;
+    const px=(projected.x+1)*viewWidth*.5;
+    const py=(1-projected.y)*viewHeight*.5;
+    const x=clamp(px-width*.5,5,Math.max(5,viewWidth-width-5));
+    let y=clamp(py-height-10,48,Math.max(48,viewHeight-height-40));
+    for (let pass=0;pass<objects.length;pass++) {
+      const collision=occupied.find(box=>x<box.x+box.width+4 && x+width+4>box.x && y<box.y+box.height+3 && y+height+3>box.y);
+      if (!collision) break;
+      if (collision.y-height-4>=48) y=collision.y-height-4;
+      else y=collision.y+collision.height+4;
+    }
+    if (y+height>viewHeight-35) { entry.tag.style.display='none'; continue; }
+    occupied.push({x,y,width,height});
+    entry.tag.style.transform=`translate(${Math.round(x)}px,${Math.round(y)}px)`;
+  }
+}
+
+function draw() {
+  if (settings.camera==='orbit') controls.update();
+  camera.updateMatrixWorld();
+  drawWater();
+  for (let i=0;i<wallDefinitions.length;i++) {
+    const wall=wallDefinitions[i];
+    const front=(camera.position.x-wall.x)*wall.nx+(camera.position.z-wall.z)*wall.nz>0;
+    panels[i].renderOrder=front?8:1;
+    waterWalls[i].mesh.renderOrder=front?7:2;
+  }
+  for (const entry of objects) {
+    entry.mesh.position.copy(entry.body.position);
+    entry.mesh.quaternion.copy(entry.body.quaternion);
+    if (entry.flooded) {
+      entry.interiorWater.visible=entry.fraction>.03 && entry.fraction<.995;
+      entry.interiorWater.position.y=clamp(-.082+(simulationTime-entry.floodTime)*.26,-.082,.087);
+    }
+  }
+  renderer.render(scene,camera);
+  layOutTags();
+}
+
+window.tankState=()=>{
+  const liquid=LIQUIDS[settings.liquid];
+  return {
+    liquid:{name:liquid.name,density:liquid.density},
+    objects:objects.map(entry=>({id:entry.id,name:entry.name,density:entry.density,submergedFraction:entry.fraction,
+      state:entry.state,position:{x:entry.body.position.x,y:entry.body.position.y,z:entry.body.position.z},settled:entry.settled})),
+    boat:{draftCm:boat?.draftCm??0,freeboardCm:boat?.freeboardCm??0,weights:boat?.weights??0,sunk:boat?.flooded??false},
+    settings:{...settings,wavesActive:waveStarts.length>0}
+  };
+};
+
+let previous=performance.now();
+let readoutTime=-Infinity;
+function frame(now) {
+  const elapsed=Math.min(.1,(now-previous)/1000);
+  previous=now;
+  if (!settings.paused) {
+    accumulator+=elapsed*settings.speed;
+    let steps=0;
+    while (accumulator>=STEP && steps<MAX_STEPS) {
+      simulate();
+      accumulator-=STEP;
+      steps++;
+    }
+    if (steps===MAX_STEPS && accumulator>=STEP) accumulator%=STEP;
+  }
+  if (now-readoutTime>=85) { updateReadout(); readoutTime=now; }
+  draw();
+  requestAnimationFrame(frame);
+}
+resize();
+cameraMode('side');
+rebuild();
+$('load-message').hidden=true;
+requestAnimationFrame(frame);
+</script>
+<script>
+window.addEventListener('load',()=>{
+  if (!window.tankState) document.getElementById('load-message').textContent='The 3D tank needs WebGL and access to its CDN libraries.';
+});
+</script>
+</body>
+</html>

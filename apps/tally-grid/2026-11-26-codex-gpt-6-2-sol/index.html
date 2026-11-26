@@ -1,0 +1,1122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+<title>GPT-6.2 Sol</title>
+<style>
+  :root {
+    font-family: "Segoe UI", system-ui, sans-serif;
+    color: #252d31;
+    background: #f5f3ed;
+    font-synthesis: none;
+    --line: #dcdfd9;
+    --muted: #515b5c;
+    --green: #18584b;
+    --focus: #126555;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; }
+  header { background: #fcfbf7; border-bottom: 1px solid #dedfd6; }
+  .header-inner, main { width: min(100% - 64px, 1320px); margin-inline: auto; }
+  .header-inner { min-height: 76px; display: flex; align-items: center; gap: 13px; }
+  h1 { margin: 0; font-size: 25px; line-height: 1.15; font-weight: 700; letter-spacing: -.045em; }
+  .brand-mark {
+    width: 32px; height: 32px; border-radius: 8px; display: grid; place-items: center;
+    background: #214d42; color: #f6f6df; flex: none;
+  }
+  .brand-mark svg { width: 19px; height: 19px; }
+  main { padding-block: 27px 36px; min-width: 0; }
+  .workspace {
+    min-width: 0; background: #fff; border: 1px solid #d4d9d0; border-radius: 12px;
+    box-shadow: 0 3px 6px #31372a0b, 0 14px 28px #31372a08;
+  }
+  .toolbar {
+    display: flex; align-items: center; flex-wrap: wrap; gap: 8px 13px;
+    padding: 12px; border-radius: 12px 12px 0 0; background: #fcfbf7;
+  }
+  .tool-group { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; }
+  .tool-group + .tool-group { padding-inline-start: 12px; border-inline-start: 1px solid #dddfd5; }
+  .format-group { margin-inline-start: auto; gap: 9px; }
+  .format-group label { color: var(--muted); font-size: 12px; font-weight: 600; }
+  button, select, input { font: inherit; color: inherit; }
+  button, select {
+    min-height: 34px; font-size: 12px; font-weight: 600; background: #fff;
+    border: 1px solid #dde0d8; border-radius: 5px;
+  }
+  button {
+    display: inline-flex; align-items: center; gap: 5px; padding: 0 8px; white-space: nowrap;
+  }
+  button svg { width: 14px; height: 14px; flex: none; color: var(--green); }
+  button:not(:disabled), select:not(:disabled) { cursor: pointer; }
+  button:not(:disabled):hover, select:not(:disabled):hover { background: #eef4ee; border-color: #aabeb2; }
+  button:disabled, select:disabled { color: #757c77; background: #f1f1eb; }
+  button:disabled svg { color: inherit; }
+  select { padding: 0 8px; min-width: 84px; }
+  .formula-bar {
+    display: flex; align-items: stretch; gap: 8px; padding: 8px 12px; background: #f3f5ef;
+    border-block: 1px solid var(--line);
+  }
+  .name-box, .formula-field {
+    min-height: 34px; background: #fff; border: 1px solid #d7ded5; border-radius: 5px;
+  }
+  .name-box {
+    display: grid; place-items: center; min-width: 92px; padding-inline: 6px; color: #23483e;
+    font: 600 12px ui-monospace, Consolas, monospace;
+  }
+  .formula-field { display: flex; flex: 1; align-items: stretch; min-width: 0; }
+  .formula-symbol {
+    display: grid; place-items: center; width: 39px; flex: none; border-right: 1px solid #e3e7df;
+    color: var(--green); font: italic 600 17px Georgia, serif;
+  }
+  .formula-symbol::before { content: "\0192 x"; }
+  .formula-field input {
+    width: 100%; min-width: 0; border: 0; padding: 5px 10px; background: #fff;
+    border-radius: 0 4px 4px 0; font: 13px ui-monospace, Consolas, monospace;
+  }
+  .formula-field:has(input[data-editing="true"]) { border-color: #438673; box-shadow: 0 0 0 1px #438673; }
+  .grid {
+    overflow: auto; max-width: 100%; outline: none; scrollbar-color: #abbab0 #eef1eb;
+  }
+  table { width: 100%; min-width: 840px; table-layout: fixed; border-spacing: 0; background: #fff; }
+  col:first-child { width: 43px; }
+  th, td {
+    padding: 0 9px; overflow: hidden; text-overflow: ellipsis; white-space: pre;
+    border-right: 1px solid #e2e5de; border-bottom: 1px solid #e2e5de; height: 36px;
+  }
+  th:last-child, td:last-child { border-right: 0; }
+  th, .corner {
+    background: #edf0e8; color: #4d5854; text-align: center;
+    font: 600 12px ui-monospace, Consolas, monospace;
+  }
+  thead th, .corner { height: 29px; border-bottom-color: #d6ddd3; }
+  .corner { position: relative; }
+  .corner::after {
+    position: absolute; content: ""; width: 0; height: 0; bottom: 7px; right: 8px;
+    border-left: 7px solid transparent; border-bottom: 7px solid #8fa398;
+  }
+  td[role="gridcell"] { cursor: cell; font-size: 13px; font-variant-numeric: tabular-nums; background: #fff; }
+  td[data-kind="number"], td[data-kind="logical"] { text-align: right; }
+  td[data-kind="error"] { color: #9a3026; font-weight: 600; }
+  th[data-highlighted="true"] { background: #dcebe0; color: #194d40; }
+  td[data-in-selection="true"] { background: #e9f4ea; }
+  td[aria-selected="true"] { background: #def0e3; box-shadow: inset 0 0 0 2px #2e7663; }
+  .grid:focus-visible td[aria-selected="true"] { box-shadow: inset 0 0 0 3px #14614f; }
+  .grid:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+  button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+  .formula-field input:focus-visible { outline-offset: -2px; }
+  .sheet-footer {
+    min-height: 42px; padding: 10px 14px;
+    border-radius: 0 0 12px 12px; background: #fcfbf7; display: flex; justify-content: flex-end;
+    align-items: center;
+  }
+  .selection-summary {
+    color: #23483e; font-size: 12px; font-weight: 600;
+    font-variant-numeric: tabular-nums; overflow-wrap: anywhere;
+  }
+  @media (max-width: 1130px) {
+    .toolbar { gap: 6px; }
+    .tool-group + .tool-group { padding-inline-start: 6px; }
+  }
+  @media (max-width: 780px) {
+    .header-inner, main { width: calc(100% - 32px); }
+    .header-inner { min-height: 62px; }
+    main { padding-block: 16px 24px; }
+    .format-group { margin-inline-start: 0; }
+  }
+  @media (max-width: 480px) {
+    .header-inner, main { width: calc(100% - 24px); }
+    .toolbar { padding: 8px; gap: 6px 4px; }
+    .tool-group + .tool-group { padding-inline-start: 0; border-inline-start: 0; }
+    .tool-group.structure { flex-basis: 100%; }
+    button { padding-inline: 6px; }
+    button svg { width: 12px; height: 12px; }
+    .formula-bar { padding-inline: 8px; gap: 6px; }
+    .name-box { min-width: 75px; }
+    .sheet-footer { justify-content: flex-start; }
+  }
+</style>
+</head>
+<body>
+<header data-testid="app-header">
+  <div class="header-inner">
+    <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="3.5" y="3.5" width="17" height="17" rx="2"/><path d="M4 9h16M4 14.5h16M9 4v16M14.5 4v16"/><path fill="currentColor" stroke="none" d="M9 9h5.5v5.5H9z"/></svg></span>
+    <h1>GPT-6.2 Sol</h1>
+  </div>
+</header>
+<main>
+  <div class="workspace">
+    <div class="toolbar" data-testid="toolbar">
+      <div class="tool-group">
+        <button type="button" data-testid="undo-button">Undo</button>
+        <button type="button" data-testid="redo-button">Redo</button>
+      </div>
+      <div class="tool-group">
+        <button type="button" data-testid="copy-button">Copy</button>
+        <button type="button" data-testid="cut-button">Cut</button>
+        <button type="button" data-testid="paste-button">Paste</button>
+        <button type="button" data-testid="clear-button">Clear</button>
+      </div>
+      <div class="tool-group structure">
+        <button type="button" data-testid="insert-row">Insert row</button>
+        <button type="button" data-testid="delete-row">Delete row</button>
+        <button type="button" data-testid="insert-col">Insert column</button>
+        <button type="button" data-testid="delete-col">Delete column</button>
+      </div>
+      <div class="tool-group format-group">
+        <label for="format">Number format</label>
+        <select id="format" data-testid="format-select">
+          <option value="general">General</option>
+          <option value="fixed2">1,234.50</option>
+          <option value="percent1">12.5%</option>
+        </select>
+      </div>
+    </div>
+    <div class="formula-bar">
+      <span class="name-box" data-testid="name-box"></span>
+      <div class="formula-field">
+        <span class="formula-symbol" aria-hidden="true"></span>
+        <input type="text" aria-label="Cell content" data-testid="formula-input" data-editing="false" autocomplete="off" autocapitalize="off" spellcheck="false">
+      </div>
+    </div>
+    <div class="grid" role="grid" aria-label="Sheet" aria-multiselectable="false" tabindex="0" data-testid="grid">
+      <table role="presentation">
+        <colgroup><col><col span="8"></colgroup>
+        <thead><tr role="row"><td class="corner" role="presentation"></td></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div class="sheet-footer">
+      <span class="selection-summary" data-testid="selection-summary" hidden></span>
+    </div>
+  </div>
+</main>
+<script>
+"use strict";
+
+const WIDTH = 8;
+const HEIGHT = 12;
+const SIZE = WIDTH * HEIGHT;
+const LETTERS = "ABCDEFGH";
+const LIMIT = 1e15;
+const ERR = Object.fromEntries(
+  ["#SYNTAX!", "#NAME?", "#ARGS!", "#REF!", "#VALUE!", "#DIV/0!", "#NUM!", "#CYCLE!"]
+    .map(code => [code, Symbol(code)])
+);
+const INVALID = Symbol("invalid formula");
+const BLANK = null;
+const isError = value => typeof value === "symbol";
+const isNumber = value => typeof value === "number";
+const normalized = number => Number(number.toPrecision(12)) || 0;
+const checked = number => {
+  if (!Number.isFinite(number)) return ERR["#NUM!"];
+  const result = normalized(number);
+  return Math.abs(result) < LIMIT ? result : ERR["#NUM!"];
+};
+const rowOf = index => Math.floor(index / WIDTH);
+const colOf = index => index % WIDTH;
+const address = index => LETTERS[colOf(index)] + (rowOf(index) + 1);
+const position = (col, row) => row * WIDTH + col;
+const entryPattern = /^[+-]?(?:\d+(?:\.\d+)?|\.\d+)%?$/u;
+
+function entryNumber(text) {
+  if (!entryPattern.test(text) || /[\r\n\u2028\u2029]/u.test(text)) return null;
+  const percent = text.endsWith("%");
+  const number = Number(percent ? text.slice(0, -1) : text);
+  const result = checked(percent ? number / 100 : number);
+  return isNumber(result) ? result : null;
+}
+
+function entryValue(raw) {
+  if (raw === "") return BLANK;
+  if (raw.startsWith("'")) return raw.slice(1);
+  const trimmed = raw.replace(/^ +| +$/gu, "");
+  const number = entryNumber(trimmed);
+  if (number !== null) return number;
+  const word = trimmed.toUpperCase();
+  if (word === "TRUE" || word === "FALSE") return word === "TRUE";
+  return raw;
+}
+
+// Work with the digits of the normalized number, including on decimal ties.
+function decimalRound(number, places) {
+  const [coefficient, exponent = "0"] = Math.abs(number).toPrecision(12).split("e");
+  const point = coefficient.includes(".") ? coefficient.indexOf(".") : coefficient.length;
+  const digits = coefficient.replace(".", "");
+  const keep = point + Number(exponent) + places;
+  let units = 0n;
+  if (keep >= 0) {
+    units = BigInt(digits.slice(0, keep).padEnd(Math.max(1, keep), "0"));
+    if (digits[keep] >= "5") units += 1n;
+  }
+  if (units === 0n) return places > 0 ? "0." + "0".repeat(places) : "0";
+  const sign = number < 0 ? "-" : "";
+  if (places <= 0) return sign + units + "0".repeat(-places);
+  const writing = units.toString().padStart(places + 1, "0");
+  return sign + writing.slice(0, -places) + "." + writing.slice(-places);
+}
+
+function numberText(number, format = "general") {
+  if (format === "percent1") return decimalRound(normalized(number * 100), 1) + "%";
+  if (format === "fixed2") return decimalRound(number, 2).replace(/\B(?=(\d{3})+\.)/g, ",");
+  return decimalRound(number, 6).replace(/\.?0+$/, "");
+}
+
+function display(value, format) {
+  if (value === BLANK) return "";
+  if (isError(value)) return value.description;
+  if (isNumber(value)) return numberText(value, format);
+  return typeof value === "boolean" ? String(value).toUpperCase() : value;
+}
+
+const precedence = { "=": 1, "<>": 1, "<": 1, "<=": 1, ">": 1, ">=": 1,
+  "&": 2, "+": 3, "-": 3, "*": 4, "/": 4, "^": 6 };
+const tokensPattern = / +|"(?:""|[^"])*"|\d+(?:\.\d+)?|\.\d+|[A-Za-z$][A-Za-z0-9$]*|#[Rr][Ee][Ff]!|<>|<=|>=|[+\-*/^&%=<>():,]/y;
+const referencePattern = /^(\$?)([A-Z]+)(\$?)([0-9]+)$/;
+const partOrder = (left, right) => left.length - right.length || (left < right ? -1 : left > right ? 1 : 0);
+
+function refFrom(match) {
+  return { type: "ref", col: match[2], row: match[4].replace(/^0+(?=\d)/, ""),
+    absCol: Boolean(match[1]), absRow: Boolean(match[3]) };
+}
+
+function sortedRange(first, last) {
+  const [left, right] = partOrder(first.col, last.col) <= 0 ? [first, last] : [last, first];
+  const [top, bottom] = partOrder(first.row, last.row) <= 0 ? [first, last] : [last, first];
+  return {
+    type: "range",
+    first: { type: "ref", col: left.col, absCol: left.absCol, row: top.row, absRow: top.absRow },
+    last: { type: "ref", col: right.col, absCol: right.absCol, row: bottom.row, absRow: bottom.absRow }
+  };
+}
+
+function referenceText(ref) {
+  if (ref.type === "range") return referenceText(ref.first) + ":" + referenceText(ref.last);
+  return (ref.absCol ? "$" : "") + ref.col + (ref.absRow ? "$" : "") + ref.row;
+}
+
+function referenceIndex(ref) {
+  const col = ref.col.length === 1 ? LETTERS.indexOf(ref.col) : -1;
+  const row = Number(ref.row) - 1;
+  return col >= 0 && row >= 0 && row < HEIGHT ? position(col, row) : -1;
+}
+
+function lex(raw) {
+  const tokens = [];
+  let offset = 1;
+  while (offset < raw.length) {
+    tokensPattern.lastIndex = offset;
+    const match = tokensPattern.exec(raw);
+    if (!match) return null;
+    offset = tokensPattern.lastIndex;
+    const typed = match[0];
+    if (typed[0] === " ") continue;
+    const text = typed[0] === '"' ? typed : typed.toUpperCase();
+    if (text[0] === '"') {
+      tokens.push({ type: "literal", text, value: text.slice(1, -1).replace(/""/g, '"') });
+    } else if (/^[0-9.]/.test(text)) {
+      tokens.push({ type: "literal", text, value: checked(Number(text)) });
+    } else if (text === "TRUE" || text === "FALSE") {
+      tokens.push({ type: "literal", text, value: text === "TRUE" });
+    } else if (text === "#REF!") {
+      tokens.push({ type: "badref", text });
+    } else if (/^[A-Z$]/.test(text)) {
+      const ref = referencePattern.exec(text);
+      if (ref) tokens.push(refFrom(ref));
+      else if (text.includes("$")) return null;
+      else tokens.push({ type: "name", text });
+    } else {
+      tokens.push({ type: "punctuation", text });
+    }
+  }
+  return tokens;
+}
+
+// Each parenthesis or call owns a frame. Operators reduce within that frame.
+function parseFormula(raw) {
+  try {
+    const tokens = lex(raw);
+    if (!tokens) return null;
+    const writing = [];
+    const frameFor = (type, name) => ({ type, name, args: [], values: [], ops: [], needsValue: true });
+    const frames = [frameFor("root")];
+    let frame = frames[0];
+
+    function reduce() {
+      const op = frame.ops.pop();
+      const right = frame.values.pop();
+      frame.values.push(op.unary ? { type: "unary", op: op.text, right }
+        : { type: "binary", op: op.text, left: frame.values.pop(), right });
+    }
+
+    function append(node) {
+      frame.values.push(node);
+      frame.needsValue = false;
+    }
+
+    function finishArgument() {
+      if (frame.needsValue) return false;
+      while (frame.ops.length) reduce();
+      frame.args.push(frame.values.pop());
+      return true;
+    }
+
+    for (let i = 0; i < tokens.length; i++) {
+      let token = tokens[i];
+      const text = token.text;
+      if (text === ")" && frames.length > 1) {
+        const emptyCall = frame.type === "call" && frame.needsValue && !frame.args.length && !frame.ops.length;
+        if (!emptyCall && !finishArgument()) return null;
+        const node = frame.type === "call" ? { type: "call", name: frame.name, args: frame.args }
+          : { type: "group", inner: frame.args[0] };
+        frames.pop();
+        frame = frames.at(-1);
+        append(node);
+        writing.push(")");
+      } else if (frame.needsValue) {
+        if (text === "+" || text === "-") {
+          frame.ops.push({ text, rank: 5, unary: true });
+          writing.push(text);
+        } else if (text === "(" || (token.type === "name" && tokens[i + 1]?.text === "(")) {
+          if (text === "(") frame = frameFor("group");
+          else {
+            frame = frameFor("call", text);
+            writing.push(text);
+            i++;
+          }
+          frames.push(frame);
+          writing.push("(");
+        } else if (token.type !== "punctuation") {
+          if (token.type === "ref" && tokens[i + 1]?.text === ":") {
+            if (tokens[i + 2]?.type !== "ref") return null;
+            token = sortedRange(token, tokens[i + 2]);
+            i += 2;
+          }
+          append(token);
+          writing.push(token.type === "ref" || token.type === "range" ? token : text);
+        } else {
+          return null;
+        }
+      } else if (text === "%") {
+        frame.values.push({ type: "unary", op: "%", right: frame.values.pop() });
+        writing.push(text);
+      } else if (text === "," && frame.type === "call") {
+        finishArgument();
+        frame.needsValue = true;
+        writing.push(text);
+      } else if (token.type === "punctuation" && Object.hasOwn(precedence, text)) {
+        const rank = precedence[text];
+        while (frame.ops.length && frame.ops.at(-1).rank >= rank + (text === "^" ? 1 : 0)) reduce();
+        frame.ops.push({ text, rank, unary: false });
+        frame.needsValue = true;
+        writing.push(text);
+      } else {
+        return null;
+      }
+    }
+    if (frames.length !== 1 || !finishArgument()) return null;
+    return { tree: frame.args[0], writing };
+  } catch (error) {
+    if (error instanceof RangeError) return null;
+    throw error;
+  }
+}
+
+function writeFormula(formula, rewrite = referenceText) {
+  return "=" + formula.writing.map(token => typeof token === "string" ? token : rewrite(token)).join("");
+}
+
+function rectangle(first, last) {
+  return { left: Math.min(colOf(first), colOf(last)), right: Math.max(colOf(first), colOf(last)),
+    top: Math.min(rowOf(first), rowOf(last)), bottom: Math.max(rowOf(first), rowOf(last)) };
+}
+
+function* indices({ left, right, top, bottom }) {
+  for (let row = top; row <= bottom; row++) {
+    for (let col = left; col <= right; col++) yield position(col, row);
+  }
+}
+
+const isRangeArgument = node => ["ref", "range", "badref"].includes(node.type);
+
+function rangeBounds(node) {
+  if (node.type === "badref") return null;
+  const first = referenceIndex(node.type === "range" ? node.first : node);
+  const last = node.type === "range" ? referenceIndex(node.last) : first;
+  return first < 0 || last < 0 ? null : rectangle(first, last);
+}
+
+const toNumber = value => typeof value === "string" ? ERR["#VALUE!"] : isError(value) ? value : Number(value);
+const toLogical = value => typeof value === "string" ? ERR["#VALUE!"] : isError(value) ? value : Boolean(value);
+const toInteger = value => {
+  const number = toNumber(value);
+  return isError(number) ? number : Math.trunc(number);
+};
+
+function compare(left, right, op) {
+  const defaults = { number: 0, string: "", boolean: false, object: 0 };
+  if (left === BLANK) left = defaults[typeof right];
+  if (right === BLANK) right = defaults[typeof left];
+  const types = { number: 0, string: 1, boolean: 2 };
+  let order = types[typeof left] - types[typeof right];
+  if (order === 0) {
+    if (typeof left === "string") {
+      left = left.toUpperCase();
+      right = right.toUpperCase();
+    }
+    order = left < right ? -1 : left > right ? 1 : 0;
+  }
+  switch (op) {
+    case "=": return order === 0;
+    case "<>": return order !== 0;
+    case "<": return order < 0;
+    case "<=": return order <= 0;
+    case ">": return order > 0;
+    case ">=": return order >= 0;
+  }
+}
+
+function arithmetic(op, left, right) {
+  const a = toNumber(left);
+  const b = toNumber(right);
+  if (isError(a)) return a;
+  if (isError(b)) return b;
+  switch (op) {
+    case "+": return checked(a + b);
+    case "-": return checked(a - b);
+    case "*": return checked(a * b);
+    case "/": return b === 0 ? ERR["#DIV/0!"] : checked(a / b);
+    case "^":
+      if (a === 0 && b <= 0) return b === 0 ? ERR["#NUM!"] : ERR["#DIV/0!"];
+      return checked(Math.pow(a, b));
+  }
+}
+
+const variadic = new Set(["SUM", "AVERAGE", "MIN", "MAX", "COUNT", "COUNTA", "AND", "OR", "CONCAT"]);
+const arity = { ROUND: 2, ABS: 1, INT: 1, MOD: 2, IF: 3, NOT: 1, IFERROR: 2, ISERROR: 1,
+  ISBLANK: 1, LEN: 1, UPPER: 1, LEFT: 2, RIGHT: 2, MID: 3, COUNTIF: 2, SUMIF: 3 };
+const converters = { ROUND: [toNumber, toInteger], ABS: [toNumber], INT: [toNumber],
+  MOD: [toNumber, toNumber], NOT: [toLogical], LEN: [display], UPPER: [display],
+  LEFT: [display, toInteger], RIGHT: [display, toInteger], MID: [display, toInteger, toInteger] };
+
+function* aggregate(name, args, evaluate, read) {
+  let count = 0;
+  let sum = 0;
+  let extreme = name === "MIN" ? Infinity : -Infinity;
+  const text = [];
+  for (const arg of args) {
+    const ranged = isRangeArgument(arg);
+    const bounds = ranged ? rangeBounds(arg) : null;
+    if (ranged && !bounds) return ERR["#REF!"];
+    const source = ranged ? indices(bounds) : [arg];
+    for (const item of source) {
+      let value = yield ranged ? read(item) : evaluate(item);
+      if (isError(value)) return value;
+      if (name === "CONCAT") {
+        text.push(display(value));
+      } else if (name === "COUNT" || name === "COUNTA") {
+        if (name === "COUNT" ? isNumber(value) : !ranged || value !== BLANK) count++;
+      } else {
+        if (ranged && !isNumber(value)) continue;
+        value = toNumber(value);
+        if (isError(value)) return value;
+        sum += value;
+        count++;
+        if (name === "MIN") extreme = Math.min(extreme, value);
+        if (name === "MAX") extreme = Math.max(extreme, value);
+      }
+    }
+  }
+  switch (name) {
+    case "CONCAT": return text.join("");
+    case "COUNT":
+    case "COUNTA": return checked(count);
+    case "SUM": return checked(sum);
+    case "AVERAGE": return count ? checked(sum / count) : ERR["#DIV/0!"];
+    default: return checked(count ? extreme : 0);
+  }
+}
+
+function* conditionalAggregate(name, args, evaluate, read) {
+  const sum = name === "SUMIF";
+  if (!isRangeArgument(args[0]) || (sum && !isRangeArgument(args[2]))) return ERR["#VALUE!"];
+  const range = rangeBounds(args[0]);
+  const sumRange = sum ? rangeBounds(args[2]) : null;
+  if (!range || (sum && !sumRange)) return ERR["#REF!"];
+  if (sum && (range.right - range.left !== sumRange.right - sumRange.left ||
+      range.bottom - range.top !== sumRange.bottom - sumRange.top)) return ERR["#VALUE!"];
+
+  let operand = yield evaluate(args[1]);
+  if (isError(operand)) return operand;
+  let op = "=";
+  if (operand === BLANK) operand = "";
+  if (typeof operand === "string") {
+    const prefix = /^(>=|<=|<>|>|<|=)/.exec(operand);
+    if (prefix) {
+      op = prefix[0];
+      const suffix = operand.slice(op.length);
+      const logical = suffix.toUpperCase();
+      operand = entryNumber(suffix) ?? (logical === "TRUE" ? true : logical === "FALSE" ? false : suffix);
+    }
+  }
+
+  let total = 0;
+  for (const index of indices(range)) {
+    const value = yield read(index);
+    if (isError(value)) return value;
+    if (value === BLANK) continue;
+    const sameType = typeof value === typeof operand;
+    const matches = op === "<>" ? !sameType || compare(value, operand, op)
+      : sameType && compare(value, operand, op);
+    if (!matches) continue;
+    if (sum) {
+      const offset = position(sumRange.left - range.left, sumRange.top - range.top);
+      const contribution = yield read(index + offset);
+      if (isError(contribution)) return contribution;
+      if (isNumber(contribution)) total += contribution;
+    } else {
+      total++;
+    }
+  }
+  return checked(total);
+}
+
+function* callFunction({ name, args }, evaluate, read) {
+  const variable = variadic.has(name);
+  if (!variable && !Object.hasOwn(arity, name)) return ERR["#NAME?"];
+  if (variable ? args.length === 0 : args.length !== arity[name]) return ERR["#ARGS!"];
+
+  switch (name) {
+    case "IF": {
+      const condition = toLogical(yield evaluate(args[0]));
+      return isError(condition) ? condition : yield evaluate(args[condition ? 1 : 2]);
+    }
+    case "IFERROR": {
+      const value = yield evaluate(args[0]);
+      return isError(value) ? yield evaluate(args[1]) : value;
+    }
+    case "ISERROR": return isError(yield evaluate(args[0]));
+    case "ISBLANK": {
+      const arg = args[0];
+      if (isRangeArgument(arg)) {
+        if (!rangeBounds(arg)) return ERR["#REF!"];
+        if (arg.type !== "ref") return ERR["#VALUE!"];
+        return (yield read(referenceIndex(arg))) === BLANK;
+      }
+      const value = yield evaluate(arg);
+      return isError(value) ? value : false;
+    }
+    case "COUNTIF":
+    case "SUMIF": return yield conditionalAggregate(name, args, evaluate, read);
+    case "AND":
+    case "OR": {
+      let result = name === "AND";
+      for (const arg of args) {
+        const value = toLogical(yield evaluate(arg));
+        if (isError(value)) return value;
+        result = name === "AND" ? result && value : result || value;
+      }
+      return result;
+    }
+  }
+  if (variable) return yield aggregate(name, args, evaluate, read);
+
+  const values = [];
+  for (const [index, arg] of args.entries()) {
+    const value = yield evaluate(arg);
+    if (isError(value)) return value;
+    const converted = converters[name][index](value);
+    if (isError(converted)) return converted;
+    values.push(converted);
+  }
+  const [a, b, c] = values;
+  switch (name) {
+    case "ROUND": return Math.abs(b) > 9 ? ERR["#NUM!"] : checked(Number(decimalRound(a, b)));
+    case "ABS": return checked(Math.abs(a));
+    case "INT": return checked(Math.floor(a));
+    case "MOD": return b === 0 ? ERR["#DIV/0!"] : checked(a - b * Math.floor(a / b));
+    case "NOT": return !a;
+    case "LEN": return checked(a.length);
+    case "UPPER": return a.toUpperCase();
+    case "LEFT": return b < 0 ? ERR["#VALUE!"] : a.slice(0, b);
+    case "RIGHT": return b < 0 ? ERR["#VALUE!"] : a.slice(Math.max(0, a.length - b));
+    case "MID": return b < 1 || c < 0 ? ERR["#VALUE!"] : a.slice(b - 1, b - 1 + c);
+  }
+}
+
+function* evaluateNode(node, evaluate, read) {
+  switch (node.type) {
+    case "literal": return node.value;
+    case "name": return ERR["#NAME?"];
+    case "badref": return ERR["#REF!"];
+    case "range": return ERR["#VALUE!"];
+    case "ref": {
+      const index = referenceIndex(node);
+      return index < 0 ? ERR["#REF!"] : yield read(index);
+    }
+    case "group": return yield evaluate(node.inner);
+    case "call": return yield callFunction(node, evaluate, read);
+    case "unary": {
+      const value = toNumber(yield evaluate(node.right));
+      if (isError(value)) return value;
+      return checked(node.op === "%" ? value / 100 : node.op === "-" ? -value : value);
+    }
+    case "binary": {
+      const left = yield evaluate(node.left);
+      const right = yield evaluate(node.right);
+      if (isError(left)) return left;
+      if (isError(right)) return right;
+      if (node.op === "&") return display(left) + display(right);
+      return precedence[node.op] === 1 ? compare(left, right, node.op) : arithmetic(node.op, left, right);
+    }
+  }
+}
+
+// Resume expression and cell evaluators on an explicit stack.
+function resolve(iterator) {
+  const stack = [iterator];
+  let value;
+  while (stack.length) {
+    const next = stack.at(-1).next(value);
+    if (next.done) {
+      stack.pop();
+      value = next.value;
+    } else {
+      stack.push(next.value);
+      value = undefined;
+    }
+  }
+  return value;
+}
+
+function circularCells(formulas) {
+  const precedents = formulas.map(formula => {
+    const linked = new Set();
+    if (formula) {
+      for (const token of formula.writing) {
+        if (typeof token === "string") continue;
+        const bounds = rangeBounds(token);
+        if (bounds) for (const index of indices(bounds)) linked.add(index);
+      }
+    }
+    return linked;
+  });
+  return precedents.map((links, start) => {
+    const pending = [...links];
+    const visited = new Set();
+    while (pending.length) {
+      const index = pending.pop();
+      if (index === start) return true;
+      if (visited.has(index)) continue;
+      visited.add(index);
+      for (const linked of precedents[index]) pending.push(linked);
+    }
+    return false;
+  });
+}
+
+function calculate(sheet) {
+  const formulas = sheet.map(({ raw }) => raw.startsWith("=") ? parseFormula(raw) : null);
+  const circular = circularCells(formulas);
+  const values = Array(SIZE);
+
+  function* read(index) {
+    if (values[index] !== undefined) return values[index];
+    const raw = sheet[index].raw;
+    if (circular[index]) values[index] = ERR["#CYCLE!"];
+    else if (formulas[index]) values[index] = (yield evaluate(formulas[index].tree)) ?? 0;
+    else values[index] = raw.startsWith("=") ? ERR["#SYNTAX!"] : entryValue(raw);
+    return values[index];
+  }
+
+  const evaluate = node => evaluateNode(node, evaluate, read);
+  for (let index = 0; index < SIZE; index++) {
+    try {
+      resolve(read(index));
+    } catch (error) {
+      if (!(error instanceof RangeError)) throw error;
+      values[index] = ERR["#NUM!"];
+    }
+  }
+  return values;
+}
+
+function rewriteReferences(raw, transform) {
+  if (!raw.startsWith("=")) return raw;
+  const formula = parseFormula(raw);
+  if (!formula) return raw;
+  return writeFormula(formula, token => {
+    if (!rangeBounds(token)) return referenceText(token);
+    const result = transform(token);
+    return result ? referenceText(result) : "#REF!";
+  });
+}
+
+function moveRef(ref, dc, dr) {
+  const col = LETTERS.indexOf(ref.col) + (ref.absCol ? 0 : dc);
+  const row = Number(ref.row) + (ref.absRow ? 0 : dr);
+  if (col < 0 || col >= WIDTH || row < 1 || row > HEIGHT) return null;
+  return { ...ref, col: LETTERS[col], row: String(row) };
+}
+
+function offsetReferences(raw, dc, dr) {
+  return rewriteReferences(raw, token => {
+    if (token.type === "ref") return moveRef(token, dc, dr);
+    const first = moveRef(token.first, dc, dr);
+    const last = moveRef(token.last, dc, dr);
+    return first && last ? sortedRange(first, last) : null;
+  });
+}
+
+function shiftReferences(raw, axis, at, inserting) {
+  const column = axis === "col";
+  const limit = column ? WIDTH : HEIGHT;
+  const coordinate = ref => column ? LETTERS.indexOf(ref.col) : Number(ref.row) - 1;
+  const place = (ref, index) => ({ ...ref, [axis]: column ? LETTERS[index] : String(index + 1) });
+  return rewriteReferences(raw, token => {
+    if (token.type === "ref") {
+      const current = coordinate(token);
+      if (current < at) return token;
+      if (inserting) return current + 1 < limit ? place(token, current + 1) : null;
+      return current === at ? null : place(token, current - 1);
+    }
+
+    let first = coordinate(token.first);
+    let last = coordinate(token.last);
+    if (inserting) {
+      if (first >= at) first++;
+      if (first === limit) return null;
+      if (last >= at) last = Math.min(last + 1, limit - 1);
+    } else {
+      if (at >= first && at <= last && first === last) return null;
+      if (at < first) first--;
+      if (at <= last) last--;
+    }
+    return { type: "range", first: place(token.first, first), last: place(token.last, last) };
+  });
+}
+
+const byTestId = id => document.querySelector('[data-testid="' + id + '"]');
+const grid = byTestId("grid");
+const nameBox = byTestId("name-box");
+const formulaInput = byTestId("formula-input");
+const formatSelect = byTestId("format-select");
+const summary = byTestId("selection-summary");
+const toolbarControls = [...byTestId("toolbar").querySelectorAll("button, select")];
+const cells = [];
+const colHeaders = [];
+const rowHeaders = [];
+
+function addGridElement(row, tag, role, testId, text = "") {
+  const node = document.createElement(tag);
+  node.setAttribute("role", role);
+  node.dataset.testid = testId;
+  node.textContent = text;
+  row.append(node);
+  return node;
+}
+
+function buildGrid() {
+  const headingRow = grid.querySelector("thead tr");
+  for (const col of LETTERS) {
+    colHeaders.push(addGridElement(headingRow, "th", "columnheader", "col-header-" + col, col));
+  }
+  const body = grid.querySelector("tbody");
+  for (let row = 0; row < HEIGHT; row++) {
+    const tr = document.createElement("tr");
+    tr.setAttribute("role", "row");
+    rowHeaders.push(addGridElement(tr, "th", "rowheader", "row-header-" + (row + 1), row + 1));
+    for (let col = 0; col < WIDTH; col++) {
+      const index = position(col, row);
+      const cell = addGridElement(tr, "td", "gridcell", "cell-" + address(index));
+      cell.addEventListener("click", event => {
+        completeEdit(() => {
+          active = index;
+          if (!event.shiftKey) anchor = active;
+        });
+        grid.focus({ preventScroll: true });
+      });
+      cells.push(cell);
+    }
+    body.append(tr);
+  }
+}
+
+// Geometry only. The native button text supplies each accessible name.
+const icons = {
+  "undo-button": "M8 6l-4 4 4 4M4 10h10a4 4 0 0 1 0 8h-3",
+  "redo-button": "m16 6 4 4-4 4m4-4H10a4 4 0 0 0 0 8h3",
+  "copy-button": "M8 8h11v12H8zM15 4H4v12",
+  "cut-button": "M6 6a2 2 0 1 0 0 4 2 2 0 0 0 0-4Zm0 8a2 2 0 1 0 0 4 2 2 0 0 0 0-4Zm2-5 12 8M8 15l12-8",
+  "paste-button": "M8 5H5v15h14V5h-3M8 3h8v5H8z",
+  "clear-button": "m4 14 9-10 7 6-8 10H9zM8 10l8 7m-4 3h8",
+  "insert-row": "M3 4h18v5H3zm0 15h18m-9-8v6m-3-3h6",
+  "delete-row": "M3 4h18v5H3zm0 15h18m-6-5H9",
+  "insert-col": "M4 3h5v18H4zm15 0v18m-8-9h6m-3-3v6",
+  "delete-col": "M4 3h5v18H4zm15 0v18m-7-9h4"
+};
+
+for (const [id, path] of Object.entries(icons)) {
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("aria-hidden", "true");
+  svg.setAttribute("fill", "none");
+  svg.setAttribute("stroke", "currentColor");
+  svg.setAttribute("stroke-width", "1.65");
+  svg.setAttribute("stroke-linecap", "round");
+  svg.setAttribute("stroke-linejoin", "round");
+  const line = document.createElementNS(svg.namespaceURI, "path");
+  line.setAttribute("d", path);
+  svg.append(line);
+  byTestId(id).prepend(svg);
+}
+
+const emptyCell = () => ({ raw: "", format: "general" });
+let sheet = Array.from({ length: SIZE }, emptyCell);
+let values = calculate(sheet);
+let anchor = 0;
+let active = 0;
+let editing = false;
+let clipboard = null;
+const undo = [];
+const redo = [];
+
+function refreshControls() {
+  formulaInput.dataset.editing = String(editing);
+  for (const control of toolbarControls) {
+    const id = control.dataset.testid;
+    control.disabled = editing || (id === "undo-button" && undo.length === 0)
+      || (id === "redo-button" && redo.length === 0) || (id === "paste-button" && clipboard === null);
+  }
+  if (!editing) {
+    if (formulaInput.value !== sheet[active].raw) formulaInput.value = sheet[active].raw;
+    formatSelect.value = sheet[active].format;
+  }
+}
+
+function refresh() {
+  const bounds = rectangle(anchor, active);
+  const { left, right, top, bottom } = bounds;
+  nameBox.textContent = anchor === active ? address(active)
+    : address(position(left, top)) + ":" + address(position(right, bottom));
+  for (const [index, node] of colHeaders.entries()) node.dataset.highlighted = String(index >= left && index <= right);
+  for (const [index, node] of rowHeaders.entries()) node.dataset.highlighted = String(index >= top && index <= bottom);
+
+  let sum = 0;
+  let count = 0;
+  for (const [index, cell] of cells.entries()) {
+    const row = rowOf(index);
+    const col = colOf(index);
+    const selected = col >= left && col <= right && row >= top && row <= bottom;
+    const value = values[index];
+    const text = display(value, sheet[index].format);
+    if (cell.textContent !== text) cell.textContent = text;
+    cell.dataset.kind = value === BLANK ? "empty" : isError(value) ? "error"
+      : isNumber(value) ? "number" : typeof value === "boolean" ? "logical" : "text";
+    cell.dataset.inSelection = String(selected);
+    cell.setAttribute("aria-selected", String(index === active));
+    if (selected && isNumber(value)) {
+      count++;
+      sum += value;
+    }
+  }
+  summary.hidden = count === 0;
+  summary.textContent = count
+    ? "Sum: " + display(checked(sum)) + " | Average: " + display(checked(sum / count)) + " | Count: " + count
+    : "";
+  refreshControls();
+}
+
+// Cells are replaced as records, so snapshots can share the records safely.
+const snapshot = () => ({ sheet: sheet.slice(), anchor, active });
+
+function record(before) {
+  undo.push({ before, after: snapshot() });
+  if (undo.length > 20) undo.shift();
+  redo.length = 0;
+  values = calculate(sheet);
+}
+
+function changeSheet(action) {
+  const before = snapshot();
+  action();
+  record(before);
+  refresh();
+}
+
+function restore(backward) {
+  const from = backward ? undo : redo;
+  if (from.length === 0) return;
+  const step = from.pop();
+  (backward ? redo : undo).push(step);
+  const state = backward ? step.before : step.after;
+  sheet = state.sheet.slice();
+  anchor = state.anchor;
+  active = state.active;
+  values = calculate(sheet);
+  refresh();
+}
+
+function completeEdit(selectNext) {
+  let before;
+  if (editing) {
+    const input = formulaInput.value;
+    const formula = input.startsWith("=") ? parseFormula(input) : null;
+    const raw = formula ? writeFormula(formula) : input;
+    if (raw !== sheet[active].raw) {
+      before = snapshot();
+      sheet[active] = { ...sheet[active], raw };
+    }
+    editing = false;
+  }
+  selectNext();
+  if (before) record(before);
+  refresh();
+}
+
+function moveSelection(dc, dr, extend = false) {
+  const col = Math.max(0, Math.min(WIDTH - 1, colOf(active) + dc));
+  const row = Math.max(0, Math.min(HEIGHT - 1, rowOf(active) + dr));
+  active = position(col, row);
+  if (!extend) anchor = active;
+}
+
+function showActiveCell() {
+  cells[active].scrollIntoView({ block: "nearest", inline: "nearest" });
+}
+
+function clearSelection() {
+  const selected = [...indices(rectangle(anchor, active))];
+  if (!selected.some(index => sheet[index].raw !== "")) return;
+  changeSheet(() => {
+    for (const index of selected) sheet[index] = { ...sheet[index], raw: "" };
+  });
+}
+
+function formatSelection(format) {
+  const selected = [...indices(rectangle(anchor, active))];
+  if (!selected.some(index => sheet[index].format !== format)) return;
+  changeSheet(() => {
+    for (const index of selected) sheet[index] = { ...sheet[index], format };
+  });
+}
+
+function structure(axis, inserting) {
+  const column = axis === "col";
+  const at = column ? colOf(active) : rowOf(active);
+  const limit = column ? WIDTH : HEIGHT;
+  changeSheet(() => {
+    sheet = sheet.map((_, destination) => {
+      const col = colOf(destination);
+      const row = rowOf(destination);
+      const coordinate = column ? col : row;
+      if (inserting ? coordinate === at : coordinate === limit - 1) return emptyCell();
+      const source = coordinate < at ? coordinate : coordinate + (inserting ? -1 : 1);
+      const cell = sheet[column ? position(source, row) : position(col, source)];
+      return { ...cell, raw: shiftReferences(cell.raw, axis, at, inserting) };
+    });
+  });
+}
+
+function storeClipboard(mode) {
+  const bounds = rectangle(anchor, active);
+  const entries = [...indices(bounds)].map(index => ({ index, cell: sheet[index] }));
+  clipboard = { bounds, entries, mode };
+  refreshControls();
+}
+
+function paste() {
+  if (!clipboard) return;
+  const { bounds, entries, mode } = clipboard;
+  const target = rectangle(anchor, active);
+  const dc = target.left - bounds.left;
+  const dr = target.top - bounds.top;
+  changeSheet(() => {
+    if (mode === "cut") {
+      for (const { index } of entries) sheet[index] = emptyCell();
+    }
+    for (const { index, cell } of entries) {
+      const col = colOf(index) + dc;
+      const row = rowOf(index) + dr;
+      if (col >= WIDTH || row >= HEIGHT) continue;
+      sheet[position(col, row)] = {
+        ...cell, raw: mode === "copy" ? offsetReferences(cell.raw, dc, dr) : cell.raw
+      };
+    }
+    if (mode === "cut") clipboard = null;
+    anchor = active = position(target.left, target.top);
+  });
+}
+
+const commands = {
+  "undo-button": () => restore(true),
+  "redo-button": () => restore(false),
+  "copy-button": () => storeClipboard("copy"),
+  "cut-button": () => storeClipboard("cut"),
+  "paste-button": paste,
+  "clear-button": clearSelection,
+  "insert-row": () => structure("row", true),
+  "delete-row": () => structure("row", false),
+  "insert-col": () => structure("col", true),
+  "delete-col": () => structure("col", false)
+};
+
+for (const [id, command] of Object.entries(commands)) {
+  const button = byTestId(id);
+  button.addEventListener("click", () => {
+    if (!button.disabled) command();
+  });
+}
+
+formatSelect.addEventListener("change", () => {
+  if (!editing) formatSelection(formatSelect.value);
+});
+
+formulaInput.addEventListener("input", () => {
+  editing = true;
+  refreshControls();
+});
+
+formulaInput.addEventListener("keydown", event => {
+  if (event.key === "Escape") {
+    event.preventDefault();
+    editing = false;
+    refreshControls();
+    grid.focus({ preventScroll: true });
+  } else if (event.key === "Enter" || (event.key === "Tab" && !event.shiftKey)) {
+    event.preventDefault();
+    completeEdit(() => moveSelection(event.key === "Tab" ? 1 : 0, event.key === "Enter" ? 1 : 0));
+  }
+});
+
+const arrowMoves = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+grid.addEventListener("keydown", event => {
+  if (event.target !== grid) return;
+  const { key, ctrlKey } = event;
+  const arrow = Object.hasOwn(arrowMoves, key);
+  const clear = key === "Delete" || key === "Backspace";
+  const history = ctrlKey && (key.toLowerCase() === "z" || key.toLowerCase() === "y");
+  if (!arrow && !clear && !history && key !== "Enter") return;
+  event.preventDefault();
+  if (key === "Enter") {
+    formulaInput.focus();
+  } else if (!editing) {
+    if (arrow) {
+      moveSelection(...arrowMoves[key], event.shiftKey);
+      refresh();
+      showActiveCell();
+    } else if (clear) {
+      clearSelection();
+    } else {
+      restore(key.toLowerCase() === "z");
+    }
+  }
+});
+
+buildGrid();
+refresh();
+</script>
+</body>
+</html>
