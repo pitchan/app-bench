@@ -1,5 +1,5 @@
 {
- "genereLe": "2026-11-26",
+ "genereLe": "2026-12-06",
  "essais": [
   {
    "id": "bluey-house-3d/2026-10-28-cc-claude-opus-5-5-2",
@@ -2263,6 +2263,80 @@
     {
      "nom": "Three.js",
      "famille": "bibliotheque"
+    }
+   ]
+  },
+  {
+   "id": "non-newtonian-fluid-3d/2026-12-06-cc-claude-opus-5-5",
+   "epreuve": "non-newtonian-fluid-3d",
+   "version": "v1",
+   "modele": "claude-opus-5-5",
+   "modeleNom": "Claude Opus 5.5",
+   "outil": "Claude Code",
+   "effort": "medium",
+   "date": "2026-12-06",
+   "dureeMs": 771031,
+   "coutUsd": 2.6799003999999997,
+   "coutEstime": false,
+   "jetonsTotal": 850773,
+   "jetonsSortie": 87632,
+   "tours": 9,
+   "verifie": true,
+   "repartition": {
+    "contexte": 18.7,
+    "plan": 0,
+    "implementation": 69.5,
+    "verification": 11.8
+   },
+   "app": "apps/non-newtonian-fluid-3d/2026-12-06-cc-claude-opus-5-5/index.html",
+   "vignette": "vignettes/non-newtonian-fluid-3d/2026-12-06-cc-claude-opus-5-5.webp",
+   "technos": [
+    {
+     "nom": "Three.js",
+     "famille": "bibliotheque"
+    },
+    {
+     "nom": "Canvas 2D",
+     "famille": "rendu"
+    }
+   ]
+  },
+  {
+   "id": "non-newtonian-fluid-3d/2026-12-06-codex-gpt-6-2-sol",
+   "epreuve": "non-newtonian-fluid-3d",
+   "version": "v1",
+   "modele": "gpt-6.2-sol",
+   "modeleNom": "GPT-6.2 Sol",
+   "outil": "Codex",
+   "effort": "medium",
+   "date": "2026-12-06",
+   "dureeMs": 531240,
+   "coutUsd": 0.37734,
+   "coutEstime": true,
+   "jetonsTotal": 638917,
+   "jetonsSortie": 24451,
+   "tours": 15,
+   "verifie": true,
+   "repartition": {
+    "contexte": 8.8,
+    "plan": 0,
+    "implementation": 15.9,
+    "verification": 75.3
+   },
+   "app": "apps/non-newtonian-fluid-3d/2026-12-06-codex-gpt-6-2-sol/index.html",
+   "vignette": "vignettes/non-newtonian-fluid-3d/2026-12-06-codex-gpt-6-2-sol.webp",
+   "technos": [
+    {
+     "nom": "Three.js",
+     "famille": "bibliotheque"
+    },
+    {
+     "nom": "Canvas 2D",
+     "famille": "rendu"
+    },
+    {
+     "nom": "SVG",
+     "famille": "rendu"
     }
    ]
   }
@@ -4574,6 +4648,12 @@
    "titre": "Buoyancy Tank 3D",
    "consigne": "<instructions>\nGenerate a single self-contained HTML file that runs directly in a browser.\n\nBuild a full-3D buoyancy tank: a glass aquarium filled with liquid, where objects of known density are dropped in and float, sink, tip over, or bob on waves according to Archimedes' principle. A steel boat floats until it is overloaded and floods.\n\nThis is a simulation, not a scripted animation. How deep an object floats, which way it settles, and whether it sinks must come out of forces computed every physics step, never from a formula applied to its final position.\n</instructions>\n\n<core-experience>\nThe page is one fullscreen 3D scene, an object palette, a control bar, and a readout panel.\n\n- A glass tank, inner size 3.0 m long × 1.5 m wide × 1.2 m tall, filled to 0.8 m.\n- On load, without any click, the default sequence runs:\n  - t = 1 s to 5 s: five cubes of 0.20 m side drop one per second, spread along the tank, in this order: cork, pine, ice, aluminium, steel.\n  - t = 7 s: a pine plank, 1.0 × 0.20 × 0.10 m, drops with its long axis vertical.\n  - t = 9 s: the steel boat is lowered empty onto the water.\n- After the sequence, the scene stays interactive.\n- Reset rebuilds the default sequence from the current settings.\n</core-experience>\n\n<objects>\nDensity values are mandatory.\n\n| Object | Density (kg/m³) | Shape |\n|---|---|---|\n| Cork | 240 | cube, 0.20 m |\n| Pine | 500 | cube, 0.20 m, and plank 1.0 × 0.20 × 0.10 m |\n| Ice | 917 | cube, 0.20 m |\n| Aluminium | 2700 | cube, 0.20 m |\n| Steel | 7850 | cube, 0.20 m |\n| Custom | set by a slider, 100 to 3000 | cube, 0.20 m |\n\nSteel boat:\n\n- Open-top rectangular hull, outer size 0.60 m long × 0.40 m wide × 0.20 m tall, thin walls.\n- Hull mass: 10.5 kg.\n- An \"Add weight\" button drops one 5 kg steel weight into the middle of the hull. Weights stay inside the hull by contact.\n- When the rim goes below the water surface, liquid floods in, the hull loses its buoyancy, and the boat sinks to the bottom.\n\nEach object looks like its material: cork, wood grain, translucent ice, brushed aluminium, dark steel.\n</objects>\n\n<liquids>\nA liquid selector rebuilds the scene with one of:\n\n- Fresh water: 1000 kg/m³ (default)\n- Sea water: 1025 kg/m³\n- Oil: 880 kg/m³\n\nEach liquid has its own look (clear blue water, greener sea water, amber oil) and its own drag.\n</liquids>\n\n<physics>\n- Use a real 3D rigid-body engine loaded from a CDN, such as Rapier, cannon-es, or ammo.js, for gravity, contacts, and rotation.\n- Compute buoyancy yourself each physics step, from the part of each body that is below the liquid surface. Apply it at the center of that submerged volume, so torque appears when a body is tilted. Do not apply a constant upward force, and do not snap a body to a precomputed depth.\n- Add linear and angular drag in the liquid, stronger than in air, so floating bodies settle after a few oscillations.\n- An object denser than the liquid sinks and rests on the bottom. A denser object sinks faster than a lighter one of the same size.\n- The pine plank dropped upright must tip over by itself and float with its largest face horizontal.\n- Fixed physics timestep with a cap on steps per frame. No Math.random in the physical setup or the force computation. The same settings give the same result on reload.\n</physics>\n\n<water-surface>\n- The surface is a visible animated mesh, not a flat plane.\n- An object entering the liquid makes ripples that spread and fade.\n- A \"Make waves\" button moves a paddle at one end of the tank and sends waves along it. Floating objects rise and fall with the waves and drift; objects on the bottom do not move.\n- Buoyancy uses the local surface height under each body, so waves change it.\n</water-surface>\n\n<interaction>\n- Click an object in the palette, then click above the tank to drop it there.\n- Drag any object with the pointer to lift it, push it under the surface, or move it. Releasing it lets the physics take over again: a floating object pushed under shoots back up.\n- Pause / Play, and simulation speed 0.25×, 0.5×, 1×. Space toggles pause unless an input is focused.\n- Cameras: Side (through the glass, waterline visible), Top, Orbit (drag to orbit). Default is Side.\n</interaction>\n\n<readout>\nFor each object in the tank, show a label next to it with:\n\n- its name and density\n- its measured submerged fraction, in percent, read from the simulated body\n- its state: sinking, floating, or on the bottom\n\nFor the boat, show its draft (depth of the hull bottom below the surface, in cm), its freeboard (height of the rim above the surface, in cm), and the number of weights.\n\nA value is shown only after the body has settled (speed under 0.02 m/s for one second); before that, show \"settling\".\n</readout>\n\n<settings>\nEvery visible control must change the scene immediately or on Reset. If a control is on screen, it is wired.\n\n- liquid\n- gravity (default 9.81 m/s²)\n- custom cube density\n- liquid drag\n</settings>\n\n<rendering>\n- Three.js, loaded from a pinned CDN version. three/addons from that same version are allowed.\n- Physically based materials. The glass tank has visible edges and reflections. The liquid is transparent enough to see submerged objects, with a visible surface line on the glass.\n- A shadow map on the main light; objects cast shadows on the tank floor.\n- Generate the environment in code or with Three.js RoomEnvironment. No external HDR, model, or texture file.\n- Place the tank in a setting of your choice (lab, workshop, museum, harbor at dusk…).\n</rendering>\n\n<inspection>\nExpose `window.tankState()`. It returns a plain JSON object with:\n\n- `liquid`: `{ name, density }`\n- `objects`: an array of `{ id, name, density, submergedFraction, state, position, settled }`, where `submergedFraction` is a number between 0 and 1 read from the simulation, and `state` is `sinking`, `floating`, or `bottom`\n- `boat`: `{ draftCm, freeboardCm, weights, sunk }`\n- `settings`: the current values of every control\n</inspection>\n\n<delivery>\nWrite the finished page in one shot.\n\n- Do not open a browser.\n- Do not click the page.\n- Do not run the simulation to visually test it.\n- Do not iterate after a preview.\n- Reason through the buoyancy computation, the drag, the surface, the boat flooding, and the controls once, then write the complete file.\n</delivery>\n\n<output-format>\nOne HTML file only. No extra JS, CSS, images, models, or texture files. No package manager and no dev server. Three.js and the physics engine may load from a CDN. Everything else is inline.\n\nThe file must start with `<!DOCTYPE html>` and end with `</html>`.\n</output-format>\n\n<important>\n- You MUST write the result directly into a file named \"index.html\" in the current working directory.\n- The page `<title>` must be your model name.\n- The only visible title or brand in the page must also be your model name. Add nothing else to either title.\n- Do not ask clarifying questions. Make the design and engineering decisions yourself.\n</important>\n\nWork only inside the current working directory. Do not read, list, search, or edit files outside the current working directory. Treat it as a standalone project root.\n\nUse pnpm exclusively if dependency installation or package scripts are needed. Do not use npm.\nYour model name is exactly: GPT-6.2 Sol. Set the browser title and the primary visible title to that name, written exactly as given. Add nothing else to either title.\nDo not edit files outside the current working directory.",
    "essais": 8
+  },
+  {
+   "slug": "non-newtonian-fluid-3d",
+   "titre": "Non Newtonian Fluid 3D",
+   "consigne": "<instructions>\nGenerate a single self-contained HTML file that runs directly in a browser.\n\nBuild a full-3D non-Newtonian fluid pool: a shallow pool of cornstarch-and-water suspension (shear-thickening), next to which the same experiment can be run in a Newtonian syrup and in a shear-thinning fluid. Two identical balls enter the pool, one laid gently on the surface and one dropped from a height, and the page shows how the fluid's flow law decides how far each one goes.\n\nThis is a simulation, not a scripted animation. Each ball's position and velocity must come out of gravity, buoyancy, and the drag of the fluid's flow law, integrated step by step. Never move a ball along a precomputed path, never set a depth or a speed from a formula, and never stop a ball by hand at a chosen depth.\n</instructions>\n\n<core-experience>\nThe page is one fullscreen 3D scene, a control bar, a settings panel, a live readout panel, and a results table.\n\n- An open pool, inner size 2.0 m long × 1.0 m wide, filled to a depth of 0.60 m, with a flat rigid floor.\n- Two identical balls hang above the pool, 0.80 m apart along its length: ball A on the left, ball B on the right.\n- On load, at t = 1 s, without any click, both balls are released at the same instant:\n  - ball A \"placed\": released at rest with its lowest point just touching the fluid surface;\n  - ball B \"dropped\": released at rest with its lowest point at the drop height above the fluid surface.\n- The run ends when each ball rests on the floor or floats at rest. The results table then fills in.\n- Run (button or R key) resets both balls with the current settings and releases them again 1 s later.\n</core-experience>\n\n<balls-and-fluids>\nThe x axis runs along the pool, y is up. The fluid surface is at y = 0 and the floor at y = −0.60 m. Each ball moves only vertically.\n\nBalls (diameter d = 0.10 m, solid):\n\n| Material | Density (kg/m³) |\n|---|---|\n| Aluminium | 2700 |\n| Steel | 7850 |\n| Nylon | 1150 |\n\nFluids (all three have density ρ = 1600 kg/m³, so only the flow law differs):\n\n| Fluid | Behavior | K (Pa·sⁿ) | n |\n|---|---|---|---|\n| Cornstarch suspension | shear-thickening | 170 | 1.5 |\n| Syrup | Newtonian | 120 | 1.0 |\n| Shear-thinning gel | shear-thinning | 85 | 0.5 |\n| Custom | set by sliders | 1 to 500 | 0.3 to 2.0 |\n\nThe flow law is mandatory and is the same for every fluid:\n\n- Shear rate around a ball: γ̇ = |v| / d, where v is the ball's vertical velocity.\n- Apparent viscosity: μ = K × γ̇^(n − 1).\n- Drag force: 3π × μ × d × |v| × f, opposite to the velocity, where f is the submerged volume fraction of the ball (0 above the surface, 1 fully under it). No drag in air.\n- Buoyancy: ρ × g × submerged volume, upward. The submerged volume of a partly immersed ball is a spherical cap.\n- Gravity: ball mass × g, downward. No added mass, no surface tension, no air drag.\n- The floor is rigid and inelastic: a ball that reaches it stops there and stays.\n\nThe fluid's resistance grows very fast at impact. The integration must stay stable: no ball may bounce back out of the fluid or oscillate around its stopping depth.\n</balls-and-fluids>\n\n<default-experiment-values>\nThese defaults are mandatory. They must be the initial values on first load so every implementation runs the same baseline experiment.\n\n- Fluid: cornstarch suspension (K = 170 Pa·sⁿ, n = 1.5, ρ = 1600 kg/m³)\n- Ball material: aluminium, for both balls\n- Drop height for ball B: 1.5 m\n- Gravity: 9.81 m/s²\n</default-experiment-values>\n\n<settings>\nA settings panel is required. Every visible control must change the next run. If a control is on screen, it is wired.\n\n- fluid: the three fluids above and Custom\n- K and n sliders, active when the fluid is Custom\n- ball material: aluminium, steel, nylon (both balls)\n- drop height for ball B, 0.25 to 2.0 m\n- gravity presets: Earth (9.81 m/s²), Mars (3.71 m/s²), Moon (1.62 m/s²)\n\nChanging a setting resets both balls to their start positions; the next run starts 1 s later.\n</settings>\n\n<live-readout>\nShow these values live for each ball, measured from the simulation:\n\n- depth of its lowest point below the surface (cm), or height above it before contact\n- vertical speed (m/s)\n- shear rate (1/s), apparent viscosity (Pa·s), drag force (N)\n- state: falling (in air), entering (partly submerged), sinking (fully submerged and moving), floating (at rest, speed under 0.005 m/s for 1 s), or on the floor\n\nShow a live depth-versus-time chart with both balls on the same axes.\n\nAfter the run, the results table shows for each ball:\n\n- speed when it first touched the surface (m/s)\n- stop depth: depth of its lowest point the first time its downward speed falls below 0.10 m/s after touching the surface (cm), or \"none\" if it reaches the floor first\n- peak deceleration: the largest upward acceleration of the ball once in the fluid (g)\n- time from release to the floor (s), and speed when it reached the floor (m/s), or \"floating\" with the measured submerged fraction\n</live-readout>\n\n<playback-and-camera>\n- Pause / Play, and simulation speed 0.1×, 0.25×, 1×. Space toggles pause unless an input is focused.\n- Cameras: Side (a cutaway view through the pool wall, both balls and the floor visible under the surface), Close-up (on ball B at the surface), Orbit (drag to orbit). Default is Side. Switching does not reset physics.\n</playback-and-camera>\n\n<rendering>\n- Choose the technology best suited to this page. Any external library must load from a pinned CDN version.\n- Physically based materials: the opaque, creamy fluid, brushed aluminium, polished steel, white nylon, the pool walls and rim.\n- A shadow map on the sun light; the balls and the pool rim cast shadows.\n- Generate the environment in code. No external HDR, model, or texture file.\n- The surface deforms around each ball and shows the impact: a splash and ripples where the fluid stays runny, a brief dry, cracked, solid-looking patch where it thickens. These effects must not change the physical result.\n- The setting around the pool, the colors, and the atmosphere are your choice.\n</rendering>\n\n<physics>\n- Fixed physics timestep with a cap on steps per frame.\n- No Math.random in the physical setup or the force computation.\n- The same settings give the same run on reload and on Run.\n- Slow motion changes the clock, not the physical result.\n</physics>\n\n<inspection>\nExpose `window.fluidState()`. It returns a plain JSON object with:\n\n- `t`: time since page load in s\n- `fluid`: `{ name, K, n, density }`\n- `balls`: an array of two `{ id, mode, material, density, depth, velocity, shearRate, viscosity, drag, submergedFraction, state }`, where `id` is `A` or `B`, `mode` is `placed` or `dropped`, `depth` is the depth of the lowest point below the surface in m (negative above it), `velocity` is in m/s and positive upward, `drag` is in N, and `state` is `falling`, `entering`, `sinking`, `floating`, or `floor`\n- `lastRun`: `null` before the first run ends, then `{ balls: [{ id, impactSpeed, stopDepth, peakDecelerationG, floorTime, floorSpeed, floatFraction }] }` in SI units, with `stopDepth` in m or `null`, `floorTime` and `floorSpeed` `null` for a floating ball, and `floatFraction` `null` for a ball on the floor\n- `settings`: the current values of every control\n</inspection>\n\n<delivery>\nUse a walking-skeleton approach: start by writing a minimal end-to-end version of index.html, then grow it in small increments until the page is complete.\n\n- Do not open a browser.\n- Do not click the page.\n- Do not run the page to visually test it.\n- Do not iterate after a preview.\n</delivery>\n\n<output-format>\nThe page must run as-is from a static web host such as GitHub Pages: one HTML file, no build step, no package manager, no server. External libraries may load from a pinned CDN version. Everything else is inline.\n\nThe file must start with `<!DOCTYPE html>` and end with `</html>`.\n</output-format>\n\n<important>\n- You MUST write the result directly into a file named \"index.html\" in the current working directory.\n- The page `<title>` must be your model name.\n- The only visible title or brand in the page must also be your model name. Add nothing else to either title.\n- Do not ask clarifying questions. Make the design and engineering decisions yourself.\n</important>\n\nWork only inside the current working directory. Do not read, list, search, or edit files outside the current working directory. Treat it as a standalone project root.\n\nUse pnpm exclusively if dependency installation or package scripts are needed. Do not use npm.\nYour model name is exactly: GPT-6.2 Sol. Set the browser title and the primary visible title to that name, written exactly as given. Add nothing else to either title.\nDo not edit files outside the current working directory.",
+   "essais": 2
   }
  ]
 }
