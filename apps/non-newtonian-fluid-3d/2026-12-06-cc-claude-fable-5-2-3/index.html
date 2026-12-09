@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude Fable 5.2</title>
+<style>
+:root{--ink:#e9edf2;--ink2:#a9b3c0;--ink3:#7c8796;--line:rgba(255,255,255,.10);--panel:rgba(20,24,30,.80);--accent:#e8dcc0;--cA:#2f7fd6;--cB:#cf7622}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#14171c;color:var(--ink);font:12.5px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
+#brand{position:fixed;left:50%;top:10px;transform:translateX(-50%);margin:0;font-size:15px;font-weight:600;letter-spacing:.04em;color:var(--ink);text-shadow:0 1px 6px rgba(0,0,0,.6);pointer-events:none;z-index:3}
+.panel{position:fixed;background:var(--panel);border:1px solid var(--line);border-radius:10px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);z-index:2}
+#settings{left:12px;top:12px;width:262px;max-height:calc(100% - 96px);overflow:auto}
+#right{right:12px;top:12px;width:372px;max-height:calc(100% - 24px);overflow:auto}
+details>summary{cursor:pointer;padding:8px 12px;font-weight:600;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink2);list-style:none;user-select:none}
+details>summary::-webkit-details-marker{display:none}
+details>summary::after{content:"–";float:right;color:var(--ink3)}
+details:not([open])>summary::after{content:"+"}
+details+details{border-top:1px solid var(--line)}
+.body{padding:2px 12px 12px}
+.row{display:grid;grid-template-columns:1fr;gap:3px;margin-top:9px}
+.row label{display:flex;justify-content:space-between;color:var(--ink2)}
+.row label b{color:var(--ink);font-weight:500;font-variant-numeric:tabular-nums}
+.row.off{opacity:.38}
+select,button{font:inherit;color:var(--ink);background:rgba(255,255,255,.07);border:1px solid var(--line);border-radius:6px;padding:5px 8px}
+select{width:100%}
+select option{background:#1b2028;color:var(--ink)}
+button{cursor:pointer}
+button:hover{background:rgba(255,255,255,.13)}
+button.on{background:var(--accent);color:#1b1a16;border-color:transparent}
+input[type=range]{width:100%;margin:0;accent-color:var(--accent)}
+.seg{display:flex}
+.seg button{flex:1;border-radius:0;margin-left:-1px}
+.seg button:first-child{border-radius:6px 0 0 6px;margin-left:0}
+.seg button:last-child{border-radius:0 6px 6px 0}
+.chk{display:flex;align-items:center;gap:8px;color:var(--ink2);margin-top:9px}
+.chk input{accent-color:var(--accent);width:15px;height:15px;margin:0}
+#bar{left:50%;bottom:12px;transform:translateX(-50%);display:flex;gap:10px;align-items:center;padding:8px 10px;white-space:nowrap;max-width:calc(100% - 24px);overflow:auto}
+#bar .lbl{color:var(--ink3);font-size:11px;margin-right:-4px}
+#status{color:var(--ink2);min-width:150px;font-variant-numeric:tabular-nums}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:3px 4px;text-align:right;border-bottom:1px solid var(--line)}
+th{color:var(--ink3);font-weight:500;font-size:11px}
+th:first-child,td:first-child{text-align:left;color:var(--ink2)}
+.sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.legend{display:flex;gap:12px;color:var(--ink2);font-size:11px;margin:4px 0 2px;flex-wrap:wrap}
+.legend i{display:inline-block;width:18px;height:0;border-top:2px solid;vertical-align:middle;margin-right:5px}
+#chartWrap{position:relative}
+#chart{width:100%;height:262px;display:block}
+#tip{position:absolute;pointer-events:none;background:rgba(10,12,16,.92);border:1px solid var(--line);border-radius:6px;padding:5px 7px;font-size:11px;display:none;white-space:nowrap;font-variant-numeric:tabular-nums}
+#resNote{color:var(--ink3);font-size:11px;margin:2px 0 6px}
+#results.stale table{opacity:.45}
+#err{position:fixed;left:50%;top:44px;transform:translateX(-50%);color:#f0b9a8;font-size:12px;z-index:4;display:none;background:var(--panel);padding:6px 10px;border-radius:6px}
+@media (max-width:980px){#right{width:300px}#settings{width:220px}}
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<h1 id="brand">Claude Fable 5.2</h1>
+<div id="err"></div>
+
+<aside id="settings" class="panel">
+<details open><summary>Settings</summary>
+<div class="body">
+  <div class="row"><label for="sFluid">Fluid</label>
+    <select id="sFluid">
+      <option value="cornstarch">Cornstarch suspension (jams)</option>
+      <option value="syrup">Syrup (Newtonian)</option>
+      <option value="gel">Shear-thinning gel</option>
+      <option value="custom">Custom</option>
+    </select></div>
+  <div class="row cust"><label for="sK">K (Pa·sⁿ)<b id="vK"></b></label><input id="sK" type="range" min="1" max="500" step="1"></div>
+  <div class="row cust"><label for="sN">n<b id="vN"></b></label><input id="sN" type="range" min="0.3" max="2" step="0.05"></div>
+  <label class="chk cust"><input id="sJam" type="checkbox">Jamming</label>
+  <div class="row cust jam"><label for="sGc">γ̇c (1/s)<b id="vGc"></b></label><input id="sGc" type="range" min="1" max="100" step="1"></div>
+  <div class="row cust jam"><label for="sTau">τ (s)<b id="vTau"></b></label><input id="sTau" type="range" min="0.1" max="5" step="0.1"></div>
+  <div class="row"><label for="sMat">Ball material</label>
+    <select id="sMat">
+      <option value="aluminium">Aluminium · 2700 kg/m³</option>
+      <option value="steel">Steel · 7850 kg/m³</option>
+      <option value="wood">Wood · 700 kg/m³</option>
+    </select></div>
+  <div class="row"><label for="sH">Drop height, ball B (m)<b id="vH"></b></label><input id="sH" type="range" min="0.25" max="2" step="0.05"></div>
+  <div class="row"><label for="sStr">Strike count, ball B<b id="vStr"></b></label><input id="sStr" type="range" min="1" max="5" step="1"></div>
+  <div class="row"><label for="sHold">Hold time before lift (s)<b id="vHold"></b></label><input id="sHold" type="range" min="0.2" max="5" step="0.1"></div>
+  <div class="row"><label>Gravity<b id="vG"></b></label>
+    <div class="seg" id="sGrav"><button data-v="earth">Earth</button><button data-v="mars">Mars</button><button data-v="moon">Moon</button></div></div>
+</div></details>
+</aside>
+
+<aside id="right" class="panel">
+<details open><summary>Live readout</summary>
+<div class="body">
+  <table id="readout"><thead><tr><th></th><th><span class="sw" style="background:var(--cA)"></span>A · placed</th><th><span class="sw" style="background:var(--cB)"></span>B · dropped</th></tr></thead><tbody></tbody></table>
+</div></details>
+<details open><summary>Depth and jam state over time</summary>
+<div class="body">
+  <div class="legend"><span><i style="border-color:var(--cA)"></i>A placed</span><span><i style="border-color:var(--cB)"></i>B dropped</span><span><i style="border-color:var(--cB);border-top-style:dashed"></i>B lifted by its arm</span></div>
+  <div id="chartWrap"><canvas id="chart"></canvas><div id="tip"></div></div>
+</div></details>
+<details open><summary>Results</summary>
+<div class="body" id="results"><div id="resNote">The table fills in when both balls are at rest.</div><div id="resBody"></div></div>
+</details>
+</aside>
+
+<div id="bar" class="panel">
+  <button id="bRun" title="R">Run</button>
+  <button id="bPause" title="Space">Pause</button>
+  <span class="lbl">Speed</span>
+  <div class="seg" id="bSpeed"><button data-v="0.01">0.01×</button><button data-v="0.1">0.1×</button><button data-v="1">1×</button></div>
+  <span class="lbl">Camera</span>
+  <div class="seg" id="bCam"><button data-v="side">Side</button><button data-v="closeup">Close-up</button><button data-v="orbit">Orbit</button></div>
+  <span id="status"></span>
+</div>
+
+<script>
+"use strict";
+//<PHYS>
+// ---------------------------------------------------------------- physics
+const D = 0.10, R = 0.05, VOL = Math.PI * D * D * D / 6;
+const RHO_F = 1270, POOL_DEPTH = 0.40, M_JAM = 500;
+const DT = 2.5e-5;            // fixed physics step: 40 kHz, a jammed strike spans ~150 steps
+const LIFT_V = 0.5, V_STRIKE = 0.10, G0 = 9.81;
+
+// submerged volume fraction of a sphere whose lowest point is h under the surface (spherical cap)
+function subFrac(h) {
+  if (h <= 0) return 0;
+  if (h >= D) return 1;
+  return h * h * (3 * R - h) / (4 * R * R * R);
+}
+// solve m*u + a*u^n = rhs for u >= 0 (backward-Euler drag step); monotone, so safeguarded Newton
+function solveU(m, a, n, rhs) {
+  if (rhs <= 0) return 0;
+  if (a <= 0) return rhs / m;
+  if (n === 1) return rhs / (m + a);
+  let lo = 0, hi = Math.min(rhs / m, Math.pow(rhs / a, 1 / n)), u = hi;
+  for (let i = 0; i < 80; i++) {
+    const un = Math.pow(u, n), g = m * u + a * un - rhs;
+    if (g > 0) hi = u; else lo = u;
+    if (Math.abs(g) <= 1e-13 * rhs) break;
+    let nu = u - g / (m + a * n * un / u);
+    if (!(nu > lo && nu < hi)) nu = 0.5 * (lo + hi);
+    if (Math.abs(nu - u) <= 1e-15 * hi) { u = nu; break; }
+    u = nu;
+  }
+  return u;
+}
+function createSim(c) {
+  const mk = (id, mode, x, startY) => ({
+    id, mode, x, startY, y: startY, v: 0, J: 0, phase: 'held', strike: 0,
+    armed: false, touched: false, holdT: 0, floatT: 0, floating: false,
+    recs: [], cur: null, floorTime: null, floorSpeed: null, hitN: 0, hitV: 0,
+    f: 0, shear: 0, mu: c.K, drag: 0, pressure: 0
+  });
+  const s = {
+    c, mass: c.density * VOL, steps: 0, time: 0, released: false, done: false, result: null,
+    decay: c.jam ? Math.exp(-DT / c.jam.tau) : 1,
+    balls: [mk('A', 'placed', -0.4, 0), mk('B', 'dropped', 0.4, c.dropHeight)]
+  };
+  s.balls.forEach(b => evaluate(s, b));
+  return s;
+}
+function startStrike(b) {
+  b.strike++;
+  b.cur = { impactSpeed: null, stopDepth: null, peakA: 0, peakP: 0, ended: false };
+  b.recs.push(b.cur);
+  b.armed = false; b.touched = false;
+}
+function releaseSim(s) {
+  s.released = true;
+  for (const b of s.balls) { b.phase = 'free'; b.v = 0; startStrike(b); }
+}
+// readout quantities from the current state, straight from the flow law
+function evaluate(s, b) {
+  const c = s.c, h = -b.y, av = Math.abs(b.v);
+  b.f = subFrac(h);
+  b.shear = av / D;
+  const sh = b.shear > 0 ? b.shear : (c.n < 1 ? 1e-6 : c.n > 1 ? 0 : 1);
+  b.mu = c.K * Math.pow(sh, c.n - 1) * (1 + M_JAM * b.J);
+  if (b.phase === 'lift' || av === 0 || b.f <= 0) { b.drag = 0; b.pressure = 0; return; }
+  b.drag = 3 * Math.PI * b.mu * D * av * b.f;
+  const area = h < R ? Math.PI * h * (D - h) : Math.PI * D * D / 4;
+  b.pressure = b.drag / area;
+}
+function jamRule(s, b, f, shear) {
+  const j = s.c.jam;
+  if (!j) { b.J = 0; return; }
+  if (f > 0 && shear > j.gc) b.J = 1; else b.J *= s.decay;
+}
+function stepBall(s, b) {
+  const c = s.c, dt = DT;
+  if (b.phase === 'floor') { jamRule(s, b, 1, 0); evaluate(s, b); return; }
+  if (b.phase === 'lift') {                       // the only prescribed motion: carried by the arm
+    b.v = LIFT_V;
+    jamRule(s, b, subFrac(-b.y), LIFT_V / D);
+    b.y += LIFT_V * dt;
+    if (b.y >= b.startY) { b.y = b.startY; b.v = 0; b.phase = 'free'; startStrike(b); }
+    evaluate(s, b);
+    return;
+  }
+  // free ball (also during the hold before a lift): gravity + buoyancy + flow-law drag
+  if (!b.touched && b.y <= 0) {
+    b.touched = true; b.hitN++; b.hitV = Math.abs(b.v);
+    if (b.cur && !s.done) b.cur.impactSpeed = b.hitV;
+  }
+  const f = subFrac(-(b.y + 0.5 * b.v * dt));     // submerged fraction at the half step
+  jamRule(s, b, f, Math.abs(b.v) / D);
+  const m = s.mass;
+  const fext = -m * c.g + RHO_F * c.g * VOL * f;
+  // drag = 3*pi*mu*d*|v|*f with mu = K*(|v|/d)^(n-1)*(1+M*J)  ->  k*|v|^n, taken implicitly
+  const k = 3 * Math.PI * c.K * Math.pow(D, 2 - c.n) * f * (1 + M_JAM * b.J);
+  const rhs = m * b.v + dt * fext;
+  const u = solveU(m, dt * k, c.n, Math.abs(rhs));
+  const vn = rhs < 0 ? -u : u;
+  const acc = (vn - b.v) / dt;
+  b.v = vn;
+  b.y += vn * dt;
+  if (b.y <= -POOL_DEPTH) {                       // rigid, inelastic floor
+    b.y = -POOL_DEPTH;
+    if (!s.done) {
+      b.floorSpeed = Math.abs(vn); b.floorTime = s.time + dt;
+      if (b.cur && !b.cur.ended) { b.cur.ended = true; b.cur.stopDepth = null; }
+    }
+    b.v = 0; b.phase = 'floor'; b.floating = false;
+    evaluate(s, b);
+    return;
+  }
+  evaluate(s, b);
+  const cur = b.cur;
+  if (cur && !cur.ended && !s.done && f > 0) {
+    if (acc > cur.peakA) cur.peakA = acc;
+    if (b.pressure > cur.peakP) cur.peakP = b.pressure;
+  }
+  const down = -vn;
+  if (cur && !cur.ended) {
+    if (!b.armed) { if (f > 0 && down > V_STRIKE) b.armed = true; }
+    else if (down < V_STRIKE) {
+      b.armed = false; cur.ended = true; cur.stopDepth = -b.y;
+      if (b.mode === 'dropped' && b.strike < c.strikes) { b.phase = 'hold'; b.holdT = c.holdTime; }
+    }
+  }
+  if (b.f > 0 && Math.abs(vn) < 0.005 && b.J < 0.01) { b.floatT += dt; if (b.floatT >= 1) b.floating = true; }
+  else { b.floatT = 0; b.floating = false; }
+  if (b.phase === 'hold') {
+    b.holdT -= dt;
+    if (b.holdT <= 0) { b.phase = 'lift'; b.v = LIFT_V; b.floatT = 0; b.floating = false; evaluate(s, b); }
+  }
+}
+function stepSim(s) {
+  if (!s.released) return;
+  for (const b of s.balls) stepBall(s, b);
+  s.steps++; s.time = s.steps * DT;
+  if (!s.done) {
+    let all = true;
+    for (const b of s.balls) if (!(b.phase === 'floor' || (b.phase === 'free' && b.floating))) all = false;
+    if (all) finishSim(s);
+  }
+}
+function finishSim(s) {
+  s.done = true;
+  s.result = { balls: s.balls.map(b => {
+    if (b.cur && !b.cur.ended) { b.cur.ended = true; b.cur.stopDepth = -b.y; }
+    const fl = b.phase === 'floor';
+    return {
+      id: b.id,
+      strikes: b.recs.map(r => ({ impactSpeed: r.impactSpeed === null ? 0 : r.impactSpeed, stopDepth: r.stopDepth,
+        peakDecelerationG: r.peakA / G0, peakPressure: r.peakP })),
+      floorTime: fl ? b.floorTime : null, floorSpeed: fl ? b.floorSpeed : null, floatFraction: fl ? null : b.f
+    };
+  }) };
+}
+function ballState(b) {
+  if (b.phase === 'floor') return 'floor';
+  if (b.phase === 'lift') return 'lifting';
+  if (b.f <= 0) return 'falling';
+  if (b.floating) return 'floating';
+  if (b.f < 1) return 'entering';
+  return 'sinking';
+}
+//</PHYS>
+
+// ---------------------------------------------------------------- settings
+const FLUIDS = {
+  cornstarch: { name: 'Cornstarch suspension', K: 120, n: 1.0, jam: true, gc: 10, tau: 1.0 },
+  syrup: { name: 'Syrup', K: 120, n: 1.0, jam: false, gc: 10, tau: 1.0 },
+  gel: { name: 'Shear-thinning gel', K: 97, n: 0.5, jam: false, gc: 10, tau: 1.0 },
+  custom: { name: 'Custom' }
+};
+const MATERIALS = { aluminium: 2700, steel: 7850, wood: 700 };
+const GRAVITY = { earth: 9.81, mars: 3.71, moon: 1.62 };
+const S = {
+  fluid: 'cornstarch', K: 120, n: 1.0, jamming: true, criticalShearRate: 10, relaxationTime: 1.0,
+  material: 'aluminium', dropHeight: 1.5, strikes: 3, holdTime: 0.5, gravity: 'earth',
+  speed: 1, camera: 'side', paused: false
+};
+function simConfig() {
+  return {
+    fluidKey: S.fluid, fluidName: FLUIDS[S.fluid].name, K: S.K, n: S.n,
+    jam: S.jamming ? { gc: S.criticalShearRate, tau: S.relaxationTime } : null,
+    material: S.material, density: MATERIALS[S.material],
+    dropHeight: S.dropHeight, strikes: S.strikes, holdTime: S.holdTime, g: GRAVITY[S.gravity]
+  };
+}
+
+const APP = window.APP = { S, D, R, POOL_DEPTH, sim: null, t: 0, count: 0, resetId: 0, render: null, lastRun: null, ballState };
+let traces = null, accT = 0, lastRunLabel = '';
+const MAX_STEPS = 4000;       // cap per frame (0.1 s of simulated time)
+const $ = id => document.getElementById(id);
+
+function newTrace() { return { t: [], y: [], J: [], lift: [] }; }
+function sample(force) {
+  const s = APP.sim;
+  for (let i = 0; i < 2; i++) {
+    const b = s.balls[i], tr = traces[i], n = tr.t.length, lift = b.phase === 'lift';
+    if (force || n === 0 || lift !== tr.lift[n - 1] || s.time - tr.t[n - 1] >= 0.02 ||
+        Math.abs(b.y - tr.y[n - 1]) > 0.002 || Math.abs(b.J - tr.J[n - 1]) > 0.02) {
+      tr.t.push(s.time); tr.y.push(b.y); tr.J.push(b.J); tr.lift.push(lift);
+    }
+  }
+}
+function resetRun() {
+  APP.sim = createSim(simConfig());
+  APP.count = 0; accT = 0; APP.resetId++;
+  traces = APP.traces = [newTrace(), newTrace()];
+  $('results').classList.toggle('stale', !!APP.lastRun);
+  if (APP.lastRun) $('resNote').textContent = 'Previous run (' + lastRunLabel + '). New results appear when both balls are at rest.';
+}
+function onDone() {
+  const s = APP.sim;
+  APP.lastRun = s.result;
+  lastRunLabel = s.c.fluidName + ', ' + s.c.material + ', ' + s.c.dropHeight.toFixed(2) + ' m, g = ' + s.c.g + ' m/s²';
+  sample(true);
+  renderResults();
+}
+
+// ---------------------------------------------------------------- main loop
+let lastNow = performance.now();
+function tick(now) {
+  let dt = (now - lastNow) / 1000; lastNow = now;
+  if (!(dt > 0)) dt = 0;
+  if (dt > 0.1) dt = 0.1;
+  if (S.paused) return 0;
+  const s = APP.sim;
+  if (!s.released) {
+    APP.count += dt; APP.t += dt;
+    if (APP.count >= 1) { releaseSim(s); sample(true); }
+    return dt;
+  }
+  const sd = dt * S.speed;               // slow motion scales the clock, never the step
+  APP.t += sd; accT += sd;
+  let n = Math.floor(accT / DT);
+  if (n > MAX_STEPS) { n = MAX_STEPS; accT = 0; } else accT -= n * DT;
+  for (let i = 0; i < n; i++) {
+    const was = s.done;
+    stepSim(s);
+    if (!was) { if (s.done) onDone(); else sample(false); }
+  }
+  return sd;
+}
+function frame(now) {
+  const vis = tick(now);
+  updateUI(now);
+  if (APP.render) { try { APP.render(vis); } catch (e) { showErr('Render error: ' + e.message); APP.render = null; } }
+  requestAnimationFrame(frame);
+}
+// keeps the simulation advancing if the tab stops receiving animation frames
+setInterval(() => { const now = performance.now(); if (now - lastNow > 300) tick(now); }, 250);
+function showErr(m) { const e = $('err'); e.textContent = m; e.style.display = 'block'; }
+APP.showErr = showErr;
+
+// ---------------------------------------------------------------- inspection
+window.fluidState = function () {
+  const s = APP.sim, c = s.c;
+  return {
+    t: APP.t,
+    fluid: { name: c.fluidName, K: c.K, n: c.n, density: RHO_F,
+      jamming: c.jam ? { criticalShearRate: c.jam.gc, viscosityRatio: M_JAM, relaxationTime: c.jam.tau } : null },
+    balls: s.balls.map(b => ({
+      id: b.id, mode: b.mode, material: c.material, density: c.density,
+      depth: -b.y, velocity: b.v, shearRate: b.shear, viscosity: b.mu, drag: b.drag, jam: b.J,
+      pressure: b.pressure, submergedFraction: b.f, strike: b.strike, state: ballState(b)
+    })),
+    lastRun: APP.lastRun ? JSON.parse(JSON.stringify(APP.lastRun)) : null,
+    settings: {
+      fluid: S.fluid, K: S.K, n: S.n, jamming: S.jamming, criticalShearRate: S.criticalShearRate,
+      relaxationTime: S.relaxationTime, material: S.material, dropHeight: S.dropHeight, strikes: S.strikes,
+      holdTime: S.holdTime, gravity: S.gravity, gravityValue: GRAVITY[S.gravity],
+      speed: S.speed, camera: S.camera, paused: S.paused
+    }
+  };
+};
+
+// ---------------------------------------------------------------- controls
+function syncControls() {
+  $('sFluid').value = S.fluid;
+  $('sK').value = S.K; $('vK').textContent = S.K.toFixed(0);
+  $('sN').value = S.n; $('vN').textContent = S.n.toFixed(2);
+  $('sJam').checked = S.jamming;
+  $('sGc').value = S.criticalShearRate; $('vGc').textContent = S.criticalShearRate.toFixed(0);
+  $('sTau').value = S.relaxationTime; $('vTau').textContent = S.relaxationTime.toFixed(1);
+  $('sMat').value = S.material;
+  $('sH').value = S.dropHeight; $('vH').textContent = S.dropHeight.toFixed(2);
+  $('sStr').value = S.strikes; $('vStr').textContent = S.strikes;
+  $('sHold').value = S.holdTime; $('vHold').textContent = S.holdTime.toFixed(1);
+  $('vG').textContent = GRAVITY[S.gravity].toFixed(2) + ' m/s²';
+  const cust = S.fluid === 'custom';
+  document.querySelectorAll('.cust').forEach(el => {
+    const off = !cust || (el.classList.contains('jam') && !S.jamming);
+    el.classList.toggle('off', off);
+    el.querySelectorAll('input').forEach(i => i.disabled = off);
+  });
+  seg('sGrav', S.gravity); seg('bSpeed', String(S.speed)); seg('bCam', S.camera);
+  $('bPause').textContent = S.paused ? 'Play' : 'Pause';
+}
+function seg(id, v) { $(id).querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === v)); }
+function changed() { syncControls(); resetRun(); }
+$('sFluid').addEventListener('change', e => {
+  S.fluid = e.target.value;
+  const f = FLUIDS[S.fluid];
+  if (S.fluid !== 'custom') { S.K = f.K; S.n = f.n; S.jamming = f.jam; S.criticalShearRate = f.gc; S.relaxationTime = f.tau; }
+  changed();
+});
+const num = (id, key) => $(id).addEventListener('input', e => { S[key] = parseFloat(e.target.value); changed(); });
+num('sK', 'K'); num('sN', 'n'); num('sGc', 'criticalShearRate'); num('sTau', 'relaxationTime');
+num('sH', 'dropHeight'); num('sStr', 'strikes'); num('sHold', 'holdTime');
+$('sJam').addEventListener('change', e => { S.jamming = e.target.checked; changed(); });
+$('sMat').addEventListener('change', e => { S.material = e.target.value; changed(); });
+$('sGrav').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; b.blur(); S.gravity = b.dataset.v; changed(); });
+$('bSpeed').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; b.blur(); S.speed = parseFloat(b.dataset.v); syncControls(); });
+$('bCam').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; b.blur(); S.camera = b.dataset.v; syncControls(); });
+$('bRun').addEventListener('click', e => { e.currentTarget.blur(); resetRun(); });
+$('bPause').addEventListener('click', e => { e.currentTarget.blur(); S.paused = !S.paused; syncControls(); });
+window.addEventListener('keydown', e => {
+  const tg = (e.target && e.target.tagName) || '';
+  if (tg === 'INPUT' || tg === 'SELECT' || tg === 'TEXTAREA') return;
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.code === 'Space') { e.preventDefault(); S.paused = !S.paused; syncControls(); }
+  else if (e.key === 'r' || e.key === 'R') { resetRun(); }
+});
+
+// ---------------------------------------------------------------- readout
+const ROWS = [
+  ['Depth of lowest point', b => b.y <= 0 ? (-b.y * 100).toFixed(2) + ' cm' : (b.y * 100).toFixed(1) + ' cm above'],
+  ['Vertical speed (m/s)', b => fx(b.v, 3)],
+  ['Shear rate (1/s)', b => fx(b.shear, 2)],
+  ['Apparent viscosity (Pa·s)', b => b.mu >= 1e6 ? b.mu.toExponential(2) : fx(b.mu, b.mu < 100 ? 1 : 0)],
+  ['Drag force (N)', b => fx(b.drag, b.drag < 100 ? 2 : 0)],
+  ['Jam state J', b => fx(b.J, 3)],
+  ['Contact pressure (kPa)', b => fx(b.pressure / 1000, b.pressure < 1e5 ? 2 : 0)],
+  ['Strike', (b, s) => b.mode === 'dropped' ? b.strike + ' / ' + s.c.strikes : '–'],
+  ['State', b => b.phase === 'held' ? 'held by arm' : b.phase === 'floor' ? 'on the floor' : ballState(b)]
+];
+function fx(v, d) { const s = v.toFixed(d); return s.replace(/^-(0(\.0+)?)$/, '$1').replace('-', '−'); }
+const roCells = [];
+(function buildReadout() {
+  const tb = $('readout').tBodies[0];
+  for (const r of ROWS) {
+    const tr = tb.insertRow(); tr.insertCell().textContent = r[0];
+    roCells.push([tr.insertCell(), tr.insertCell()]);
+  }
+})();
+let lastUI = 0;
+function updateUI(now) {
+  if (now - lastUI < 66) return;
+  lastUI = now;
+  const s = APP.sim;
+  for (let r = 0; r < ROWS.length; r++) for (let i = 0; i < 2; i++) {
+    const txt = ROWS[r][1](s.balls[i], s);
+    if (roCells[r][i].textContent !== txt) roCells[r][i].textContent = txt;
+  }
+  let st;
+  if (!s.released) st = 'Release in ' + Math.max(0, 1 - APP.count).toFixed(1) + ' s';
+  else if (s.done) st = 'Run complete · ' + s.time.toFixed(2) + ' s';
+  else st = 't = ' + s.time.toFixed(S.speed < 1 ? 4 : 2) + ' s after release';
+  if (S.paused) st += ' · paused';
+  $('status').textContent = st;
+  drawChart();
+}
+function renderResults() {
+  const r = APP.lastRun; if (!r) return;
+  let h = '<table><thead><tr><th>Strike</th><th>Impact (m/s)</th><th>Stop depth (cm)</th><th>Peak decel. (g)</th><th>Peak pressure (kPa)</th></tr></thead><tbody>';
+  for (const b of r.balls) b.strikes.forEach((k, i) => {
+    h += '<tr><td><span class="sw" style="background:var(--c' + b.id + ')"></span>' + (b.id === 'A' ? 'A placed' : 'B strike ' + (i + 1)) + '</td><td>' +
+      k.impactSpeed.toFixed(2) + '</td><td>' + (k.stopDepth === null ? 'none' : (k.stopDepth * 100).toFixed(2)) + '</td><td>' +
+      k.peakDecelerationG.toFixed(k.peakDecelerationG < 10 ? 3 : 1) + '</td><td>' + (k.peakPressure / 1000).toFixed(k.peakPressure < 1e5 ? 2 : 0) + '</td></tr>';
+  });
+  h += '</tbody></table><table style="margin-top:8px"><thead><tr><th>Ball</th><th>Release to floor (s)</th><th>Speed at floor (m/s)</th></tr></thead><tbody>';
+  for (const b of r.balls) {
+    h += '<tr><td><span class="sw" style="background:var(--c' + b.id + ')"></span>' + b.id + '</td>';
+    if (b.floorTime !== null) h += '<td>' + b.floorTime.toFixed(2) + '</td><td>' + b.floorSpeed.toFixed(3) + '</td></tr>';
+    else h += '<td colspan="2">floating, ' + (b.floatFraction * 100).toFixed(1) + ' % submerged</td></tr>';
+  }
+  h += '</tbody></table>';
+  $('resBody').innerHTML = h;
+  $('results').classList.remove('stale');
+  $('resNote').textContent = lastRunLabel + '. Peak deceleration in units of 9.81 m/s².';
+}
+
+// ---------------------------------------------------------------- chart
+const chart = $('chart'), cx = chart.getContext('2d');
+const COL = ['#2f7fd6', '#cf7622'];
+let hoverX = null;
+chart.addEventListener('mousemove', e => { hoverX = e.offsetX; });
+chart.addEventListener('mouseleave', () => { hoverX = null; $('tip').style.display = 'none'; });
+function nearest(tr, t) {
+  let lo = 0, hi = tr.t.length - 1;
+  if (hi < 0) return -1;
+  while (hi - lo > 1) { const m = (lo + hi) >> 1; if (tr.t[m] <= t) lo = m; else hi = m; }
+  return Math.abs(tr.t[hi] - t) < Math.abs(tr.t[lo] - t) ? hi : lo;
+}
+function drawChart() {
+  const w = chart.clientWidth, h = chart.clientHeight;
+  if (!w || !h) return;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  if (chart.width !== Math.round(w * dpr) || chart.height !== Math.round(h * dpr)) { chart.width = Math.round(w * dpr); chart.height = Math.round(h * dpr); }
+  cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  cx.clearRect(0, 0, w, h);
+  const s = APP.sim, top = s.c.dropHeight;
+  const L = 44, Rm = 18, T1 = 18, H1 = 138, T2 = T1 + H1 + 30, H2 = 46;
+  const tEnd = traces[0].t.length ? traces[0].t[traces[0].t.length - 1] : 0;
+  const tmax = Math.max(8, tEnd * 1.06);
+  const X = t => L + (w - L - Rm) * t / tmax;
+  const ys = T1 + H1 * 0.36;                       // surface line; the scale above it is compressed
+  const Yd = y => y >= 0 ? ys - (y / top) * (ys - T1) : ys + (-y / POOL_DEPTH) * (T1 + H1 - ys);
+  const YJ = j => T2 + H2 * (1 - j);
+  cx.font = '10.5px system-ui,sans-serif'; cx.lineWidth = 1; cx.textBaseline = 'middle';
+  const grid = (y, label, strong) => {
+    cx.strokeStyle = strong ? 'rgba(255,255,255,.28)' : 'rgba(255,255,255,.09)';
+    cx.beginPath(); cx.moveTo(L, Math.round(y) + .5); cx.lineTo(w - Rm, Math.round(y) + .5); cx.stroke();
+    cx.fillStyle = '#7c8796'; cx.textAlign = 'right'; cx.fillText(label, L - 5, y);
+  };
+  cx.fillStyle = '#a9b3c0'; cx.textAlign = 'left';
+  cx.fillText('Depth of lowest point (cm) · scale compressed above the surface', 2, 7);
+  grid(Yd(top), '−' + (top * 100).toFixed(0), false);
+  grid(Yd(0), '0', true); grid(Yd(-0.1), '10', false); grid(Yd(-0.2), '20', false); grid(Yd(-0.3), '30', false); grid(Yd(-0.4), '40', true);
+  cx.fillStyle = '#7c8796'; cx.textAlign = 'right';
+  cx.fillText('surface', w - Rm, Yd(0) - 7); cx.fillText('floor', w - Rm, Yd(-0.4) - 7);
+  cx.fillStyle = '#a9b3c0'; cx.textAlign = 'left'; cx.fillText('Jam state J', 2, T2 - 11);
+  grid(YJ(1), '1', false); grid(YJ(0.5), '0.5', false); grid(YJ(0), '0', true);
+  const stepT = tmax <= 12 ? 2 : tmax <= 30 ? 5 : tmax <= 80 ? 10 : 20;
+  cx.textAlign = 'center'; cx.fillStyle = '#7c8796';
+  for (let t = 0; t <= tmax; t += stepT) {
+    cx.strokeStyle = 'rgba(255,255,255,.06)';
+    cx.beginPath(); cx.moveTo(Math.round(X(t)) + .5, T1); cx.lineTo(Math.round(X(t)) + .5, T2 + H2); cx.stroke();
+    cx.fillText(t.toFixed(0), X(t), T2 + H2 + 10);
+  }
+  cx.textAlign = 'right'; cx.fillText('time since release (s)', w - Rm, T2 + H2 + 24);
+  cx.lineWidth = 2; cx.lineJoin = 'round';
+  for (let i = 0; i < 2; i++) {
+    const tr = traces[i], n = tr.t.length;
+    if (n < 1) continue;
+    cx.strokeStyle = COL[i];
+    for (const [fn, key, dashOK] of [[Yd, 'y', true], [YJ, 'J', false]]) {
+      let k = 1;
+      while (k < n) {
+        const dash = dashOK && tr.lift[k];
+        cx.setLineDash(dash ? [4, 3] : []);
+        cx.beginPath(); cx.moveTo(X(tr.t[k - 1]), fn(tr[key][k - 1]));
+        while (k < n && (dashOK && tr.lift[k]) === dash) { cx.lineTo(X(tr.t[k]), fn(tr[key][k])); k++; }
+        cx.stroke();
+      }
+      cx.setLineDash([]);
+      // direct label at the end of each line, in ink colour with a coloured dot
+      const ex = X(tr.t[n - 1]), ey = fn(tr[key][n - 1]);
+      cx.fillStyle = COL[i]; cx.beginPath(); cx.arc(ex, ey, 3, 0, 6.2832); cx.fill();
+      cx.fillStyle = '#e9edf2'; cx.textAlign = 'left'; cx.fillText(i ? 'B' : 'A', ex + 5, ey + (i ? -6 : 6));
+    }
+  }
+  const tip = $('tip');
+  if (hoverX !== null && hoverX >= L && hoverX <= w - Rm && traces[0].t.length) {
+    const t = (hoverX - L) / (w - L - Rm) * tmax;
+    cx.strokeStyle = 'rgba(255,255,255,.4)'; cx.lineWidth = 1;
+    cx.beginPath(); cx.moveTo(hoverX + .5, T1); cx.lineTo(hoverX + .5, T2 + H2); cx.stroke();
+    let html = 't = ' + Math.min(t, tEnd).toFixed(2) + ' s';
+    for (let i = 0; i < 2; i++) {
+      const tr = traces[i], k = nearest(tr, t);
+      if (k < 0) continue;
+      const y = tr.y[k];
+      html += '<br><span class="sw" style="background:' + COL[i] + '"></span>' + (i ? 'B' : 'A') + ' · ' +
+        (y <= 0 ? (-y * 100).toFixed(2) + ' cm deep' : (y * 100).toFixed(1) + ' cm above') + ' · J ' + tr.J[k].toFixed(2) + (tr.lift[k] ? ' · lifting' : '');
+    }
+    tip.innerHTML = html; tip.style.display = 'block';
+    tip.style.left = Math.min(hoverX + 10, w - 190) + 'px'; tip.style.top = (T1 + 4) + 'px';
+  } else tip.style.display = 'none';
+}
+
+syncControls();
+resetRun();
+requestAnimationFrame(t => { lastNow = t; requestAnimationFrame(frame); });
+</script>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+</script>
+<script type="module">
+// ---------------------------------------------------------------- 3D scene (display only: reads the simulation, never writes to it)
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const APP = window.APP, S = APP.S, R = APP.R, DEPTH = APP.POOL_DEPTH;
+const canvas = document.getElementById('gl');
+let renderer;
+try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true }); }
+catch (e) { APP.showErr('WebGL is not available. The simulation, readouts and chart still run.'); throw e; }
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.localClippingEnabled = true;
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(32, 1, 0.05, 120);
+const controls = new OrbitControls(camera, canvas);
+controls.enabled = false; controls.enableDamping = true; controls.maxPolarAngle = 1.52; controls.minDistance = 0.4; controls.maxDistance = 14;
+
+// deterministic generator for textures and splash droplets (visual only)
+function prng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+
+// environment generated in code: gradient studio dome with soft boxes, prefiltered for PBR
+(function buildEnv() {
+  const es = new THREE.Scene();
+  const g = new THREE.SphereGeometry(40, 48, 24);
+  const col = new Float32Array(g.attributes.position.count * 3), p = g.attributes.position;
+  const c0 = new THREE.Color(0.035, 0.04, 0.05), c1 = new THREE.Color(0.30, 0.33, 0.38), c2 = new THREE.Color(0.55, 0.68, 0.90), c = new THREE.Color();
+  for (let i = 0; i < p.count; i++) {
+    const h = p.getY(i) / 40;
+    if (h < 0) c.copy(c1).lerp(c0, Math.min(1, -h * 4)); else c.copy(c1).lerp(c2, Math.pow(h, 0.6));
+    col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b;
+  }
+  g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  es.add(new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide })));
+  const box = (w, h, x, y, z, r, gg, b) => {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }));
+    m.material.color.setRGB(r, gg, b); m.position.set(x, y, z); m.lookAt(0, 0.3, 0); es.add(m);
+  };
+  box(9, 5, 7, 11, 8, 14, 13, 11.5);      // key soft box, sun side
+  box(7, 9, -13, 6, 3, 2.2, 2.8, 3.8);    // cool fill
+  box(12, 3, 0, 5, -14, 3.2, 3.0, 2.8);   // back strip
+  box(4, 4, -3, 14, -2, 5, 5, 5);         // top
+  const pm = new THREE.PMREMGenerator(renderer);
+  const rt = pm.fromScene(es, 0.02);
+  scene.environment = rt.texture; scene.background = rt.texture;
+  scene.backgroundBlurriness = 0.55; scene.backgroundIntensity = 0.55;
+  pm.dispose();
+})();
+
+const sun = new THREE.DirectionalLight(0xfff1dc, 3.2);
+sun.position.set(2.6, 5.2, 3.4); sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+const sc = sun.shadow.camera; sc.left = -2.6; sc.right = 2.6; sc.top = 3.4; sc.bottom = -1.6; sc.near = 0.5; sc.far = 14;
+sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.012;
+scene.add(sun, sun.target);
+scene.add(new THREE.HemisphereLight(0xbfd4ff, 0x2a2622, 0.35));
+
+// ---------- textures made in code
+function canvasTex(w, h, draw, srgb) {
+  const cv = document.createElement('canvas'); cv.width = w; cv.height = h; draw(cv.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  if (srgb) t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  return t;
+}
+const tileTex = canvasTex(256, 256, (c, w, h) => {
+  const r = prng(7); c.fillStyle = '#5a5f66'; c.fillRect(0, 0, w, h);
+  for (let i = 0; i < 2600; i++) { const v = 78 + r() * 34 | 0; c.fillStyle = 'rgba(' + v + ',' + (v + 4) + ',' + (v + 10) + ',.35)'; c.fillRect(r() * w, r() * h, 2 + r() * 4, 2 + r() * 4); }
+  c.strokeStyle = '#2c3036'; c.lineWidth = 3; c.strokeRect(0, 0, w, h);
+}, true);
+tileTex.repeat.set(40, 40);
+const brushTex = canvasTex(256, 256, (c, w, h) => {
+  const r = prng(11); c.fillStyle = '#b4b4b4'; c.fillRect(0, 0, w, h);
+  for (let i = 0; i < 1400; i++) { const v = 120 + r() * 135 | 0; c.fillStyle = 'rgba(' + v + ',' + v + ',' + v + ',.5)'; c.fillRect(r() * w - 40, r() * h, 30 + r() * 120, 1); }
+});
+brushTex.repeat.set(1, 3);
+const woodTex = canvasTex(512, 256, (c, w, h) => {
+  const r = prng(23); c.fillStyle = '#a8713c'; c.fillRect(0, 0, w, h);
+  for (let i = 0; i < 90; i++) {
+    const y0 = r() * h, a = 3 + r() * 9, ph = r() * 6.28, k = 1 + (r() * 3 | 0), d = r();
+    c.strokeStyle = d < 0.5 ? 'rgba(92,52,22,' + (0.15 + r() * 0.35) + ')' : 'rgba(214,160,98,' + (0.10 + r() * 0.25) + ')';
+    c.lineWidth = 0.6 + r() * 2.4; c.beginPath();
+    for (let x = 0; x <= w; x += 8) { const y = y0 + a * Math.sin(k * x / w * 6.2832 + ph); if (x) c.lineTo(x, y); else c.moveTo(x, y); }
+    c.stroke();
+  }
+}, true);
+
+// ---------- materials
+const CREAM = 0xefe2c4;
+const mats = {
+  aluminium: new THREE.MeshPhysicalMaterial({ color: 0xd3d6da, metalness: 1, roughness: 0.52, roughnessMap: brushTex, envMapIntensity: 1.1 }),
+  steel: new THREE.MeshPhysicalMaterial({ color: 0xcfd3d8, metalness: 1, roughness: 0.05, envMapIntensity: 1.25 }),
+  wood: new THREE.MeshPhysicalMaterial({ map: woodTex, metalness: 0, roughness: 0.55, clearcoat: 1, clearcoatRoughness: 0.06 })
+};
+const mWall = new THREE.MeshStandardMaterial({ color: 0x2f4654, roughness: 0.55, metalness: 0.05 });
+const mRim = new THREE.MeshStandardMaterial({ color: 0xb9bec4, roughness: 0.32, metalness: 1, roughnessMap: brushTex });
+const mGlass = new THREE.MeshPhysicalMaterial({ color: 0xcfe6ee, roughness: 0.04, metalness: 0, transparent: true, opacity: 0.13, depthWrite: false, envMapIntensity: 1.4 });
+const mGround = new THREE.MeshStandardMaterial({ map: tileTex, roughness: 0.82, metalness: 0 });
+const mArm = new THREE.MeshPhysicalMaterial({ color: 0xd9622b, roughness: 0.42, metalness: 0.1, clearcoat: 0.6, clearcoatRoughness: 0.25 });
+const mArmDark = new THREE.MeshStandardMaterial({ color: 0x23272d, roughness: 0.45, metalness: 0.85 });
+const mPad = new THREE.MeshStandardMaterial({ color: 0x15171a, roughness: 0.9 });
+
+function box(w, h, d, x, y, z, m, parent, cast = true, recv = true) {
+  const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); o.castShadow = cast; o.receiveShadow = recv; (parent || scene).add(o); return o;
+}
+// ---------- room floor and pool (inner 2.0 x 1.0 m, fluid surface at y = 0, floor at y = -0.40)
+const GY = -0.46;
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), mGround);
+ground.rotation.x = -Math.PI / 2; ground.position.y = GY; ground.receiveShadow = true; scene.add(ground);
+box(2.08, 0.06, 1.08, 0, -0.43, 0, mWall);
+box(2.08, 0.52, 0.04, 0, -0.14, -0.52, mWall);
+box(0.04, 0.52, 1.0, -1.02, -0.14, 0, mWall);
+box(0.04, 0.52, 1.0, 1.02, -0.14, 0, mWall);
+box(2.08, 0.52, 0.04, 0, -0.14, 0.52, mGlass, null, false, false);
+box(2.16, 0.02, 0.08, 0, 0.13, -0.52, mRim);
+box(2.16, 0.02, 0.08, 0, 0.13, 0.52, mRim);
+box(0.08, 0.02, 0.96, -1.04, 0.13, 0, mRim);
+box(0.08, 0.02, 0.96, 1.04, 0.13, 0, mRim);
+
+// ---------- fluid surface: a height field driven by the balls (cosmetic, never fed back into the physics)
+const NX = 160, NZ = 80, DX = 2 / NX, W1 = NX + 1, H1 = NZ + 1, NV = W1 * H1;
+const Hh = new Float32Array(NV), Vv = new Float32Array(NV), Jc = new Float32Array(NV);
+const sGeo = new THREE.BufferGeometry();
+const sPos = new Float32Array(NV * 3), sNor = new Float32Array(NV * 3);
+for (let j = 0; j < H1; j++) for (let i = 0; i < W1; i++) { const k = (j * W1 + i) * 3; sPos[k] = -1 + i * DX; sPos[k + 2] = -0.5 + j * DX; sNor[k + 1] = 1; }
+const sIdx = new Uint32Array(NX * NZ * 6);
+for (let j = 0, q = 0; j < NZ; j++) for (let i = 0; i < NX; i++) { const a = j * W1 + i, b = a + 1, c = a + W1, d = c + 1; sIdx[q++] = a; sIdx[q++] = c; sIdx[q++] = b; sIdx[q++] = b; sIdx[q++] = c; sIdx[q++] = d; }
+sGeo.setIndex(new THREE.BufferAttribute(sIdx, 1));
+sGeo.setAttribute('position', new THREE.BufferAttribute(sPos, 3));
+sGeo.setAttribute('normal', new THREE.BufferAttribute(sNor, 3));
+sGeo.setAttribute('aJam', new THREE.BufferAttribute(Jc, 1));
+sGeo.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0, 0), 1.3);
+const mFluid = new THREE.MeshPhysicalMaterial({ color: CREAM, roughness: 0.2, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.07, side: THREE.DoubleSide });
+// the jam state J, painted per vertex, turns the glossy liquid dry and matte
+mFluid.onBeforeCompile = sh => {
+  sh.vertexShader = sh.vertexShader
+    .replace('#include <common>', '#include <common>\nattribute float aJam;\nvarying float vJam;\nvarying vec3 vWp;')
+    .replace('#include <begin_vertex>', '#include <begin_vertex>\nvJam = aJam;\nvWp = position;');
+  sh.fragmentShader = sh.fragmentShader
+    .replace('#include <common>', '#include <common>\nvarying float vJam;\nvarying vec3 vWp;\nfloat jhash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }')
+    .replace('#include <color_fragment>', '#include <color_fragment>\nfloat jgr = jhash(floor(vWp.xz * 700.0));\ndiffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.80, 0.765, 0.68) * (0.94 + 0.08 * jgr), vJam);')
+    .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, 0.98, vJam);')
+    .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\n#ifdef USE_CLEARCOAT\nmaterial.clearcoat *= (1.0 - vJam);\n#endif');
+};
+const surface = new THREE.Mesh(sGeo, mFluid); surface.receiveShadow = true; surface.frustumCulled = false; scene.add(surface);
+const CUT_ROW = 46, CUT_Z = -0.5 + CUT_ROW * DX;       // cutaway plane just in front of the balls
+const cutPlane = new THREE.Plane(new THREE.Vector3(0, 0, -1), CUT_Z);
+// cut face of the fluid body: its top edge follows the surface profile
+const rGeo = new THREE.BufferGeometry();
+const rPos = new Float32Array(W1 * 2 * 3), rIdx = new Uint16Array(NX * 6);
+for (let i = 0; i < W1; i++) { rPos[i * 6] = rPos[i * 6 + 3] = -1 + i * DX; rPos[i * 6 + 4] = -DEPTH; }
+for (let i = 0, q = 0; i < NX; i++) { const a = i * 2, b = a + 1, c = a + 2, d = a + 3; rIdx[q++] = a; rIdx[q++] = b; rIdx[q++] = c; rIdx[q++] = c; rIdx[q++] = b; rIdx[q++] = d; }
+rGeo.setIndex(new THREE.BufferAttribute(rIdx, 1));
+rGeo.setAttribute('position', new THREE.BufferAttribute(rPos, 3));
+const mCut = new THREE.MeshStandardMaterial({ color: CREAM, roughness: 0.5, transparent: true, opacity: 0.5, depthWrite: false, side: THREE.DoubleSide });
+const ribbon = new THREE.Mesh(rGeo, mCut); ribbon.frustumCulled = false; ribbon.renderOrder = 2; scene.add(ribbon);
+
+// ---------- balls
+const ballGeo = new THREE.SphereGeometry(R, 64, 40);
+const ballMesh = [0, 1].map(() => { const m = new THREE.Mesh(ballGeo, mats.aluminium); m.castShadow = true; m.receiveShadow = true; m.rotation.z = 0.35; scene.add(m); return m; });
+
+// ---------- arms: column behind the pool, carriage with a boom, wrist and two-finger gripper
+function makeArm(x) {
+  const col = box(0.09, 1, 0.09, x, 0, -0.74, mArmDark);
+  box(0.26, 0.03, 0.26, x, GY + 0.015, -0.74, mArmDark);
+  const car = new THREE.Group(); car.position.x = x; scene.add(car);   // origin = centre of the gripped ball
+  box(0.15, 0.17, 0.15, 0, 0.22, -0.74, mArm, car);
+  box(0.06, 0.06, 0.70, 0, 0.22, -0.345, mArm, car);
+  box(0.08, 0.08, 0.08, 0, 0.22, 0, mArmDark, car);
+  const wrist = new THREE.Mesh(new THREE.CylinderGeometry(0.017, 0.017, 0.10, 20), mRim); wrist.position.set(0, 0.145, 0); wrist.castShadow = true; car.add(wrist);
+  box(0.13, 0.022, 0.05, 0, 0.096, 0, mArmDark, car);
+  const fingers = [-1, 1].map(sg => {
+    const p = new THREE.Group(); p.position.set(sg * 0.04, 0.085, 0); car.add(p);
+    box(0.012, 0.092, 0.03, sg * 0.016, -0.046, 0, mArm, p);
+    box(0.004, 0.03, 0.032, sg * 0.0085, -0.085, 0, mPad, p, true, false);
+    return { p, sg };
+  });
+  return { col, car, fingers, y: 0, grip: 1 };
+}
+const arms = [makeArm(-0.4), makeArm(0.4)];
+function setColumn(arm, top) { const h = top - GY; arm.col.scale.y = h; arm.col.position.y = GY + h / 2; }
+
+// ---------- splash droplets (liquid only)
+const NP = 160, pP = new Float32Array(NP * 3), pV = new Float32Array(NP * 3), pL = new Float32Array(NP);
+const drops = new THREE.InstancedMesh(new THREE.SphereGeometry(0.007, 10, 8), new THREE.MeshPhysicalMaterial({ color: CREAM, roughness: 0.2, clearcoat: 1, clearcoatRoughness: 0.07 }), NP);
+drops.castShadow = true; drops.frustumCulled = false; scene.add(drops);
+const dummy = new THREE.Object3D();
+let pNext = 0, rnd = prng(1);
+function spawnSplash(x, speed) {
+  const n = Math.min(70, Math.floor(speed * 13));
+  for (let i = 0; i < n; i++) {
+    const k = pNext; pNext = (pNext + 1) % NP;
+    const a = (i + rnd()) / n * 6.2832, out = (0.10 + 0.14 * rnd()) * speed, up = (0.16 + 0.22 * rnd()) * speed;
+    pP[k * 3] = x + Math.cos(a) * R * 1.05; pP[k * 3 + 1] = 0.004; pP[k * 3 + 2] = Math.sin(a) * R * 1.05;
+    pV[k * 3] = Math.cos(a) * out; pV[k * 3 + 1] = up; pV[k * 3 + 2] = Math.sin(a) * out;
+    pL[k] = 1;
+  }
+}
+function updateDrops(dt, g) {
+  for (let k = 0; k < NP; k++) {
+    let s = 0;
+    if (pL[k] > 0) {
+      pV[k * 3 + 1] -= g * dt;
+      pP[k * 3] += pV[k * 3] * dt; pP[k * 3 + 1] += pV[k * 3 + 1] * dt; pP[k * 3 + 2] += pV[k * 3 + 2] * dt;
+      const inside = Math.abs(pP[k * 3]) < 1 && Math.abs(pP[k * 3 + 2]) < 0.5;
+      if (pP[k * 3 + 1] < (inside ? -0.004 : GY)) pL[k] = 0; else s = 1;
+    }
+    dummy.position.set(pP[k * 3], pP[k * 3 + 1], pP[k * 3 + 2]); dummy.scale.setScalar(s || 0.0001); dummy.updateMatrix();
+    drops.setMatrixAt(k, dummy.matrix);
+  }
+  drops.instanceMatrix.needsUpdate = true;
+}
+
+// ---------- surface dynamics
+const C2 = 0.2, DAMP = 3.5, REST = 1.5;
+const sstep = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+function paintJam(balls) {
+  Jc.fill(0);
+  for (const b of balls) {
+    if (b.J < 0.003) continue;
+    const i0 = Math.max(0, Math.floor((b.x - 0.27 + 1) / DX)), i1 = Math.min(NX, Math.ceil((b.x + 0.27 + 1) / DX));
+    const j0 = Math.max(0, Math.floor((0.5 - 0.27) / DX)), j1 = Math.min(NZ, Math.ceil((0.5 + 0.27) / DX));
+    for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
+      const dx = -1 + i * DX - b.x, dz = -0.5 + j * DX, v = b.J * (1 - sstep(0.075, 0.26, Math.sqrt(dx * dx + dz * dz)));
+      const k = j * W1 + i; if (v > Jc[k]) Jc[k] = v;
+    }
+  }
+}
+function waveStep(dt) {
+  const inv = 1 / (DX * DX);
+  for (let j = 0; j < H1; j++) for (let i = 0; i < W1; i++) {
+    const k = j * W1 + i, h = Hh[k];
+    const lap = ((i > 0 ? Hh[k - 1] : h) + (i < NX ? Hh[k + 1] : h) + (j > 0 ? Hh[k - W1] : h) + (j < NZ ? Hh[k + W1] : h) - 4 * h) * inv;
+    const s = 1 - Jc[k], mob = s * s * s;                      // a jammed patch holds its shape
+    Vv[k] = (Vv[k] + (C2 * lap - REST * h) * dt * mob) / (1 + (DAMP + 60 * (1 - mob)) * dt);
+  }
+  for (let k = 0; k < NV; k++) { const s = 1 - Jc[k]; Hh[k] += Vv[k] * dt * s * s * s; }
+}
+function pressBalls(balls) {
+  for (const b of balls) {
+    const yc = b.y + R;
+    if (b.y > 0.03) continue;
+    // a cavity follows the ball only while the fluid is jammed or the entry is fast; a slow ball is simply wetted
+    const q = Math.max(b.J, b.phase === 'lift' ? 0 : Math.min(1, Math.max(0, -b.v / 1.5)));
+    const w = 1 - sstep(0.6, 1, b.f), R2 = R * 2.2;
+    const i0 = Math.max(0, Math.floor((b.x - R2 + 1) / DX)), i1 = Math.min(NX, Math.ceil((b.x + R2 + 1) / DX));
+    const j0 = Math.max(0, Math.floor((0.5 - R2) / DX)), j1 = Math.min(NZ, Math.ceil((0.5 + R2) / DX));
+    let disp = 0, ring = 0;
+    for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
+      const dx = -1 + i * DX - b.x, dz = -0.5 + j * DX, r2 = dx * dx + dz * dz;
+      if (r2 < R * R) {
+        const lo = yc - Math.sqrt(R * R - r2);
+        if (lo < 0) { const lim = lo * w * q, k = j * W1 + i; if (Hh[k] > lim) { disp += Hh[k] - lim; Hh[k] = lim; Vv[k] = 0; } }
+      } else if (r2 < R2 * R2) ring++;
+    }
+    if (disp > 0 && ring > 0) {                                 // displaced liquid swells up around the ball
+      const s = 1 - b.J, add = 0.7 * s * s * disp / ring;
+      for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
+        const dx = -1 + i * DX - b.x, dz = -0.5 + j * DX, r2 = dx * dx + dz * dz;
+        if (r2 >= R * R && r2 < R2 * R2) { const k = j * W1 + i; Hh[k] = Math.min(0.05, Hh[k] + add); }
+      }
+    }
+  }
+}
+function writeSurface(row, z) {
+  const inv = 1 / (2 * DX);
+  for (let j = 0; j < H1; j++) for (let i = 0; i < W1; i++) {
+    const k = j * W1 + i, h = Hh[k];
+    const nx = -((i < NX ? Hh[k + 1] : h) - (i > 0 ? Hh[k - 1] : h)) * inv, nz = -((j < NZ ? Hh[k + W1] : h) - (j > 0 ? Hh[k - W1] : h)) * inv;
+    const l = 1 / Math.sqrt(nx * nx + 1 + nz * nz);
+    sPos[k * 3 + 1] = h; sNor[k * 3] = nx * l; sNor[k * 3 + 1] = l; sNor[k * 3 + 2] = nz * l;
+  }
+  sGeo.attributes.position.needsUpdate = true; sGeo.attributes.normal.needsUpdate = true; sGeo.attributes.aJam.needsUpdate = true;
+  for (let i = 0; i < W1; i++) { rPos[i * 6 + 1] = Hh[row * W1 + i]; rPos[i * 6 + 2] = rPos[i * 6 + 5] = z; }
+  rGeo.attributes.position.needsUpdate = true;
+}
+
+// ---------- camera
+const goalP = new THREE.Vector3(), goalT = new THREE.Vector3(), tgt = new THREE.Vector3(), orbitPos = new THREE.Vector3(2.7, 1.5, 3.5);
+let lastMode = null, orbitInit = false;
+function updateCamera(dt) {
+  const mode = S.camera, aspect = camera.aspect;
+  if (mode === 'orbit') {
+    if (lastMode !== 'orbit') {
+      camera.position.copy(orbitPos);
+      if (!orbitInit) { controls.target.set(0, 0.3, 0); orbitInit = true; }
+      camera.fov = 40; camera.updateProjectionMatrix(); controls.enabled = true;
+    }
+    controls.update();
+  } else {
+    if (lastMode === 'orbit') { orbitPos.copy(camera.position); controls.enabled = false; }
+    let fov;
+    if (mode === 'closeup') { fov = 34; goalP.set(0.4 + 0.30, 0.21, 0.62); goalT.set(0.4, -0.005, 0); }
+    else {
+      fov = 30;
+      const top = APP.sim.c.dropHeight + 0.5, bot = -0.56, th = Math.tan(fov * Math.PI / 360);
+      const central = Math.max(0.42, (innerWidth - 680) / innerWidth);
+      const dist = Math.max((top - bot) / 2 * 1.06 / th, 1.22 / (th * aspect * central));
+      goalT.set(0, (top + bot) / 2, 0); goalP.set(0, (top + bot) / 2 + 0.12, dist);
+    }
+    const k = lastMode === null ? 1 : 1 - Math.exp(-5 * dt);
+    camera.position.lerp(goalP, k); tgt.lerp(goalT, k);
+    camera.fov += (fov - camera.fov) * k; camera.updateProjectionMatrix();
+    camera.lookAt(tgt);
+  }
+  if (mode !== lastMode) {
+    const side = mode === 'side';
+    mFluid.clippingPlanes = side ? [cutPlane] : null; mFluid.needsUpdate = true;
+    mCut.opacity = side ? 0.5 : 0.94;
+  }
+  lastMode = mode;
+}
+function resize() {
+  const w = innerWidth, h = innerHeight;
+  renderer.setSize(w, h, false); camera.aspect = w / Math.max(1, h); camera.updateProjectionMatrix();
+}
+addEventListener('resize', resize); resize();
+
+// ---------- per-frame update
+let seenReset = -1, lastReal = performance.now(), hits = [0, 0];
+function armTargets(s, dt, snap) {
+  const A = s.balls[0], B = s.balls[1], startB = B.startY + R;
+  // arm A: holds the ball on the surface, then opens and backs off upward
+  const a = arms[0], b = arms[1];
+  let ga, gb;
+  if (A.phase === 'held') { a.y = A.y + R; ga = 1; }
+  else { ga = 0; const t = R + 0.30; a.y = snap ? t : a.y + (t - a.y) * (1 - Math.exp(-2.5 * dt)) * (a.grip < 0.3 ? 1 : 0); }
+  // arm B: holds, releases, comes down during the hold, grips, carries the ball up
+  if (B.phase === 'held' || B.phase === 'lift') { b.y = B.y + R; gb = 1; }
+  else if (B.phase === 'hold') { const p = 1 - Math.max(0, B.holdT) / s.c.holdTime; b.y = startB + (B.y + R - startB) * sstep(0, 1, p); gb = p > 0.9 ? 1 : 0; }
+  else { gb = 0; b.y = snap ? startB : b.y + (startB - b.y) * (1 - Math.exp(-6 * dt)); }
+  if (snap) { a.grip = ga; b.grip = gb; }
+  else {
+    const st = dt * 12;
+    a.grip += Math.max(-st, Math.min(st, ga - a.grip)); b.grip += Math.max(-st, Math.min(st, gb - b.grip));
+    if (B.phase === 'lift') b.grip = 1;
+  }
+  for (const arm of arms) {
+    arm.car.position.y = arm.y;
+    for (const f of arm.fingers) f.p.rotation.z = f.sg * (1 - arm.grip) * 0.6;
+  }
+}
+APP.render = function (vis) {
+  const now = performance.now(), dtReal = Math.min(0.1, (now - lastReal) / 1000); lastReal = now;
+  const s = APP.sim, snap = seenReset !== APP.resetId;
+  if (snap) {
+    seenReset = APP.resetId;
+    Hh.fill(0); Vv.fill(0); pL.fill(0); rnd = prng(1); pNext = 0; hits = [0, 0];
+    const m = mats[s.c.material]; ballMesh.forEach(b => b.material = m);
+    setColumn(arms[0], 0.95); setColumn(arms[1], s.c.dropHeight + R + 0.55);
+  }
+  for (let i = 0; i < 2; i++) {
+    const b = s.balls[i];
+    ballMesh[i].position.set(b.x, b.y + R, 0);
+    if (b.hitN !== hits[i]) {                                   // a new contact with the surface
+      hits[i] = b.hitN;
+      const jams = s.c.jam && b.hitV / APP.D > s.c.jam.gc;
+      if (!jams && b.hitV > 0.4) spawnSplash(b.x, b.hitV);
+    }
+  }
+  armTargets(s, vis, snap);
+  paintJam(s.balls);
+  if (vis > 0) {
+    const n = Math.min(10, Math.max(1, Math.ceil(vis * 240))), dt = Math.min(vis / n, 1 / 200);
+    for (let i = 0; i < n; i++) { waveStep(dt); pressBalls(s.balls); }
+    updateDrops(Math.min(vis, 0.05), s.c.g);
+  } else pressBalls(s.balls);
+  const side = S.camera === 'side';
+  writeSurface(side ? CUT_ROW : NZ, side ? CUT_Z : 0.4985);
+  updateCamera(dtReal);
+  renderer.render(scene, camera);
+};
+</script>
+</body>
+</html>

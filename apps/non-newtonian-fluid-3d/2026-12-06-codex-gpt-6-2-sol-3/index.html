@@ -1,0 +1,1018 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GPT-6.2 Sol</title>
+<style>
+:root{color-scheme:dark;--bg:#111417;--panel:#1a1e22;--line:#343b42;--text:#f2eee7;--muted:#a8b1b8;--a:#f2a66f;--b:#86d9db;--mono:ui-monospace,Consolas,monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 system-ui,sans-serif}
+button,select,input{font:inherit}button,select{color:inherit;background:#23292e;border:1px solid var(--line);border-radius:6px;padding:.43rem .62rem}button{cursor:pointer}button:hover,select:hover{border-color:var(--muted)}button[aria-pressed=true]{background:#354349;border-color:#789396}
+:focus-visible{outline:2px solid var(--b);outline-offset:3px}input[type=range]{accent-color:var(--b);width:100%;margin:0}input[type=checkbox]{accent-color:var(--b)}:disabled{opacity:.5}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px clamp(12px,2.4vw,36px);border-bottom:1px solid var(--line);flex-wrap:wrap}
+h1,h2,p{margin:0}h1{font-size:clamp(20px,2.1vw,30px);letter-spacing:-.05em}h2{font-size:14px;font-weight:650}label{color:var(--muted)}
+.controls,.group{display:flex;gap:7px;align-items:center;flex-wrap:wrap}.controls{gap:14px}.run{background:#e8bc91;color:#191510;border-color:#e8bc91;font-weight:750;min-width:76px}.key{font:.72rem var(--mono);opacity:.7;margin-left:.35em}
+main{width:min(1800px,100%);margin:auto;padding:14px clamp(12px,2.4vw,36px) 25px;display:grid;grid-template-columns:minmax(0,1fr) minmax(290px,340px);gap:12px;align-items:start}
+.primary,.sidebar{display:grid;gap:12px;min-width:0}.panel,.stage{border:1px solid var(--line);border-radius:10px;background:var(--panel);overflow:hidden}.panel{padding:12px 14px}.stage{position:relative;height:clamp(390px,56vh,720px);background:radial-gradient(ellipse at 50% 34%,#39474c,#1b2428 67%)}#scene{width:100%;height:100%;display:block;touch-action:pan-y}#scene.orbit{cursor:grab;touch-action:none}#scene.orbit:active{cursor:grabbing}
+.stage-info{position:absolute;inset:12px 12px auto;display:flex;align-items:center;justify-content:space-between;gap:8px;pointer-events:none}.chip{padding:5px 8px;border-radius:5px;background:#141a1de8;color:#e3e3da;border:1px solid #536167;font:11px var(--mono)}.stage-key{position:absolute;bottom:12px;left:12px;display:flex;gap:6px;pointer-events:none}.dot{display:inline-block;width:.58em;height:.58em;border-radius:50%;background:currentColor;margin-right:.45em}.a{color:var(--a)}.b{color:var(--b)}#scene-error{position:absolute;inset:48% 12px auto;text-align:center;color:#fff4e6}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}.clock,.value,td:not(:first-child){font-family:var(--mono);font-variant-numeric:tabular-nums}.clock,.muted{color:var(--muted)}
+.telemetry{width:100%;border-collapse:collapse;table-layout:fixed;font-size:12px}.telemetry th,.telemetry td{text-align:right;padding:3px 0}.telemetry :is(th,td):first-child{width:42%;text-align:left;color:var(--muted)}.telemetry td{overflow-wrap:anywhere}.telemetry tr+tr{border-top:1px solid #2b3238}
+.settings{display:grid;gap:8px}.row{display:grid;grid-template-columns:1fr minmax(130px,1.08fr);align-items:center;gap:8px}.row select{width:100%;min-width:0}.slider{display:grid;grid-template-columns:minmax(0,1fr) 4rem;gap:7px;align-items:center}.slider output{text-align:right;color:var(--text);font:11px var(--mono);white-space:nowrap}fieldset{margin:0;padding:7px 0 0;border:0;border-top:1px solid var(--line);display:grid;gap:7px}fieldset legend{color:var(--muted);font-size:11px;padding-right:6px}fieldset:disabled label{color:#939ba2}
+.chart canvas{display:block;width:100%;height:200px}.legend{display:flex;gap:10px;flex-wrap:wrap;font-size:11px;color:var(--muted)}.dash{display:inline-block;width:14px;border-top:1px dashed currentColor;vertical-align:middle;margin-right:4px}
+.results{grid-column:1/-1}.table-wrap{overflow:auto}.results table{width:100%;border-collapse:collapse;white-space:nowrap}.results th,.results td{text-align:left;padding:7px 10px 7px 0;border-bottom:1px solid var(--line)}.results th{color:var(--muted);font-size:12px;font-weight:500}.results table+table{margin-top:12px}.results .muted{font-size:12px}
+@media(max-width:850px){main{grid-template-columns:minmax(0,1fr)}.sidebar{grid-row:2;grid-template-columns:repeat(2,minmax(0,1fr))}.stage{height:clamp(365px,55vh,620px)}}
+@media(max-width:580px){.sidebar{grid-template-columns:1fr}.stage{height:390px}.controls{gap:6px}.controls button,.controls select{font-size:12px}.controls .key{display:none}.stage-info,.stage-key{left:7px;right:7px}}
+</style>
+</head>
+<body>
+<header>
+<h1>GPT-6.2 Sol</h1>
+<div class="controls">
+<div class="group"><button class="run" id="run" type="button">Run <span class="key">R</span></button><button id="pause" type="button">Pause</button></div>
+<div class="group"><label for="speed">Speed</label><select id="speed"><option value="0.01">0.01×</option><option value="0.1">0.1×</option><option value="1" selected>1×</option></select></div>
+<div class="group" role="group" aria-label="Camera"><button type="button" data-camera="Side" aria-pressed="true">Side</button><button type="button" data-camera="Close-up" aria-pressed="false">Close-up</button><button type="button" data-camera="Orbit" aria-pressed="false">Orbit</button></div>
+</div>
+</header>
+<main>
+<div class="primary">
+<section class="stage" aria-label="Pool">
+<canvas id="scene" aria-label="Three-dimensional pool and the two ball rigs"></canvas>
+<p id="scene-error" hidden>3D rendering is unavailable. The simulation and measurements are still running.</p>
+<div class="stage-info"><span id="phase" class="chip"></span><span id="camera-hint" class="chip">Side cutaway</span></div>
+<div class="stage-key"><span class="chip a"><i class="dot"></i>A · Placed</span><span class="chip b"><i class="dot"></i>B · Dropped</span></div>
+</section>
+<section class="panel chart" aria-labelledby="chart-label">
+<div class="panel-head"><h2 id="chart-label">Depth &amp; jam over time</h2><div class="legend"><span class="a">● A</span><span class="b">● B</span><span><i class="dash"></i>Lift</span></div></div>
+<canvas id="chart" role="img" aria-label="Live traces for signed depth and jam state, with dashed lift segments for ball B"></canvas>
+</section>
+</div>
+<aside class="sidebar">
+<section class="panel" aria-labelledby="readout-label">
+<div class="panel-head"><h2 id="readout-label">Live readout</h2><span class="clock" id="clock">0.00 s</span></div>
+<table class="telemetry"><thead><tr><th scope="col">Measurement</th><th scope="col" class="a">Ball A</th><th scope="col" class="b">Ball B</th></tr></thead><tbody id="live"></tbody></table>
+</section>
+<section class="panel" aria-labelledby="settings-label">
+<div class="panel-head"><h2 id="settings-label">Settings</h2></div>
+<div class="settings">
+<div class="row"><label for="fluid">Fluid</label><select id="fluid"><option>Cornstarch suspension</option><option>Syrup</option><option>Shear-thinning gel</option><option>Custom</option></select></div>
+<fieldset id="custom"><legend>Custom flow law</legend>
+<div class="row"><label for="K">K (Pa·sⁿ)</label><div class="slider"><input id="K" type="range" min="1" max="500" step="1"><output for="K"></output></div></div>
+<div class="row"><label for="n">Flow index n</label><div class="slider"><input id="n" type="range" min="0.3" max="2" step="0.05"><output for="n"></output></div></div>
+<div class="row"><label for="jamming">Jamming</label><div><input id="jamming" type="checkbox" role="switch"></div></div>
+<div class="row"><label for="criticalShearRate">Critical shear (s⁻¹)</label><div class="slider"><input id="criticalShearRate" type="range" min="1" max="100" step="1"><output for="criticalShearRate"></output></div></div>
+<div class="row"><label for="relaxationTime">Relaxation (s)</label><div class="slider"><input id="relaxationTime" type="range" min="0.1" max="5" step="0.1"><output for="relaxationTime"></output></div></div>
+</fieldset>
+<div class="row"><label for="material">Ball material</label><select id="material"><option>Aluminium</option><option>Steel</option><option>Wood</option></select></div>
+<div class="row"><label for="dropHeight">Drop height (m)</label><div class="slider"><input id="dropHeight" type="range" min="0.25" max="2" step="0.05"><output for="dropHeight"></output></div></div>
+<div class="row"><label for="strikeCount">Strikes</label><div class="slider"><input id="strikeCount" type="range" min="1" max="5" step="1"><output for="strikeCount"></output></div></div>
+<div class="row"><label for="holdTime">Hold before lift (s)</label><div class="slider"><input id="holdTime" type="range" min="0.2" max="5" step="0.1"><output for="holdTime"></output></div></div>
+<div class="row"><label for="gravity">Gravity</label><select id="gravity"><option value="9.81">Earth · 9.81 m/s²</option><option value="3.71">Mars · 3.71 m/s²</option><option value="1.62">Moon · 1.62 m/s²</option></select></div>
+</div>
+</section>
+</aside>
+<section class="panel results" aria-labelledby="results-label">
+<div class="panel-head"><h2 id="results-label">Results</h2><p id="results-status" class="muted" role="status">Waiting for both balls to settle</p></div>
+<div id="results" class="table-wrap" hidden></div>
+</section>
+</main>
+<script id="physics">
+const D = 0.10;
+const R = D / 2;
+const FLOOR = -.40;
+const FLOOR_CENTER = FLOOR + R;
+const VOLUME = 4 * Math.PI * R ** 3 / 3;
+const DT = 1 / 40000;
+const RELEASE_TICK = 40000;
+const STRIKE_SPEED = .10;
+const LIFT_SPEED = .5;
+const DENSITY = 1270;
+const JAM_RATIO = 500;
+const materials = { Aluminium: 2700, Steel: 7850, Wood: 700 };
+const presets = {
+  'Cornstarch suspension': { K: 120, n: 1, jamming: true },
+  Syrup: { K: 120, n: 1, jamming: false },
+  'Shear-thinning gel': { K: 97, n: .5, jamming: false }
+};
+const settings = {
+  fluid: 'Cornstarch suspension', material: 'Aluminium', dropHeight: 1.5, strikeCount: 3,
+  holdTime: .5, gravity: 9.81, K: 120, n: 1, jamming: true, criticalShearRate: 10,
+  relaxationTime: 1, speed: 1, camera: 'Side', paused: false
+};
+const custom = { K: 120, n: 1, jamming: true, criticalShearRate: 10, relaxationTime: 1 };
+let fluid, balls, runTick, complete, lastRun = null, history, sampleInterval, nextSample;
+let timeBudget = 0;
+let jamDecay, dragScale;
+let runVersion = 0;
+
+const depthOf = ball => R - ball.y;
+const simTime = () => runTick * DT;
+const clamp = (x, min, max) => Math.min(max, Math.max(min, x));
+
+function fractionAt(depth) {
+  const q = clamp(depth / D, 0, 1);
+  return q * q * (3 - 2 * q);
+}
+
+function areaAt(depth) {
+  return depth <= 0 ? 0 : depth < R ? Math.PI * depth * (D - depth) : Math.PI * R * R;
+}
+
+function makeBall(id, x, height) {
+  const material = settings.material;
+  const density = materials[material];
+  return {
+    id, x, material, density, mass: VOLUME * density, startY: height + R, y: height + R,
+    v: 0, jam: 0, jamShape: 0, phase: 'held', holdUntil: 0, holdStart: 0,
+    strike: 0, record: null, strikes: [], floorTime: null, floorSpeed: null,
+    restTicks: 0, floating: false, impactTime: -Infinity, impactSpeed: 0
+  };
+}
+
+function reset() {
+  const flow = presets[settings.fluid] || custom;
+  Object.assign(settings, { criticalShearRate: 10, relaxationTime: 1 }, flow);
+  settings.paused = false;
+  fluid = {
+    name: settings.fluid, K: settings.K, n: settings.n, density: DENSITY,
+    jamming: settings.jamming ? {
+      criticalShearRate: settings.criticalShearRate, viscosityRatio: JAM_RATIO, relaxationTime: settings.relaxationTime
+    } : null
+  };
+  dragScale = 3 * Math.PI * D * fluid.K * D ** (1 - fluid.n);
+  jamDecay = fluid.jamming ? Math.exp(-DT / fluid.jamming.relaxationTime) : 0;
+  balls = [makeBall('A', -.4, 0), makeBall('B', .4, settings.dropHeight)];
+  runTick = 0;
+  timeBudget = 0;
+  complete = false;
+  runVersion++;
+  history = [];
+  sampleInterval = 1000;
+  nextSample = sampleInterval;
+  sample();
+}
+
+function beginStrike(ball) {
+  ball.phase = 'free';
+  ball.strike++;
+  ball.record = {
+    impactSpeed: null, stopDepth: null, peakDecelerationG: 0, peakPressure: 0,
+    crossedSpeed: false
+  };
+  ball.strikes.push(ball.record);
+  if (ball.id === 'A') impact(ball, 0, simTime());
+}
+
+function impact(ball, speed, time) {
+  ball.record.impactSpeed = speed;
+  ball.impactSpeed = speed;
+  ball.impactTime = time;
+}
+
+function advanceJam(ball, f, speed) {
+  if (fluid.jamming && f > 0 && speed / D > fluid.jamming.criticalShearRate) {
+    ball.jam = 1;
+    ball.jamShape = Math.max(ball.jamShape, clamp(depthOf(ball) / R, .16, 1));
+  } else {
+    ball.jam *= jamDecay;
+  }
+}
+
+// Backward Euler for power-law drag. Solve the monotone scalar equation in
+// speed magnitude, so the drag term cannot reverse the net gravity impulse.
+function implicitSpeed(impulse, coefficient, n) {
+  const magnitude = Math.abs(impulse);
+  if (!magnitude || !coefficient) return impulse;
+  if (n === .5) {
+    const root = 2 * magnitude / (Math.hypot(coefficient, 2 * Math.sqrt(magnitude)) + coefficient);
+    return Math.sign(impulse) * root * root;
+  }
+  let low = 0;
+  let high = Math.min(magnitude, (magnitude / coefficient) ** (1 / n));
+  let speed = high;
+  for (let i = 0; i < 10; i++) {
+    const drag = coefficient * speed ** n;
+    const residual = speed + drag - magnitude;
+    if (Math.abs(residual) < magnitude * 1e-10) break;
+    if (residual > 0) high = speed;
+    else low = speed;
+    const candidate = speed - residual / (1 + n * drag / speed);
+    speed = candidate > low && candidate < high ? candidate : (low + high) / 2;
+  }
+  return Math.sign(impulse) * speed;
+}
+
+function endStrike(ball, depth) {
+  ball.record.stopDepth = depth;
+  ball.record = null;
+  if (ball.id === 'B' && ball.strike < settings.strikeCount) {
+    ball.holdStart = runTick;
+    ball.holdUntil = runTick + Math.round(settings.holdTime / DT);
+    ball.phase = 'hold';
+  }
+}
+
+function physicsStep(ball) {
+  const depth = depthOf(ball);
+  const fraction = fractionAt(depth);
+  const previousV = ball.v;
+  advanceJam(ball, fraction, Math.abs(previousV));
+  if (ball.phase === 'floor') return false;
+
+  if (ball.phase === 'lift') {
+    const liftTime = (ball.startY - ball.y) / LIFT_SPEED;
+    if (liftTime > DT) {
+      ball.y += LIFT_SPEED * DT;
+      return false;
+    }
+    ball.y = ball.startY;
+    ball.v = 0;
+    beginStrike(ball);
+    // Release at arrival and integrate the dry remainder of the same step.
+    const freeTime = Math.max(0, DT - liftTime);
+    ball.v -= settings.gravity * freeTime;
+    ball.y += ball.v * freeTime / 2;
+    return true;
+  }
+
+  const weightAcceleration = settings.gravity * (DENSITY * fraction / ball.density - 1);
+  const dragCoefficient = dragScale * fraction * (1 + JAM_RATIO * ball.jam);
+  let dy;
+  if (!dragCoefficient) {
+    ball.v = previousV + weightAcceleration * DT;
+    dy = (previousV + ball.v) * DT / 2;
+  } else if (fluid.n === 1) {
+    // Exact velocity and displacement over this step with immersion and J frozen.
+    const rate = dragCoefficient / ball.mass;
+    const decay = -Math.expm1(-rate * DT);
+    const dv = (weightAcceleration - rate * previousV) * (decay / rate);
+    ball.v = previousV + dv;
+    dy = rate * DT < .001
+      ? (previousV + ball.v) * DT / 2
+      : previousV * (decay / rate) + (weightAcceleration / rate) * (DT - decay / rate);
+  } else {
+    ball.v = implicitSpeed(previousV + weightAcceleration * DT, DT * dragCoefficient / ball.mass, fluid.n);
+    dy = (previousV + ball.v) * DT / 2;
+  }
+  ball.y += dy;
+
+  const record = ball.record;
+  if (record) {
+    if (record.impactSpeed === null && ball.y <= R) {
+      const elapsedFraction = clamp(depth / dy, 0, 1);
+      const touchV = previousV + (ball.v - previousV) * elapsedFraction;
+      impact(ball, Math.max(0, -touchV), simTime() - (1 - elapsedFraction) * DT);
+    }
+    if (fraction > 0) {
+      const drag = dragCoefficient * Math.abs(previousV) ** fluid.n;
+      const acceleration = weightAcceleration - Math.sign(previousV) * drag / ball.mass;
+      record.peakDecelerationG = Math.max(record.peakDecelerationG, acceleration / settings.gravity);
+      record.peakPressure = Math.max(record.peakPressure, drag / areaAt(depth));
+      if (-previousV > STRIKE_SPEED || -ball.v > STRIKE_SPEED) record.crossedSpeed = true;
+    }
+  }
+
+  if (ball.y <= FLOOR_CENTER) {
+    const elapsedFraction = clamp((FLOOR_CENTER - (ball.y - dy)) / dy, 0, 1);
+    ball.floorTime = simTime() - 1 - (1 - elapsedFraction) * DT;
+    ball.floorSpeed = Math.abs(previousV + (ball.v - previousV) * elapsedFraction);
+    ball.y = FLOOR_CENTER;
+    ball.v = 0;
+    ball.phase = 'floor';
+    ball.record = null;
+    return true;
+  }
+
+  if (record?.crossedSpeed && -ball.v < STRIKE_SPEED) {
+    const portion = clamp((-previousV - STRIKE_SPEED) / (ball.v - previousV), 0, 1);
+    endStrike(ball, Math.max(0, depth - dy * portion));
+  }
+
+  if (ball.phase === 'hold' && runTick >= ball.holdUntil) {
+    ball.phase = 'lift';
+    ball.v = LIFT_SPEED;
+    return true;
+  }
+
+  if (ball.phase === 'free' && ball.density < DENSITY && fraction > 0 && fraction < 1 &&
+      Math.abs(ball.v) < .005 && ball.jam < .01) {
+    ball.restTicks++;
+  } else {
+    ball.restTicks = 0;
+  }
+  ball.floating = ball.restTicks >= RELEASE_TICK;
+  if (ball.floating && ball.record) endStrike(ball, depthOf(ball));
+  return false;
+}
+
+function sample() {
+  const [a, b] = balls;
+  history.push({ t: simTime(), a: depthOf(a), b: depthOf(b), aj: a.jam, bj: b.jam, lift: b.phase === 'lift' });
+}
+
+function step() {
+  runTick++;
+  if (runTick < RELEASE_TICK) return;
+  if (runTick === RELEASE_TICK) {
+    for (const ball of balls) beginStrike(ball);
+    sample();
+    return;
+  }
+  const changedA = physicsStep(balls[0]);
+  const changedB = physicsStep(balls[1]);
+  if (runTick >= nextSample || changedA || changedB) {
+    sample();
+    if (history.length > 4200) {
+      history = history.filter((entry, index, entries) => index % 2 === 0 || index === entries.length - 1 ||
+        entry.lift !== entries[index - 1]?.lift || entry.lift !== entries[index + 1]?.lift);
+      sampleInterval *= 2;
+      nextSample = runTick + sampleInterval;
+    }
+    if (runTick >= nextSample) nextSample = runTick + sampleInterval;
+  }
+  if (balls.every(ball => ball.phase === 'floor' || (ball.phase === 'free' && ball.floating))) {
+    complete = true;
+    lastRun = {
+      balls: balls.map(ball => ({
+        id: ball.id,
+        strikes: ball.strikes.map(({ crossedSpeed, ...strike }) => strike),
+        floorTime: ball.floorTime, floorSpeed: ball.floorSpeed,
+        floatFraction: ball.phase === 'floor' ? null : fractionAt(depthOf(ball))
+      }))
+    };
+    if (history.at(-1).t !== simTime()) sample();
+  }
+}
+
+function readBall(ball) {
+  const depth = depthOf(ball);
+  const submergedFraction = fractionAt(depth);
+  const shearRate = Math.abs(ball.v) / D;
+  // At zero shear a shear-thinning power law has infinite apparent viscosity
+  // but zero drag. Null represents that limit in JSON.
+  const viscosity = shearRate === 0 && fluid.n < 1
+    ? null : fluid.K * shearRate ** (fluid.n - 1) * (1 + JAM_RATIO * ball.jam);
+  const drag = ball.phase === 'lift' ? 0
+    : dragScale * submergedFraction * (1 + JAM_RATIO * ball.jam) * Math.abs(ball.v) ** fluid.n;
+  const area = areaAt(depth);
+  const state = ball.phase === 'held' || depth <= 0 ? 'falling'
+    : ball.floating ? 'floating' : submergedFraction < 1 ? 'entering' : 'sinking';
+  return {
+    id: ball.id, mode: ball.id === 'A' ? 'placed' : 'dropped', material: ball.material, density: ball.density,
+    depth, velocity: ball.v, shearRate, viscosity, drag, jam: ball.jam, pressure: area ? drag / area : 0,
+    submergedFraction, strike: ball.strike,
+    state: ball.phase === 'floor' ? 'floor' : ball.phase === 'lift' ? 'lifting' : state
+  };
+}
+
+window.fluidState = () => ({
+  t: performance.now() / 1000,
+  fluid: { ...fluid, jamming: fluid.jamming ? { ...fluid.jamming } : null },
+  balls: balls.map(readBall),
+  lastRun: lastRun ? JSON.parse(JSON.stringify(lastRun)) : null,
+  settings: { ...settings }
+});
+
+reset();
+</script>
+<script id="interface">
+const el = id => document.getElementById(id);
+const labels = ['Depth / height', 'Vertical speed', 'Shear rate', 'Viscosity', 'Drag', 'Jam J', 'Pressure', 'Strike', 'State'];
+const liveCells = labels.map(label => {
+  const row = el('live').insertRow();
+  const head = document.createElement('th');
+  head.scope = 'row';
+  head.textContent = label;
+  row.append(head);
+  return [row.insertCell(), row.insertCell()];
+});
+const rangeDigits = { K: 0, n: 2, criticalShearRate: 0, relaxationTime: 1, dropHeight: 2, strikeCount: 0, holdTime: 1 };
+const experimentControls = ['fluid', 'material', 'gravity', ...Object.keys(rangeDigits), 'jamming'];
+const displayedStates = {
+  falling: 'Falling', lifting: 'Lifting', entering: 'Entering', sinking: 'Sinking',
+  floating: 'Floating', floor: 'On the floor'
+};
+
+function refreshControls() {
+  for (const id of experimentControls) {
+    const control = el(id);
+    if (control.type === 'checkbox') control.checked = settings[id];
+    else control.value = settings[id];
+    if (control.type === 'range') {
+      document.querySelector('output[for="' + id + '"]').value = settings[id].toFixed(rangeDigits[id]);
+    }
+  }
+  el('custom').disabled = settings.fluid !== 'Custom';
+  el('speed').value = settings.speed;
+  el('pause').textContent = settings.paused ? 'Play' : 'Pause';
+  for (const button of document.querySelectorAll('[data-camera]')) {
+    button.setAttribute('aria-pressed', String(button.dataset.camera === settings.camera));
+  }
+  el('camera-hint').textContent = { Side: 'Side cutaway', 'Close-up': 'Ball B · Surface', Orbit: 'Drag to orbit' }[settings.camera];
+  el('scene').classList.toggle('orbit', settings.camera === 'Orbit');
+}
+
+function startRun() {
+  reset();
+  refreshControls();
+  el('results').hidden = true;
+  el('results-status').textContent = 'Waiting for both balls to settle';
+  drawReadout();
+}
+
+for (const id of experimentControls) {
+  const control = el(id);
+  control.addEventListener(control.type === 'range' ? 'input' : 'change', () => {
+    const value = control.type === 'checkbox' ? control.checked :
+      control.type === 'range' || id === 'gravity' ? Number(control.value) : control.value;
+    if (Object.hasOwn(custom, id)) custom[id] = value;
+    else settings[id] = value;
+    startRun();
+  });
+}
+
+function togglePause() {
+  settings.paused = !settings.paused;
+  refreshControls();
+  drawReadout();
+}
+
+el('run').addEventListener('click', startRun);
+el('pause').addEventListener('click', togglePause);
+el('speed').addEventListener('change', event => { settings.speed = Number(event.target.value); });
+for (const button of document.querySelectorAll('[data-camera]')) {
+  button.addEventListener('click', () => {
+    settings.camera = button.dataset.camera;
+    refreshControls();
+  });
+}
+window.addEventListener('keydown', event => {
+  if (event.repeat || event.ctrlKey || event.metaKey || event.altKey ||
+      event.target instanceof Element && event.target.closest('input, select, textarea, [contenteditable]')) return;
+  if (event.key.toLowerCase() === 'r') startRun();
+  if (event.code === 'Space') {
+    event.preventDefault();
+    togglePause();
+  }
+});
+
+const number = (value, places) => value === null ? '—' : value.toFixed(places);
+function drawReadout() {
+  const waiting = runTick < RELEASE_TICK;
+  const time = simTime();
+  el('clock').textContent = time.toFixed(2) + ' s';
+  el('phase').textContent = settings.paused ? 'Paused' : complete ? 'Run complete'
+    : waiting ? 'Release in ' + Math.max(.01, 1 - time).toFixed(2) + ' s'
+      : 'Strike ' + balls[1].strike + ' / ' + settings.strikeCount;
+  balls.map(readBall).forEach((ball, column) => {
+    const values = [
+      number(Math.abs(ball.depth) * 100, 2) + ' cm ' + (ball.depth < 0 ? 'high' : 'deep'),
+      number(ball.velocity, 3) + ' m/s',
+      number(ball.shearRate, 2) + ' s⁻¹',
+      (ball.viscosity === null ? '∞' : number(ball.viscosity, 1)) + ' Pa·s',
+      number(ball.drag, 2) + ' N', number(ball.jam, 3), number(ball.pressure / 1000, 3) + ' kPa',
+      ball.id === 'B' ? ball.strike + ' / ' + settings.strikeCount : '—',
+      waiting ? 'Held' : displayedStates[ball.state]
+    ];
+    values.forEach((value, row) => { liveCells[row][column].textContent = value; });
+  });
+}
+
+function resultsTable(headers, rows, label) {
+  const table = document.createElement('table');
+  table.setAttribute('aria-label', label);
+  const heading = table.createTHead().insertRow();
+  for (const value of headers) {
+    const cell = document.createElement('th');
+    cell.scope = 'col';
+    cell.textContent = value;
+    heading.append(cell);
+  }
+  const body = table.createTBody();
+  for (const values of rows) {
+    const row = body.insertRow();
+    for (const value of values) row.insertCell().textContent = value;
+  }
+  return table;
+}
+
+function drawResults() {
+  const strikes = [];
+  const endpoints = [];
+  for (const ball of lastRun.balls) {
+    for (const [index, strike] of ball.strikes.entries()) {
+      strikes.push([
+        ball.id + ' · ' + (index + 1), number(strike.impactSpeed, 3),
+        strike.stopDepth === null ? 'None' : number(strike.stopDepth * 100, 2),
+        number(strike.peakDecelerationG, 2), number(strike.peakPressure / 1000, 3)
+      ]);
+    }
+    endpoints.push(ball.floatFraction === null
+      ? [ball.id, 'On the floor', number(ball.floorTime, 3), number(ball.floorSpeed, 3), '—']
+      : [ball.id, 'Floating', '—', '—', number(ball.floatFraction, 4)]);
+  }
+  el('results').replaceChildren(
+    resultsTable(['Ball · Strike', 'Impact speed (m/s)', 'Stop depth (cm)', 'Peak deceleration (g)', 'Peak pressure (kPa)'], strikes, 'Strike results'),
+    resultsTable(['Ball', 'Final state', 'Time to floor (s)', 'Floor speed (m/s)', 'Submerged fraction'], endpoints, 'Final states')
+  );
+  el('results').hidden = false;
+  el('results-status').textContent = 'Run complete';
+}
+
+const chart = el('chart');
+const context = chart.getContext('2d');
+
+function drawChart() {
+  const width = chart.clientWidth;
+  const height = chart.clientHeight;
+  if (!width || !height || !context) return;
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  if (chart.width !== Math.round(width * dpr) || chart.height !== Math.round(height * dpr)) {
+    chart.width = Math.round(width * dpr);
+    chart.height = Math.round(height * dpr);
+  }
+  context.setTransform(dpr, 0, 0, dpr, 0, 0);
+  context.clearRect(0, 0, width, height);
+  context.font = '10px ui-monospace, Consolas, monospace';
+  const left = 43;
+  const right = width - 14;
+  const top = 18;
+  const bottomDepth = 101;
+  const topJam = 126;
+  const bottom = height - 23;
+  const t = simTime();
+  const timeUnit = t <= 8 ? 2 : 10 ** Math.floor(Math.log10(t / 4));
+  const span = Math.max(8, Math.ceil(t / timeUnit / 4) * timeUnit * 4);
+  const minDepth = -Math.ceil(settings.dropHeight * 4) * .25;
+  const mapX = time => left + time / span * (right - left);
+  const mapDepth = depth => top + (depth - minDepth) / (.4 - minDepth) * (bottomDepth - top);
+  const mapJam = jam => bottom - jam * (bottom - topJam);
+
+  function grid(y, label, emphasis = false) {
+    context.strokeStyle = emphasis ? '#667378' : '#343d44';
+    context.setLineDash(emphasis ? [3, 3] : []);
+    context.beginPath();
+    context.moveTo(left, y + .5);
+    context.lineTo(right, y + .5);
+    context.stroke();
+    context.fillStyle = '#b7c1c6';
+    context.textAlign = 'right';
+    context.fillText(label, left - 6, y + 3);
+  }
+
+  context.lineWidth = 1;
+  grid(top, Math.round(minDepth * 100));
+  grid(mapDepth(0), '0', true);
+  grid(bottomDepth, '40');
+  grid(topJam, '1');
+  grid(mapJam(.5), '.5');
+  grid(bottom, '0', true);
+  context.setLineDash([]);
+  context.textAlign = 'left';
+  context.fillText('Depth (cm)', left, 10);
+  context.fillText('Jam J', left, 117);
+  for (let i = 0; i <= 4; i++) {
+    const time = span * i / 4;
+    const x = mapX(time);
+    context.strokeStyle = '#343d44';
+    context.beginPath();
+    context.moveTo(x, top);
+    context.lineTo(x, bottom);
+    context.stroke();
+    context.textAlign = i === 4 ? 'right' : i === 0 ? 'left' : 'center';
+    context.fillText(time + ' s', x, bottom + 15);
+  }
+
+  const tail = { t, a: depthOf(balls[0]), b: depthOf(balls[1]), aj: balls[0].jam, bj: balls[1].jam, lift: balls[1].phase === 'lift' };
+  const points = history.at(-1).t === t ? history : [...history, tail];
+  function trace(key, mapY, color, canLift) {
+    context.strokeStyle = color;
+    context.lineWidth = 1.65;
+    let dashed = false;
+    context.setLineDash([]);
+    context.beginPath();
+    context.moveTo(mapX(points[0].t), mapY(points[0][key]));
+    for (let i = 1; i < points.length; i++) {
+      const dash = canLift && points[i - 1].lift;
+      if (dash !== dashed) {
+        context.stroke();
+        dashed = dash;
+        context.setLineDash(dash ? [5, 4] : []);
+        context.beginPath();
+        context.moveTo(mapX(points[i - 1].t), mapY(points[i - 1][key]));
+      }
+      context.lineTo(mapX(points[i].t), mapY(points[i][key]));
+    }
+    context.stroke();
+    context.setLineDash([]);
+  }
+  trace('a', mapDepth, '#f2a66f', false);
+  trace('b', mapDepth, '#86d9db', true);
+  trace('aj', mapJam, '#f2a66f', false);
+  trace('bj', mapJam, '#86d9db', true);
+}
+
+let previousFrame, previousUI = -Infinity;
+function frame(now) {
+  if (previousFrame !== undefined && !settings.paused && !complete) {
+    timeBudget += Math.min(.1, (now - previousFrame) / 1000) * settings.speed;
+    const steps = Math.min(4000, Math.floor(timeBudget / DT));
+    timeBudget -= steps * DT;
+    for (let i = 0; i < steps && !complete; i++) step();
+    if (complete) drawResults();
+  }
+  previousFrame = now;
+  if (now - previousUI >= 32) {
+    drawReadout();
+    drawChart();
+    previousUI = now;
+  }
+  requestAnimationFrame(frame);
+}
+
+refreshControls();
+drawReadout();
+requestAnimationFrame(frame);
+</script>
+<script type="module" id="rendering">
+const canvas = document.getElementById('scene');
+try {
+  const THREE = await import('https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js');
+  buildScene(THREE);
+} catch (error) {
+  document.getElementById('scene-error').hidden = false;
+  console.error(error);
+}
+
+function buildScene(T) {
+  const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: false });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.8));
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = T.PCFSoftShadowMap;
+  renderer.toneMapping = T.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.13;
+  renderer.outputColorSpace = T.SRGBColorSpace;
+
+  const scene = new T.Scene();
+  scene.background = new T.Color('#273138');
+  scene.fog = new T.FogExp2('#273138', .088);
+  const camera = new T.OrthographicCamera(-1, 1, 1, -1, .05, 45);
+
+  const environment = new T.Scene();
+  environment.background = new T.Color('#87959b');
+  function lightCard(color, intensity, w, h, x, y, z) {
+    const card = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({
+      color: new T.Color(color).multiplyScalar(intensity), side: T.DoubleSide
+    }));
+    card.position.set(x, y, z);
+    card.lookAt(0, 0, 0);
+    environment.add(card);
+  }
+  lightCard('#fff2d6', 3.8, 7, 3, -3, 5, 2);
+  lightCard('#d7ecff', 2.2, 2, 5, 4, 2, -2);
+  lightCard('#ebf0ec', 1.7, 2, 5, -1, 2, -5);
+  const pmrem = new T.PMREMGenerator(renderer);
+  scene.environment = pmrem.fromScene(environment, .035).texture;
+  pmrem.dispose();
+  environment.traverse(object => {
+    object.geometry?.dispose();
+    object.material?.dispose();
+  });
+
+  scene.add(new T.HemisphereLight('#d5e8ff', '#635348', 1.45));
+  const sun = new T.DirectionalLight('#fff0d6', 3.0);
+  sun.position.set(-3.2, 6, 3.4);
+  sun.target.position.set(0, .35, 0);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(2048, 2048);
+  Object.assign(sun.shadow.camera, { left: -3, right: 3, top: 3, bottom: -3, near: .5, far: 13 });
+  sun.shadow.camera.updateProjectionMatrix();
+  sun.shadow.bias = -.00035;
+  sun.shadow.normalBias = .018;
+  scene.add(sun, sun.target);
+
+  function standard(color, roughness, metalness = 0, extra = {}) {
+    return new T.MeshStandardMaterial({ color, roughness, metalness, ...extra });
+  }
+  const porcelain = standard('#46646a', .42, .16);
+  const interior = standard('#868e82', .65, .05);
+  const rim = standard('#a4b9b6', .32, .56);
+  const frame = standard('#3f5058', .39, .75);
+  const bare = standard('#9ca9aa', .26, .8);
+  const rubber = standard('#20262a', .84);
+  const warm = standard('#e39661', .38, .32);
+  const cool = standard('#64bdc4', .36, .34);
+  const ground = standard('#3c464a', .89);
+  const concrete = standard('#39474e', .62, .2);
+
+  function mesh(geometry, material, x, y, z, parent = scene, shadows = true) {
+    const object = new T.Mesh(geometry, material);
+    object.position.set(x, y, z);
+    object.castShadow = shadows;
+    object.receiveShadow = true;
+    parent.add(object);
+    return object;
+  }
+  const box = (w, h, d, material, x, y, z, parent, shadows) =>
+    mesh(new T.BoxGeometry(w, h, d), material, x, y, z, parent, shadows);
+  const cylinder = (r, h, material, x, y, z, parent) =>
+    mesh(new T.CylinderGeometry(r, r, h, 24), material, x, y, z, parent);
+
+  box(42, .06, 42, ground, 0, -.67, 0, scene, false);
+  box(2.92, .075, 1.71, concrete, 0, -.603, -.07);
+  box(2.14, .09, 1.14, porcelain, 0, -.445, 0);
+  box(2, .012, 1, interior, 0, -.406, 0);
+  for (const x of [-.84, .84]) {
+    for (const z of [-.40, .40]) box(.22, .09, .18, rubber, x, -.535, z);
+  }
+  for (const x of [-1.025, 1.025]) {
+    box(.05, .43, 1.10, porcelain, x, -.185, 0);
+    box(.073, .03, 1.13, rim, x, .033, 0);
+  }
+  box(2, .43, .05, porcelain, 0, -.185, -.525);
+  box(2, .03, .079, rim, 0, .033, -.525);
+  const frontWall = new T.Group();
+  scene.add(frontWall);
+  box(2, .43, .05, porcelain, 0, -.185, .525, frontWall);
+  box(2, .03, .079, rim, 0, .033, .525, frontWall);
+  const frontRail = box(2, .035, .068, rim, 0, -.397, .52);
+
+  // Reference ticks share the exact surface-relative depth coordinates.
+  const ruler = new T.Group();
+  scene.add(ruler);
+  box(.082, .42, .012, rubber, -1.092, -.20, .52, ruler);
+  for (let i = 0; i <= 8; i++) {
+    const width = i % 2 === 0 ? .052 : .025;
+    box(width, .0028, .002, rim, -1.12 + width / 2, -i * .05, .528, ruler, false);
+  }
+
+  for (const x of [-1.19, 1.19]) {
+    box(.22, .04, .23, rubber, x, -.54, -.64);
+    box(.13, .055, .15, bare, x, -.492, -.64);
+    box(.071, 2.85, .082, frame, x, .95, -.64);
+    box(.019, 2.77, .004, rim, x, .95, -.597);
+  }
+  box(2.51, .084, .095, frame, 0, 2.39, -.64);
+  box(2.43, .019, .008, rim, 0, 2.407, -.588);
+
+  function texture(paint) {
+    const tile = document.createElement('canvas');
+    tile.width = 512;
+    tile.height = 256;
+    const ctx = tile.getContext('2d');
+    const pixels = ctx.createImageData(tile.width, tile.height);
+    for (let y = 0; y < tile.height; y++) {
+      for (let x = 0; x < tile.width; x++) {
+        const color = paint(x, y);
+        const index = (x + y * tile.width) * 4;
+        pixels.data.set([color[0], color[1], color[2], 255], index);
+      }
+    }
+    ctx.putImageData(pixels, 0, 0);
+    const map = new T.CanvasTexture(tile);
+    map.colorSpace = T.SRGBColorSpace;
+    map.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+    return map;
+  }
+
+  const brushed = texture((x, y) => {
+    const shade = 196 + 15 * Math.sin(y * 2.19) + 10 * Math.sin(y * .89 + Math.sin(x * .037)) + 6 * Math.sin(y * 17.1 + x * .26);
+    return [shade, shade + 4, shade + 7];
+  });
+  const grain = texture((x, y) => {
+    const lines = Math.sin(y * .69 + 1.9 * Math.sin(x * .021 + y * .025) + .32 * Math.sin(x * .09 + y * .13));
+    const val = 23 * lines + 13 * Math.sin(y * 1.37 + Math.sin(x * .051)) + 8 * Math.cos(y * .077 + x * .017);
+    return [162 + val, 107 + val * .8, 64 + val * .53];
+  });
+  const ballMaterials = {
+    Aluminium: new T.MeshPhysicalMaterial({ map: brushed, metalness: .86, roughness: .34, anisotropy: .57 }),
+    Steel: new T.MeshPhysicalMaterial({ color: '#b5c3cc', metalness: 1, roughness: .15 }),
+    Wood: new T.MeshPhysicalMaterial({ map: grain, metalness: 0, roughness: .48, clearcoat: .64, clearcoatRoughness: .22 })
+  };
+
+  function rig(x, accent) {
+    const ball = mesh(new T.SphereGeometry(R, 48, 32), ballMaterials.Aluminium, x, 0, 0);
+    box(.14, .133, .15, frame, x, 2.36, -.62);
+    box(.15, .043, .54, frame, x, 2.33, -.38);
+    box(.108, .061, .12, accent, x, 2.31, -.15);
+    const sleeve = cylinder(.038, 1, frame, x, 0, -.15);
+    const shaft = cylinder(.021, 1, bare, x, 0, -.15);
+    const wrist = new T.Group();
+    scene.add(wrist);
+    box(.139, .032, .115, frame, 0, .104, -.108, wrist);
+    box(.105, .027, .118, accent, 0, .102, -.027, wrist);
+    const fingers = [-1, 1].map(side => {
+      const pivot = new T.Group();
+      pivot.position.set(side * .056, .098, 0);
+      wrist.add(pivot);
+      box(.017, .085, .032, bare, 0, -.037, 0, pivot);
+      box(.026, .016, .038, rubber, -side * .008, -.082, 0, pivot);
+      return pivot;
+    });
+    return { ball, wrist, sleeve, shaft, fingers };
+  }
+  const rigs = [rig(-.4, warm), rig(.4, cool)];
+
+  const cream = new T.Color('#eddbad');
+  const gel = new T.Color('#e9c98c');
+  const syrup = new T.Color('#dba45e');
+  const fluidMaterial = standard(cream, .265, .02, { side: T.DoubleSide });
+  const effects = { jamColor: { value: new T.Color('#eee2be') } };
+  fluidMaterial.onBeforeCompile = shader => {
+    shader.uniforms.jamColor = effects.jamColor;
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nattribute vec2 flowEffect; varying vec2 vFlowEffect;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvFlowEffect = flowEffect;');
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', '#include <common>\nuniform vec3 jamColor; varying vec2 vFlowEffect;')
+      .replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb = mix(diffuseColor.rgb, jamColor, vFlowEffect.x * .91);\ndiffuseColor.rgb = mix(diffuseColor.rgb, vec3(.91,.83,.66), vFlowEffect.y * .57);')
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, .93, vFlowEffect.x);');
+  };
+
+  function surface(front) {
+    const geometry = new T.PlaneGeometry(2, front + .5, 132, front > .3 ? 68 : 52);
+    geometry.rotateX(-Math.PI / 2);
+    geometry.translate(0, 0, (front - .5) / 2);
+    geometry.setAttribute('flowEffect', new T.BufferAttribute(new Float32Array(geometry.attributes.position.count * 2), 2));
+    return mesh(geometry, fluidMaterial, 0, 0, 0, scene, false);
+  }
+  const cutSurface = surface(.16);
+  const fullSurface = surface(.5);
+  const cutLiquid = standard('#dac18f', .78, 0, { transparent: true, opacity: .14, depthWrite: false });
+  const liquidFace = mesh(new T.PlaneGeometry(2, .40), cutLiquid, 0, -.20, .16, scene, false);
+  liquidFace.renderOrder = 2;
+
+  const drops = new T.InstancedMesh(new T.SphereGeometry(1, 9, 6), standard(cream, .26), 44);
+  drops.frustumCulled = false;
+  const dropTransform = new T.Object3D();
+  scene.add(drops);
+
+  function drawSurface(object, time) {
+    const positions = object.geometry.attributes.position;
+    const flow = object.geometry.attributes.flowEffect;
+    const pa = positions.array;
+    const fa = flow.array;
+    for (let i = 0; i < positions.count; i++) {
+      const x = pa[3 * i];
+      const z = pa[3 * i + 2];
+      let y = 0;
+      let dry = 0;
+      let foam = 0;
+      for (const ball of balls) {
+        const dx = x - ball.x;
+        const radiusSquared = dx * dx + z * z;
+        if (radiusSquared > .39) continue;
+        const depth = depthOf(ball);
+        const local = Math.exp(-radiusSquared / .004);
+        const jam = ball.jam;
+        const patch = Math.exp(-radiusSquared / .018);
+        const wet = .006 * clamp(1 - Math.abs(depth - R) / .084, 0, 1);
+        y -= wet * local * (1 - jam);
+        y += .012 * jam * ball.jamShape * (patch - 1.48 * local);
+        dry = Math.max(dry, jam * patch);
+        const age = time - ball.impactTime;
+        if (age >= 0 && age < 1.3 && ball.impactSpeed > .1) {
+          const distance = Math.sqrt(radiusSquared);
+          const wave = distance - .46 * age;
+          const envelope = Math.exp(-wave * wave / .016 - age * 3.3);
+          const amplitude = Math.min(.022, ball.impactSpeed * .005) * envelope * (1 - jam);
+          const ripple = Math.sin(wave * 70);
+          y += amplitude * ripple;
+          foam = Math.max(foam, amplitude * Math.max(0, ripple) * 31);
+        }
+      }
+      pa[3 * i + 1] = y;
+      fa[2 * i] = dry;
+      fa[2 * i + 1] = foam;
+    }
+    positions.needsUpdate = true;
+    flow.needsUpdate = true;
+    object.geometry.computeVertexNormals();
+  }
+
+  function drawDrops(time, cut) {
+    let count = 0;
+    for (const ball of balls) {
+      const age = time - ball.impactTime;
+      const strength = clamp(ball.impactSpeed / 4.5, 0, 1) * (1 - ball.jam);
+      if (age < 0 || age > .50 || strength < .06) continue;
+      for (let i = 0; i < 22; i++) {
+        const angle = i * 2.399963;
+        const outward = .20 + (i % 7) * .041;
+        const upward = (.85 + (i % 6) * .19) * strength;
+        const height = age * (upward - age * 4.9);
+        if (height <= 0) continue;
+        const radius = .042 + age * outward * strength;
+        const z = Math.sin(angle) * radius;
+        if (cut && z > .16) continue;
+        dropTransform.position.set(ball.x + Math.cos(angle) * radius, height, z);
+        const size = (.004 + (i % 5) * .0012) * strength;
+        dropTransform.scale.set(size, size * (1.2 + Math.abs(upward - age * 9.8) * .4), size);
+        dropTransform.updateMatrix();
+        drops.setMatrixAt(count++, dropTransform.matrix);
+      }
+    }
+    drops.count = count;
+    drops.instanceMatrix.needsUpdate = true;
+  }
+
+  let yaw = .44;
+  let pitch = .29;
+  let pointer = null;
+  canvas.addEventListener('pointerdown', event => {
+    if (settings.camera !== 'Orbit') return;
+    canvas.setPointerCapture(event.pointerId);
+    pointer = { id: event.pointerId, x: event.clientX, y: event.clientY };
+  });
+  canvas.addEventListener('pointermove', event => {
+    if (pointer?.id !== event.pointerId) return;
+    yaw -= (event.clientX - pointer.x) * .008;
+    pitch = clamp(pitch + (event.clientY - pointer.y) * .006, .10, 1.42);
+    pointer.x = event.clientX;
+    pointer.y = event.clientY;
+  });
+  canvas.addEventListener('lostpointercapture', () => { pointer = null; });
+
+  let width, height, surfaceTime, previousRun, previousCut;
+  function paint() {
+    const w = canvas.clientWidth;
+    const h = canvas.clientHeight;
+    if (!w || !h) { requestAnimationFrame(paint); return; }
+    if (w !== width || h !== height) {
+      width = w;
+      height = h;
+      renderer.setSize(w, h, false);
+    }
+    const cut = settings.camera === 'Side';
+    const close = settings.camera === 'Close-up';
+    const time = simTime();
+    const baseHeight = Math.max(2.24, settings.dropHeight + 1.02);
+    const aspect = width / height;
+    const range = close ? Math.max(.69, .66 / aspect) : Math.max(baseHeight, 2.78 / aspect);
+    camera.left = -range * aspect / 2;
+    camera.right = range * aspect / 2;
+    camera.top = range / 2;
+    camera.bottom = -range / 2;
+    camera.updateProjectionMatrix();
+
+    if (cut) {
+      const focus = (baseHeight - 1.08) / 2;
+      camera.position.set(.56, focus + .32, 5.5);
+      camera.lookAt(0, focus, 0);
+    } else if (close) {
+      camera.position.set(1.47, .66, 2.55);
+      camera.lookAt(.4, .11, 0);
+    } else {
+      const focus = (baseHeight - .89) / 2;
+      camera.position.set(5 * Math.sin(yaw) * Math.cos(pitch), focus + 5 * Math.sin(pitch), 5 * Math.cos(yaw) * Math.cos(pitch));
+      camera.lookAt(0, focus, 0);
+    }
+
+    frontWall.visible = !cut;
+    frontRail.visible = cut;
+    ruler.visible = cut;
+    cutSurface.visible = cut;
+    fullSurface.visible = !cut;
+    liquidFace.visible = cut;
+    liquidFace.material.color.copy(settings.fluid === 'Syrup' ? syrup : cream);
+    fluidMaterial.color.copy(settings.fluid === 'Syrup' ? syrup : settings.fluid === 'Shear-thinning gel' ? gel : cream);
+
+    for (let i = 0; i < balls.length; i++) {
+      const ball = balls[i];
+      const parts = rigs[i];
+      const gripping = ball.phase === 'held' || ball.phase === 'lift';
+      let handY = gripping ? ball.y : ball.startY + .057;
+      if (ball.phase === 'hold') {
+        const progress = clamp((runTick - ball.holdStart) / (ball.holdUntil - ball.holdStart), 0, 1);
+        const smooth = progress * progress * (3 - 2 * progress);
+        handY += (ball.y - handY) * smooth;
+      }
+      parts.ball.position.y = ball.y;
+      parts.ball.material = ballMaterials[ball.material];
+      parts.wrist.position.set(ball.x, handY, 0);
+      const top = 2.285;
+      const bottom = handY + .10;
+      const sleeveBottom = Math.max(bottom, 1.58);
+      parts.sleeve.position.y = (top + sleeveBottom) / 2;
+      parts.sleeve.scale.y = Math.max(.005, top - sleeveBottom);
+      parts.shaft.position.y = (sleeveBottom + bottom) / 2;
+      parts.shaft.scale.y = Math.max(.005, sleeveBottom - bottom + .025);
+      for (let j = 0; j < parts.fingers.length; j++) {
+        parts.fingers[j].rotation.z = (j ? 1 : -1) * (gripping ? -.055 : .65);
+      }
+    }
+
+    if (time !== surfaceTime || runVersion !== previousRun || cut !== previousCut) {
+      drawSurface(cut ? cutSurface : fullSurface, time);
+      drawDrops(time, cut);
+      surfaceTime = time;
+      previousRun = runVersion;
+      previousCut = cut;
+    }
+    renderer.render(scene, camera);
+    requestAnimationFrame(paint);
+  }
+  requestAnimationFrame(paint);
+}
+</script>
+</body>
+</html>
