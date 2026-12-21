@@ -1,0 +1,1074 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude Opus 5.6</title>
+<style>
+:root{
+  --ink:#eef3f1; --dim:#a9bab6; --panel:rgba(18,34,36,.88); --line:rgba(238,243,241,.14);
+  --lit:#ffc145; --bad:#ff7a66; --press:rgba(238,243,241,.12);
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#7f9a99;color:var(--ink);
+  font:14px/1.35 "Avenir Next","Segoe UI",system-ui,sans-serif}
+canvas{position:fixed;inset:0;display:block;touch-action:none}
+[hidden]{display:none!important}
+.panel{position:fixed;background:var(--panel);border:1px solid var(--line);border-radius:10px}
+button{font:inherit;color:inherit;background:none;border:0;border-radius:6px;padding:7px 11px;cursor:pointer;white-space:nowrap}
+button:hover{background:var(--press)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--lit);outline-offset:1px}
+#hud{left:14px;top:14px;width:266px;padding:14px 14px 12px}
+#hud header{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:10px}
+h1{margin:0;font-size:19px;font-weight:650;letter-spacing:-.01em}
+#clock,em,dd,output{font-variant-numeric:tabular-nums}
+#clock{color:var(--dim)}
+#stages{list-style:none;margin:0;padding:0}
+#stages li{display:grid;grid-template-columns:22px 1fr auto;gap:9px;align-items:center;padding:3px 0;color:var(--dim)}
+#stages b{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;border:1px solid var(--line)}
+#stages em{font-style:normal}
+#stages .triggered{color:var(--ink)}
+#stages .triggered b{background:var(--lit);border-color:var(--lit);color:#1b2a2c}
+#stages .triggered em{color:var(--lit)}
+#stages .failed{color:var(--bad)}
+#stages .failed b{background:var(--bad);border-color:var(--bad);color:#1b2a2c}
+dl{display:grid;grid-template-columns:1fr auto;gap:3px 10px;margin:10px 0 0;padding-top:10px;border-top:1px solid var(--line)}
+dt{color:var(--dim)} dd{margin:0}
+#message{margin:0;font-size:13px;color:var(--dim)}
+#message:not(:empty){margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+#message strong{display:block;font-size:15px;color:var(--lit)}
+#message.bad strong{color:var(--bad)}
+#bar{left:50%;bottom:14px;transform:translateX(-50%);display:flex;align-items:center;gap:4px;padding:5px;max-width:calc(100vw - 16px)}
+#play{min-width:64px}
+.seg{display:flex;padding:0 5px;margin:0 2px;border-left:1px solid var(--line);border-right:1px solid var(--line)}
+.seg+.seg{border-left:0;margin-left:-2px}
+.seg [aria-pressed=true]{background:var(--ink);color:#1b2a2c}
+#gear[aria-expanded=true]{background:var(--press)}
+#settings{right:14px;bottom:70px;width:286px;padding:14px;max-height:calc(100vh - 90px);overflow:auto}
+#settings label{display:flex;justify-content:space-between;gap:8px;color:var(--dim)}
+output{color:var(--ink)}
+input[type=range]{width:100%;margin:3px 0 10px;accent-color:var(--lit)}
+#dirty{margin:0 0 10px;font-size:13px;color:var(--dim)}
+.row{display:flex;gap:6px}
+.main{background:var(--lit);color:#1b2a2c;font-weight:600}
+.main:hover{background:#ffd277}
+#loading,#mute{position:fixed;left:50%;transform:translateX(-50%);margin:0;padding:9px 15px;background:var(--panel);border-radius:10px;text-align:center}
+#loading{top:48%} #mute{bottom:72px}
+@media (max-width:900px){
+  #hud{left:8px;right:8px;top:8px;width:auto;padding:10px 12px;font-size:13px}
+  #hud header{margin-bottom:6px}
+  #stages{columns:2;column-gap:18px}
+  #stages li{break-inside:avoid;padding:2px 0;gap:6px}
+  #bar{flex-wrap:wrap;justify-content:center;width:max-content}
+  #settings{right:8px;bottom:104px;max-height:calc(100vh - 120px)}
+}
+@media (max-width:480px){ button{padding:7px 8px} .seg{padding:0 3px} }
+</style>
+<script type="importmap">
+{"imports":{
+  "three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/",
+  "rapier":"https://cdn.jsdelivr.net/npm/@dimforge/rapier3d-compat@0.14.0/rapier.es.js"
+}}
+</script>
+</head>
+<body>
+<section id="hud" class="panel">
+  <header><h1>Claude Opus 5.6</h1><time id="clock">0.00 s</time></header>
+  <ol id="stages"></ol>
+  <dl>
+    <dt>Basket acceleration</dt><dd id="acc">–</dd>
+    <dt>Pendulum swing time</dt><dd id="swing">–</dd>
+  </dl>
+  <p id="message" role="status"></p>
+</section>
+
+<section id="settings" class="panel" hidden aria-label="Settings">
+  <div id="controls"></div>
+  <p id="dirty"></p>
+  <div class="row"><button id="apply" class="main">Apply</button><button id="defaults">Reset to defaults</button></div>
+</section>
+
+<nav id="bar" class="panel" aria-label="Playback and camera">
+  <button id="play">Pause</button><button id="replay">Replay</button>
+  <div id="speed" class="seg" role="group" aria-label="Simulation speed">
+    <button data-v="0.25" aria-pressed="false">0.25×</button><button data-v="0.5" aria-pressed="false">0.5×</button><button data-v="1" aria-pressed="true">1×</button>
+  </div>
+  <div id="camera" class="seg" role="group" aria-label="Camera">
+    <button data-v="overview" aria-pressed="false">Overview</button><button data-v="follow" aria-pressed="true">Follow</button><button data-v="orbit" aria-pressed="false">Orbit</button>
+  </div>
+  <button id="gear" aria-expanded="false" aria-controls="settings">Settings</button>
+</nav>
+<p id="mute" hidden>The bell rang. Click anywhere to hear it.</p>
+<p id="loading">Setting up the machine…</p>
+<script type="module">
+const $ = id => document.getElementById(id);
+let THREE, OrbitControls, RoundedBoxGeometry, RoomEnvironment, RAPIER;
+
+/* ---------- constants ---------- */
+const DT = 1 / 240;          // fixed physics timestep (s)
+const MAX_STEPS = 14;        // cap on physics steps per rendered frame
+const STALL = 8;             // seconds without a trigger before a stage is failed
+const GATE_TIME = 1;         // the only timed event of the machine
+const TY = 1.10;             // height of the domino shelf
+const XC = 1.5;              // x of the last domino, the block and the chute
+const EDGE = -0.07;          // z of the shelf edge the block falls from
+const ID = {x:0, y:0, z:0, w:1};
+const rotX = a => ({x:Math.sin(a / 2), y:0, z:0, w:Math.cos(a / 2)});
+const rotY = a => ({x:0, y:Math.sin(a / 2), z:0, w:Math.cos(a / 2)});
+const rotZ = a => ({x:0, y:0, z:Math.sin(a / 2), w:Math.cos(a / 2)});
+const rad = d => d * Math.PI / 180;
+
+const CONTROLS = [
+  // key, label, min, max, step, unit, default
+  ['gravity', 'Gravity', 4, 15, 0.01, 'm/s²', 9.81],
+  ['dominoSpacing', 'Domino spacing', 0.06, 0.26, 0.01, 'm', 0.12],
+  ['dominoMass', 'Domino mass', 0.05, 0.50, 0.01, 'kg', 0.15],
+  ['counterweightMass', 'Counterweight mass', 0.21, 0.40, 0.01, 'kg', 0.22],
+  ['pendulumLength', 'Pendulum length', 0.70, 1.30, 0.01, 'm', 1.0],
+  ['pendulumAngle', 'Pendulum release angle', 30, 80, 1, '°', 60],
+  ['leverPivot', 'Lever pivot from short end', 0.15, 0.35, 0.01, 'm', 0.25],
+  ['cradleRestitution', 'Cradle restitution', 0, 1, 0.01, '', 0.95],
+];
+const DEFAULTS = Object.fromEntries(CONTROLS.map(c => [c[0], c[6]]));
+
+const STAGES = [
+  ['gate', 'Release gate', 'The gate did not open.'],
+  ['ramps', 'Switchback ramps', 'The steel ball never rolled out past the gate.'],
+  ['dominoes', 'Dominoes', 'The steel ball never reached the first domino.'],
+  ['lever', 'Lever', 'The last domino never touched the heavy block.'],
+  ['pulley', 'Pulley', 'The light ball never landed in the basket.'],
+  ['pendulum', 'Pendulum', 'The basket never pressed the latch.'],
+  ['cradle', "Newton's cradle", 'The pendulum bob never struck the cradle.'],
+  ['turnstile', 'Turnstile', 'The last cradle ball never reached the paddle.'],
+  ['bell', 'Bell', 'The striker never hit the bell.'],
+];
+
+/* ---------- physics helpers ---------- */
+function touching(world, a, b) {
+  let hit = false;
+  world.contactPair(a, b, m => {
+    for (let i = 0; i < m.numContacts(); i++)
+      if (m.contactDist(i) < 0.001 || m.contactImpulse(i) > 0) hit = true;
+  });
+  return hit;
+}
+
+/* The kit creates a collider and, when there is a scene group, its matching mesh. */
+function createKit(world, group) {
+  const kit = {
+    world, group, links: [], frame: [], signs: [],
+    fixedBox(x, y, z, hx, hy, hz, o = {}) {
+      const d = RAPIER.ColliderDesc.cuboid(hx, hy, hz).setTranslation(x, y, z).setRotation(o.rot || ID)
+        .setFriction(o.f ?? 0.5).setRestitution(o.e ?? 0);
+      if (o.slick) d.setFrictionCombineRule(RAPIER.CoefficientCombineRule.Min);
+      const c = world.createCollider(d);
+      if (group && o.mat) kit.show(boxMesh(hx, hy, hz, o.mat), x, y, z, o.rot);
+      return c;
+    },
+    show(mesh, x = 0, y = 0, z = 0, rot = ID) {
+      mesh.position.set(x, y, z);
+      mesh.quaternion.set(rot.x, rot.y, rot.z, rot.w);
+      group.add(shadowed(mesh));
+      return mesh;
+    },
+    look(body, make) {           // mesh that follows a simulated body
+      if (!group) return;
+      const o = shadowed(make());
+      group.add(o);
+      kit.links.push([body, o]);
+    },
+    stick(a, b, r, mat) {        // thin cylinder between two points
+      if (!group) return null;
+      const m = shadowed(new THREE.Mesh(new THREE.CylinderGeometry(r, r, 1, 10), mat));
+      setStick(m, a, b);
+      group.add(m);
+      return m;
+    },
+    deco(fn) { if (group) fn(); },
+    sign(i, x, y, z) {
+      if (!group) return;
+      const s = new THREE.Sprite(signMaterial(i, 'waiting'));
+      s.scale.setScalar(0.15); s.position.set(x, y, z);
+      group.add(s); kit.signs[i] = s;
+    },
+  };
+  return kit;
+}
+const steelBall = r => new THREE.Mesh(new THREE.SphereGeometry(r, 40, 24), MAT.steel);
+
+/* ---------- stages 1 and 2: gate and switchback ramps ---------- */
+function buildRamps(k, M, x1, z) {
+  const A = rad(20), sin = Math.sin(A), cos = Math.cos(A), W = 0.62, R = 0.03;
+  const ramps = [];
+  let xl = x1 - 0.075, yl = TY + 0.135, dir = 1, top;
+  for (let n = 4; n >= 1; n--) {
+    const xh = xl - dir * W, yh = yl + W * Math.tan(A), rot = rotZ(-dir * A);
+    const mx = (xl + xh) / 2, my = (yl + yh) / 2, nx = dir * sin, ny = cos, half = W / cos / 2;
+    ramps[n - 1] = k.fixedBox(mx - nx * .0075, my - ny * .0075, z, half, .0075, .05, {rot, f:.3, e:.1, mat:MAT.ply});
+    for (const s of [-1, 1])
+      k.fixedBox(mx + nx * .02, my + ny * .02, z + s * .045, half, .035, .005, {rot, f:.3, e:.1, mat:MAT.paint});
+    const wallTop = n > 1 ? yh + .205 : yh + .10, wallLow = yh - .04;
+    k.fixedBox(xh - dir * .01, (wallTop + wallLow) / 2, z, .01, (wallTop - wallLow) / 2, .06, {f:.3, e:.1, mat:MAT.paint});
+    if (n > 1) for (const s of [-1, 1])   // clear cheeks around the drop between two ramps
+      k.fixedBox(xh + dir * .055, yh + .06, z + s * .05, .055, .10, .005, {f:.3, e:.1, mat:MAT.clear});
+    top = {xh, yh, dir, rot};
+    xl = xh + dir * .11; yl = yh + .075; dir = -dir;
+  }
+
+  const {xh, yh, dir: d} = top, s0 = .06;
+  const start = {x: xh + d * cos * s0 + d * sin * R, y: yh - sin * s0 + cos * R, z};
+  const ball = k.world.createRigidBody(RAPIER.RigidBodyDesc.dynamic()
+    .setTranslation(start.x, start.y, start.z).setCcdEnabled(true).setCanSleep(false));
+  M.ballCol = k.world.createCollider(RAPIER.ColliderDesc.ball(R).setMass(.11).setFriction(.3).setRestitution(.1), ball);
+  M.ball = ball;
+  k.look(ball, () => steelBall(R));
+
+  const sg = s0 + R + .0055;     // gate plate, hinged above the ramp, standing across it
+  const hinge = {x: xh + d * cos * sg + d * sin * .095, y: yh - sin * sg + cos * .095};
+  const gate = k.world.createRigidBody(RAPIER.RigidBodyDesc.kinematicPositionBased()
+    .setTranslation(hinge.x, hinge.y, z).setRotation(top.rot));
+  k.world.createCollider(RAPIER.ColliderDesc.cuboid(.004, .042, .036).setTranslation(0, -.05, 0).setFriction(.1), gate);
+  k.look(gate, () => {
+    const g = new THREE.Group();
+    const plate = boxMesh(.004, .042, .036, MAT.brass); plate.position.y = -.05;
+    const pin = new THREE.Mesh(new THREE.CylinderGeometry(.006, .006, .13, 16), MAT.dark); pin.rotation.x = Math.PI / 2;
+    g.add(plate, pin); return g;
+  });
+  M.beforeStep.push(() => {
+    const u = Math.min(1, Math.max(0, (M.t + DT - GATE_TIME) / .18));
+    gate.setNextKinematicRotation(rotZ(-d * A + d * rad(100) * u * u * (3 - 2 * u)));
+  });
+
+  M.tests[0] = () => M.t >= GATE_TIME;
+  M.tests[1] = () => {
+    const p = ball.translation();
+    return Math.hypot(p.x - start.x, p.y - start.y) > .04 && touching(k.world, M.ballCol, ramps[0]);
+  };
+  k.deco(() => {
+    for (const x of [x1 - .74, x1 + .08]) k.stick([x, 0, z - .11], [x, yh + .12, z - .11], .012, MAT.dark);
+    for (let y = TY + .3; y < yh + .1; y += .3007) k.stick([x1 - .74, y, z - .11], [x1 + .08, y, z - .11], .007, MAT.dark);
+  });
+  k.sign(0, start.x + .02, yh + .26, z);
+  k.sign(1, x1 - .92, TY + .75, z);
+  const f = () => { const p = ball.translation(); return [p.x, p.y, p.z, -.8, .95, 2.2]; };
+  M.focus[0] = M.focus[1] = f;
+  M.bounds.y1 = yh + .3;
+  M.bounds.x0 = Math.min(M.bounds.x0, x1 - .9);
+}
+
+/* ---------- stage 3: 24 dominoes, 9 straight steps, 9 steps of 10°, 5 straight steps ---------- */
+function buildDominoes(k, M, S, L) {
+  const x10 = XC - L.turnR, zc = L.z1 + L.turnR;
+  const shelf = {f:.8, mat:MAT.ply};
+  const slab = (xa, xb, za, zb) =>
+    k.fixedBox((xa + xb) / 2, TY - .02, (za + zb) / 2, (xb - xa) / 2, .02, (zb - za) / 2, shelf);
+  slab(L.x1 - .13, x10, L.z1 - .13, L.z1 + .13);
+  slab(x10, XC + .13, L.z1 - .13, zc);
+  slab(XC - .13, XC + .13, zc, EDGE);
+
+  M.dominoes = []; M.dominoCols = [];
+  for (let i = 0; i < 24; i++) {
+    let x, z, a;
+    if (i < 9) { x = L.x1 + i * L.s; z = L.z1; a = 0; }
+    else if (i <= 18) { a = rad((i - 9) * 10); x = x10 + L.turnR * Math.sin(a); z = zc - L.turnR * Math.cos(a); }
+    else { x = XC; z = zc + (i - 18) * L.s; a = Math.PI / 2; }
+    const b = k.world.createRigidBody(RAPIER.RigidBodyDesc.dynamic()
+      .setTranslation(x, TY + .1, z).setRotation(rotY(-a)).setCanSleep(false));
+    M.dominoes.push(b);
+    M.dominoCols.push(k.world.createCollider(RAPIER.ColliderDesc.cuboid(.015, .1, .05)
+      .setMass(S.dominoMass).setFriction(.25).setRestitution(.05), b));
+    k.look(b, () => new THREE.Mesh(new RoundedBoxGeometry(.03, .2, .1, 3, .004), i % 2 ? MAT.maple : MAT.walnut));
+  }
+  M.tests[2] = () => touching(k.world, M.ballCol, M.dominoCols[0]);
+  M.focus[2] = () => {
+    const up = b => { const q = b.rotation(); return 1 - 2 * (q.x * q.x + q.z * q.z); };
+    const p = (M.dominoes.find(b => up(b) > .97) || M.dominoes[23]).translation();
+    return [p.x, TY + .1, p.z, 1.1, 1.2, 2.2];
+  };
+  k.deco(() => {
+    const legs = [[L.x1 - .1, L.z1 - .1], [x10, L.z1 - .1], [XC + .1, L.z1 - .1], [XC + .1, zc],
+      [XC + .115, EDGE - .03], [XC - .115, EDGE - .03], [x10, zc - .03]];
+    for (const [x, z] of legs) k.stick([x, 0, z], [x, TY - .04, z], .014, MAT.dark);
+  });
+  k.sign(2, L.x1 + 3 * L.s, TY + .36, L.z1 - .1);
+  M.bounds.x0 = Math.min(M.bounds.x0, L.x1 - .9);
+}
+
+/* ---------- stage 4: heavy block, chute, seesaw lever, light ball ---------- */
+function buildLever(k, M, S) {
+  // Block: its centre of mass sits 1 cm inside the shelf edge, on a waxed face.
+  const block = k.world.createRigidBody(RAPIER.RigidBodyDesc.dynamic()
+    .setTranslation(XC, TY + .045, EDGE - .010).setCcdEnabled(true).setCanSleep(false));
+  M.blockCol = k.world.createCollider(RAPIER.ColliderDesc.cuboid(.045, .045, .045).setMass(1).setFriction(.03)
+    .setFrictionCombineRule(RAPIER.CoefficientCombineRule.Min).setRestitution(0), block);
+  k.look(block, () => new THREE.Mesh(new RoundedBoxGeometry(.09, .09, .09, 3, .005), MAT.iron));
+
+  const low = .84, high = TY + .10, mid = (low + high) / 2, hh = (high - low) / 2, guard = {f:.05, mat:MAT.clear};
+  for (const s of [-1, 1]) k.fixedBox(XC + s * .08, mid, EDGE + .083, .005, hh, .078, guard);
+  k.fixedBox(XC, mid, EDGE + .166, .085, hh, .005, guard);
+  k.fixedBox(XC, (low + TY - .04) / 2, EDGE - .006, .075, (TY - .04 - low) / 2, .005, guard);
+
+  // Lever: 1 m beam, counterpoised so its centre of mass is on the axle; free to turn about z only.
+  const p = S.leverPivot, long = 1 - p, yp = .55, rest = Math.asin(.43 / long), stop = rad(12);
+  const xp = XC + .012 - p * Math.cos(rest), r = long - .05, m = .12;
+  const inertia = m * (1 / 12 + (.5 - p) ** 2) + .004;
+  const lever = k.world.createRigidBody(RAPIER.RigidBodyDesc.dynamic()
+    .setTranslation(xp, yp, 0).setRotation(rotZ(rest)).setCanSleep(false)
+    .enabledTranslations(false, false, false).enabledRotations(false, false, true)
+    .setAdditionalMassProperties(m, {x:0, y:0, z:0}, {x:.002, y:inertia, z:inertia}, ID));
+  const part = (x, y, z, hx, hy, hz) => k.world.createCollider(RAPIER.ColliderDesc.cuboid(hx, hy, hz)
+    .setTranslation(x, y, z).setDensity(0).setFriction(.4).setRestitution(0), lever);
+  const cup = [[-r - .028, .018, 0, .003, .006, .031], [-r + .028, .018, 0, .003, .006, .031],
+    [-r, .018, -.028, .025, .006, .003], [-r, .018, .028, .025, .006, .003]];
+  M.leverCol = part(p - .5, 0, 0, .5, .012, .07);
+  for (const c of cup) part(...c);
+  k.look(lever, () => {
+    const g = new THREE.Group();
+    const beam = boxMesh(.5, .012, .07, MAT.maple); beam.position.x = p - .5; g.add(beam);
+    for (const c of cup) { const w = boxMesh(c[3], c[4], c[5], MAT.brass); w.position.set(c[0], c[1], c[2]); g.add(w); }
+    const axle = new THREE.Mesh(new THREE.CylinderGeometry(.016, .016, .2, 24), MAT.steel); axle.rotation.x = Math.PI / 2;
+    g.add(axle); return g;
+  });
+
+  // Two fixed pads, each lying flush against the beam at one end of its travel.
+  const pad = (a, lx, hx) => k.fixedBox(xp + lx * Math.cos(a) + .022 * Math.sin(a), yp + lx * Math.sin(a) - .022 * Math.cos(a), 0,
+    hx, .01, .06, {rot:rotZ(a), f:.4, mat:MAT.felt});
+  pad(rest, -(long - .16), .03);
+  pad(stop, p - .06, .025);
+
+  const c = Math.cos(rest), s = Math.sin(rest), n = .012 + .022 + .0005;
+  const light = k.world.createRigidBody(RAPIER.RigidBodyDesc.dynamic()
+    .setTranslation(xp - r * c - n * s, yp - r * s + n * c, 0).setCcdEnabled(true).setCanSleep(false));
+  M.light = light;
+  M.lightCol = k.world.createCollider(RAPIER.ColliderDesc.ball(.022).setMass(.05).setFriction(.4).setRestitution(0), light);
+  k.look(light, () => new THREE.Mesh(new THREE.SphereGeometry(.022, 32, 20), MAT.ball));
+
+  let struck = false;
+  M.afterStep.push(() => { if (!struck) struck = touching(k.world, M.blockCol, M.leverCol); });
+  M.tests[3] = () => touching(k.world, M.dominoCols[23], M.blockCol);
+  M.focus[3] = () => {
+    const q = (struck ? light : block).translation();
+    return [q.x - (struck ? 0 : .15), q.y, q.z, .5, .4, 2.1];
+  };
+  k.deco(() => {
+    for (const z of [-.095, .095]) {
+      k.stick([xp - .1, 0, z], [xp, yp, z], .011, MAT.paint);
+      k.stick([xp + .1, 0, z], [xp, yp, z], .011, MAT.paint);
+    }
+    const at = (a, lx) => [xp + lx * Math.cos(a) + .032 * Math.sin(a), yp + lx * Math.sin(a) - .032 * Math.cos(a), 0];
+    for (const q of [at(rest, -(long - .16)), at(stop, p - .06)]) k.stick([q[0], 0, 0], q, .012, MAT.dark);
+    for (const x of [XC - .08, XC + .08]) k.stick([x, 0, EDGE + .166], [x, low, EDGE + .166], .007, MAT.dark);
+  });
+  k.sign(3, XC + .05, TY + .30, EDGE + .05);
+}
+
+/* ---------- stage 5: basket, rope over a fixed pulley, counterweight ---------- */
+function buildPulley(k, M, S, L) {
+  const {xb, B} = L, PR = .16, BM = .20, CM = S.counterweightMass, CH = .08;
+  const yp = B + .77, arch = .55;      // pulley axle height; top of the basket's bail above its floor
+  const travel = Math.min(.42, B - .20);
+  const vertical = (x, y, z, m) => k.world.createRigidBody(RAPIER.RigidBodyDesc.dynamic()
+    .setTranslation(x, y, z).setAdditionalMass(m).setCanSleep(false)
+    .enabledTranslations(false, true, false).enabledRotations(false, false, false));
+
+  const basket = vertical(xb, B, 0, BM);
+  const tilt = rad(40), walls = [
+    [0, .006, 0, .11, .006, .11, ID],
+    [-.11, .08, 0, .006, .08, .116, ID], [.11, .08, 0, .006, .08, .116, ID],
+    [0, .08, -.11, .116, .08, .006, ID], [0, .08, .11, .116, .08, .006, ID],
+    [.14, .185, 0, .042, .004, .17, rotZ(tilt)], [-.14, .185, 0, .042, .004, .17, rotZ(-tilt)],
+    [0, .185, .14, .17, .004, .042, rotX(-tilt)], [0, .185, -.14, .17, .004, .042, rotX(tilt)],
+  ];
+  M.basketCols = walls.map(([x, y, z, hx, hy, hz, q]) => k.world.createCollider(RAPIER.ColliderDesc.cuboid(hx, hy, hz)
+    .setTranslation(x, y, z).setRotation(q).setDensity(0).setFriction(.3).setRestitution(0)
+    .setRestitutionCombineRule(RAPIER.CoefficientCombineRule.Min), basket));
+  k.look(basket, () => {
+    const g = new THREE.Group();
+    walls.forEach(([x, y, z, hx, hy, hz, q], i) => {
+      const m = boxMesh(hx, hy, hz, i ? MAT.mesh : MAT.ply);
+      m.position.set(x, y, z); m.quaternion.set(q.x, q.y, q.z, q.w); g.add(m);
+    });
+    for (const s of [-1, 1]) {
+      const m = new THREE.Mesh(new THREE.CylinderGeometry(.003, .003, 1, 8), MAT.rope);
+      setStick(m, [0, .21, s * .17], [0, arch, 0]); g.add(m);
+    }
+    return g;
+  });
+
+  const cz = -2 * PR, weight = vertical(xb, CH / 2, cz, CM);
+  k.world.createCollider(RAPIER.ColliderDesc.cylinder(CH / 2, .036).setDensity(0).setFriction(.3).setRestitution(0), weight);
+  k.look(weight, () => new THREE.Mesh(new THREE.CylinderGeometry(.036, .036, CH, 32), MAT.iron));
+
+  // Rope: a pull-only constraint. The same tension impulse J acts upward on both bodies
+  // so that the two hanging lengths always add up to the initial total.
+  const hanging = () => (yp - basket.translation().y - arch) + (yp - weight.translation().y - CH / 2);
+  const total = hanging(), mu = 1 / (1 / BM + 1 / CM);
+  M.beforeStep.push(() => {
+    const stretch = hanging() - total;
+    const predicted = basket.linvel().y + weight.linvel().y - 2 * S.gravity * DT;
+    const wanted = (stretch > 0 ? .2 : 1) * stretch / DT;
+    const J = Math.max(0, (wanted - predicted) * mu);
+    basket.applyImpulse({x:0, y:J, z:0}, true);
+    weight.applyImpulse({x:0, y:J, z:0}, true);
+  });
+
+  // Acceleration = least-squares slope of the basket's simulated velocity over its descent.
+  const samples = [];
+  M.afterStep.push(() => {
+    if (M.next !== 5 || M.failed >= 0) return;
+    const down = B - basket.translation().y;
+    if (down < travel * .3) return;
+    samples.push([M.t, -basket.linvel().y]);
+    if (samples.length < 20) return;
+    const n = samples.length, mt = samples.reduce((a, s) => a + s[0], 0) / n, mv = samples.reduce((a, s) => a + s[1], 0) / n;
+    let up = 0, dn = 0;
+    for (const [t, v] of samples) { up += (t - mt) * (v - mv); dn += (t - mt) ** 2; }
+    M.basketAcceleration = up / dn;
+  });
+
+  M.basket = basket; M.padY = B - travel;
+  k.fixedBox(xb, Math.max(.05, M.padY - .16) - .02, .04, .07, .02, .05, {f:.5, mat:MAT.felt});   // cushion that stops the basket
+  M.tests[4] = () => M.basketCols.some(c => touching(k.world, M.lightCol, c));
+  M.focus[4] = () => { const y = basket.translation().y; return [xb - .1, y + .05, 0, .5, .45, 2.0]; };
+
+  k.deco(() => {
+    k.stick([xb, 0, .04], [xb, Math.max(.05, M.padY - .16) - .04, .04], .012, MAT.dark);
+    const wheel = new THREE.Group();
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(PR - .008, .010, 12, 64), MAT.brass); rim.rotation.y = Math.PI / 2;
+    const hub = new THREE.Mesh(new THREE.CylinderGeometry(.02, .02, .05, 24), MAT.brass); hub.rotation.z = Math.PI / 2;
+    wheel.add(rim, hub);
+    for (let i = 0; i < 3; i++) {
+      const s = new THREE.Mesh(new THREE.CylinderGeometry(.005, .005, 2 * PR - .02, 8), MAT.brass);
+      s.rotation.x = i * Math.PI / 3; wheel.add(s);
+    }
+    k.show(wheel, xb, yp, -PR);
+    const over = new THREE.Mesh(new THREE.TorusGeometry(PR + .004, .004, 8, 48, Math.PI), MAT.rope); over.rotation.y = Math.PI / 2;
+    over.position.set(xb, yp, -PR); k.group.add(shadowed(over));
+    const ra = k.stick([xb, yp, 0], [xb, B, 0], .004, MAT.rope), rb = k.stick([xb, yp, cz], [xb, 0, cz], .004, MAT.rope);
+    k.frame.push(() => {
+      const y = basket.translation().y;
+      wheel.rotation.x = (B - y) / PR;
+      setStick(ra, [xb, yp, 0], [xb, y + arch, 0]);
+      setStick(rb, [xb, yp, cz], [xb, weight.translation().y + CH / 2, cz]);
+    });
+    k.stick([xb + .24, 0, -PR], [xb + .24, yp, -PR], .014, MAT.paint);
+    k.stick([xb + .24, yp, -PR], [xb - .04, yp, -PR], .010, MAT.dark);
+  });
+  k.sign(4, xb + .24, yp + .13, -PR);
+  M.bounds.y1 = Math.max(M.bounds.y1, yp + .2);
+}
+
+/* ---------- stage 6: latch and pendulum ---------- */
+const CR = .025;                // radius of the bob and of the cradle balls
+const CY = .50;                 // height of the cradle balls at rest
+const CRADLE = (2 << 16) | 0xfffd;   // bob and cradle balls do not collide with each other inside Rapier (see solveCradle)
+
+function hangingBall(k, x, y, z, m) {
+  const b = k.world.createRigidBody(RAPIER.RigidBodyDesc.dynamic().setTranslation(x, y, z).setCanSleep(false)
+    .enabledTranslations(true, true, false).enabledRotations(false, false, false).setCcdEnabled(true));
+  const col = k.world.createCollider(RAPIER.ColliderDesc.ball(CR).setMass(m).setFriction(0)
+    .setFrictionCombineRule(RAPIER.CoefficientCombineRule.Min).setRestitution(.2).setCollisionGroups(CRADLE), b);
+  k.look(b, () => steelBall(CR));
+  return [b, col];
+}
+function hangOn(k, body, x, y, len, spread) {
+  const anchor = k.world.createRigidBody(RAPIER.RigidBodyDesc.fixed().setTranslation(x, y, 0));
+  const o = {x:0, y:0, z:0};
+  k.world.createImpulseJoint(RAPIER.JointData.rope(len, o, o), anchor, body, true);
+  k.deco(() => {
+    const s = [-1, 1].map(q => [q, k.stick([x, y, q * spread], [x, y - len, 0], .0018, MAT.rope)]);
+    k.frame.push(() => { const p = body.translation(); for (const [q, m] of s) setStick(m, [x, y, q * spread], [p.x, p.y, 0]); });
+  });
+}
+
+function buildPendulum(k, M, S, L) {
+  const len = S.pendulumLength, a = rad(S.pendulumAngle), xs = L.xb - .32;
+  const xB = xs - len * Math.sin(a), yTop = CY + len, ys = yTop - len * Math.cos(a);
+  M.xBottom = xB;
+  const [bob, bobCol] = hangingBall(k, xs, ys, 0, .5);
+  M.bob = bob;
+  hangOn(k, bob, xB, yTop, len, .1);
+
+  // Latch: a balanced crank. Its peg holds the bob; the bob's push passes just beside the axle,
+  // so it presses the crank against a stop. Pushing the long arm down swings the peg clear.
+  const dir = Math.PI + a, D = .2, q = CR + .008, eps = -.1;    // dir: the way the bob wants to go
+  const px = xs + D * Math.cos(dir), py = ys + D * Math.sin(dir);
+  const gx = xs + q * Math.cos(dir + eps) - px, gy = ys + q * Math.sin(dir + eps) - py;
+  const reach = L.xb + .05 - px, drop = M.padY - .008 - py, Z = -.06;
+  const latch = k.world.createRigidBody(RAPIER.RigidBodyDesc.dynamic().setTranslation(px, py, 0).setCanSleep(false)
+    .enabledTranslations(false, false, false).enabledRotations(false, false, true)
+    .setAdditionalMassProperties(.05, {x:0, y:0, z:0}, {x:.0008, y:.0008, z:.0008}, ID));
+  const peg = k.world.createCollider(RAPIER.ColliderDesc.capsule(.04, .008).setTranslation(gx, gy, -.02).setRotation(rotX(Math.PI / 2))
+    .setDensity(0).setFriction(0).setFrictionCombineRule(RAPIER.CoefficientCombineRule.Min).setRestitution(0), latch);
+  const arm = k.world.createCollider(RAPIER.ColliderDesc.cuboid(reach / 2, .008, .008).setTranslation(reach / 2, drop, Z)
+    .setDensity(0).setFriction(.05).setFrictionCombineRule(RAPIER.CoefficientCombineRule.Min).setRestitution(0), latch);
+  k.fixedBox(px + .1, M.padY + .01, Z, .015, .01, .012, {mat:MAT.paint});   // the stop, just above the arm
+  k.look(latch, () => {
+    const g = new THREE.Group();
+    const bar = boxMesh(reach / 2, .008, .008, MAT.brass); bar.position.set(reach / 2, drop, Z);
+    const rod = (p1, p2) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(.006, .006, 1, 10), MAT.brass); setStick(m, p1, p2); return m; };
+    const pin = new THREE.Mesh(new THREE.CylinderGeometry(.008, .008, .09, 16), MAT.paint); pin.rotation.x = Math.PI / 2; pin.position.set(gx, gy, -.02);
+    g.add(bar, pin, rod([0, 0, Z], [0, drop, Z]), rod([0, 0, Z], [gx, gy, Z]), rod([0, 0, Z - .04], [0, 0, Z + .01]));
+    return g;
+  });
+
+  // Swing time is read from the bob: first movement off the held angle, to the cradle impact.
+  let released = null;
+  const angle = () => { const p = bob.translation(); return Math.atan2(p.x - xB, yTop - p.y); };
+  M.afterStep.push(() => {
+    if (released === null) { if (M.next >= 6 && angle() < a - rad(.3)) released = M.t; }
+    else if (M.pendulumSwingTime === null && M.cradleHit) M.pendulumSwingTime = M.t - released;
+  });
+  M.tests[5] = () => M.basketCols.some(c => touching(k.world, c, arm));
+  M.focus[5] = () => { const p = bob.translation(); return [p.x - .1, p.y, 0, -.3, .45, 1.9]; };
+  k.deco(() => {
+    k.stick([xB, 0, -.36], [xB, yTop, -.36], .016, MAT.paint);
+    k.stick([xB, yTop, -.36], [xB, yTop, .12], .012, MAT.dark);
+    k.stick([px, 0, -.14], [px, py, -.14], .010, MAT.dark);
+    k.stick([px, py, -.14], [px, py, Z - .02], .008, MAT.dark);
+    k.stick([px + .1, 0, -.14], [px + .1, M.padY + .01, -.14], .007, MAT.dark);
+    k.stick([px + .1, M.padY + .01, -.14], [px + .1, M.padY + .01, Z], .007, MAT.dark);
+  });
+  k.sign(5, xB, yTop + .13, -.1);
+  M.bounds.y1 = Math.max(M.bounds.y1, yTop + .2);
+}
+
+/* ---------- stage 7: Newton's cradle ---------- */
+function buildCradle(k, M, S) {
+  const pitch = 2 * CR + .0002, sl = .40, line = [[M.bob, .5]];
+  let last;
+  for (let i = 1; i <= 5; i++) {
+    const x = M.xBottom - pitch * i, [b, col] = hangingBall(k, x, CY, 0, .51);
+    hangOn(k, b, x, CY + sl, sl, .1);
+    line.push([b, .51]); last = [b, col, x];
+  }
+  [M.lastBall, M.lastCol, M.lastX] = last;
+  M.cradleHit = false;
+  M.beforeStep.push(() => solveCradle(M, line, S.cradleRestitution));
+  M.tests[6] = () => M.cradleHit;
+  M.focus[6] = () => { const p = M.lastBall.translation(); return [p.x, p.y + .05, 0, -.35, .4, 1.5]; };
+  const x1 = M.xBottom - pitch + .02, x5 = M.lastX - .02, xm = (x1 + x5) / 2, top = CY + sl;
+  k.deco(() => {
+    for (const s of [-.1, .1]) {
+      k.stick([x1, top, s], [x5, top, s], .006, MAT.brass);
+      k.stick([xm, 0, s], [xm, top, s], .007, MAT.brass);
+    }
+    k.show(boxMesh(.14, .012, .13, MAT.walnut), xm, .012, 0);
+  });
+  k.sign(6, xm, top + .13, -.1);
+}
+
+/* Rapier solves every contact of a touching row at once, which smears one ball's momentum over
+   all five. The bob and the cradle balls are therefore resolved here, pair by pair, with the
+   standard impact impulse J = -(1+e)·v/(1/m1+1/m2) applied to the Rapier bodies. */
+function solveCradle(M, line, e) {
+  const n = line.map(([b, m]) => { const p = b.translation(), v = b.linvel(); return {b, m, x:p.x, y:p.y, vx:v.x, vy:v.y, hit:false}; });
+  for (let pass = 0, busy = true; busy && pass < 60; pass++) {
+    busy = false;
+    for (let i = 0; i < n.length - 1; i++) {
+      const a = n[i], c = n[i + 1], dx = c.x - a.x, dy = c.y - a.y, d = Math.hypot(dx, dy), nx = dx / d, ny = dy / d;
+      const v = (c.vx - a.vx) * nx + (c.vy - a.vy) * ny;
+      if (v > -1e-3 || d - 2 * CR + v * DT > 0) continue;
+      const J = -(1 + (v < -.05 ? e : 0)) * v / (1 / a.m + 1 / c.m);
+      a.vx -= J / a.m * nx; a.vy -= J / a.m * ny; c.vx += J / c.m * nx; c.vy += J / c.m * ny;
+      a.hit = c.hit = busy = true;
+      if (i === 0) M.cradleHit = true;
+    }
+  }
+  for (const o of n) if (o.hit) o.b.setLinvel({x:o.vx, y:o.vy, z:0}, true);
+}
+
+/* ---------- stage 8: turnstile. The cradle ball swats a paddle, a heavy flywheel turns a
+   quarter turn, and the same paddle comes round to shove the striker. ---------- */
+function buildTurnstile(k, M) {
+  const R = .25, xh = M.lastX - CR - .02 - .0075, zh = R;
+  const wheel = k.world.createRigidBody(RAPIER.RigidBodyDesc.dynamic().setTranslation(xh, CY, zh).setCanSleep(false)
+    .enabledTranslations(false, false, false).enabledRotations(false, true, false).setAngularDamping(1)
+    .setAdditionalMassProperties(1.5, {x:0, y:0, z:0}, {x:.03, y:.03, z:.03}, ID));
+  const paddles = [-R, R].map(z => k.world.createCollider(RAPIER.ColliderDesc.cuboid(.0075, .05, .035).setTranslation(0, 0, z)
+    .setDensity(0).setFriction(.1).setRestitution(.2), wheel));
+  k.look(wheel, () => {
+    const g = new THREE.Group();
+    const disc = new THREE.Mesh(new THREE.CylinderGeometry(.15, .15, .03, 48), MAT.iron); disc.position.y = -.17;
+    const shaft = new THREE.Mesh(new THREE.CylinderGeometry(.012, .012, .24, 20), MAT.steel); shaft.position.y = -.06;
+    const arm = boxMesh(.006, .006, R - .03, MAT.brass);
+    g.add(disc, shaft, arm);
+    for (let i = 0; i < 6; i++) {
+      const b = new THREE.Mesh(new THREE.CylinderGeometry(.016, .016, .034, 20), MAT.brass);
+      b.position.set(.115 * Math.cos(i * Math.PI / 3), -.17, .115 * Math.sin(i * Math.PI / 3)); g.add(b);
+    }
+    for (const z of [-R, R]) { const p = boxMesh(.0075, .05, .035, MAT.paint); p.position.z = z; g.add(p); }
+    return g;
+  });
+  M.turn = {xh, zh, R};
+  M.tests[7] = () => touching(k.world, M.lastCol, paddles[0]);
+  M.focus[7] = () => [xh - .1, CY, zh, -.45, .75, 1.35];
+  k.deco(() => {
+    k.stick([xh, 0, zh], [xh, CY - .19, zh], .022, MAT.dark);
+    k.show(new THREE.Mesh(new THREE.CylinderGeometry(.10, .11, .02, 40), MAT.walnut), xh, .01, zh);
+  });
+  k.sign(7, xh, CY + .17, zh);
+}
+
+/* ---------- stage 9: sliding striker and bell ---------- */
+function buildBell(k, M) {
+  const {xh, zh, R} = M.turn, x = xh - R, zs = zh + .06, zb = zh + .265;
+  const rod = k.world.createRigidBody(RAPIER.RigidBodyDesc.dynamic().setTranslation(x, CY, zs).setCanSleep(false).setCcdEnabled(true)
+    .enabledTranslations(false, false, true).enabledRotations(false, false, false).setLinearDamping(.3));
+  const rodCol = k.world.createCollider(RAPIER.ColliderDesc.cylinder(.10, .012).setRotation(rotX(Math.PI / 2))
+    .setMass(.08).setFriction(.1).setRestitution(.4), rod);
+  k.look(rod, () => {
+    const g = new THREE.Group();
+    const bar = new THREE.Mesh(new THREE.CylinderGeometry(.008, .008, .2, 20), MAT.steel); bar.rotation.x = Math.PI / 2;
+    const head = new THREE.Mesh(new THREE.CylinderGeometry(.012, .012, .03, 24), MAT.paint); head.rotation.x = Math.PI / 2; head.position.z = .085;
+    const tail = head.clone(); tail.position.z = -.0925; tail.scale.y = .5;
+    g.add(bar, head, tail); return g;
+  });
+  const bell = k.world.createCollider(RAPIER.ColliderDesc.cylinder(.03, .075).setTranslation(x, CY, zb).setFriction(.2).setRestitution(.4));
+  M.tests[8] = () => touching(k.world, rodCol, bell);
+  M.focus[8] = () => [x, CY + .05, zb - .05, -.55, .45, 1.15];
+  k.deco(() => {
+    const profile = [[.088, -.045], [.080, -.03], [.075, -.012], [.075, .012], [.070, .04], [.058, .085], [.040, .115], [.012, .128], [0, .129]];
+    M.bellMesh = k.show(new THREE.Mesh(new THREE.LatheGeometry(profile.map(([r, y]) => new THREE.Vector2(r, y)), 64), MAT.bell), x, CY, zb);
+    const zp = zb + .13;
+    k.stick([x, 0, zp], [x, CY + .19, zp], .012, MAT.dark);
+    k.stick([x, CY + .19, zp], [x, CY + .19, zb], .008, MAT.dark);
+    k.stick([x, CY + .19, zb], [x, CY + .12, zb], .006, MAT.brass);
+    k.show(new THREE.Mesh(new THREE.CylinderGeometry(.09, .10, .02, 40), MAT.walnut), x, .01, zp);
+    const eye = new THREE.Mesh(new THREE.TorusGeometry(.017, .004, 10, 32), MAT.dark);   // guide eye for the striker
+    k.show(eye, x, CY, zs + .02);
+    k.stick([x, 0, zs + .02], [x, CY - .02, zs + .02], .007, MAT.dark);
+  });
+  k.sign(8, x, CY + .32, zb);
+  M.bounds.x0 = Math.min(M.bounds.x0, x - .15);
+  M.bounds.z1 = zb + .15;
+}
+
+/* ---------- machine ---------- */
+function layoutOf(S, aim) {
+  const s = S.dominoSpacing, turnR = (s / 2) / Math.sin(rad(5));
+  const zLast = EDGE - .12, z1 = zLast - 5 * s - turnR, x1 = XC - turnR - 9 * s;
+  return {s, turnR, zLast, z1, x1, xb: aim.xb, B: aim.B};
+}
+
+function createMachine(S, aim, group) {
+  const world = new RAPIER.World({x:0, y:-S.gravity, z:0});
+  world.timestep = DT;
+  world.numSolverIterations = 8;
+  const L = layoutOf(S, aim);
+  const M = {
+    S, L, world, t: 0, steps: 0, beforeStep: [], afterStep: [], tests: [], focus: [],
+    stages: STAGES.map(([id, name]) => ({id, name, status: 'waiting', triggeredAt: null})),
+    next: 0, lastTrigger: 0, failed: -1, done: false,
+    basketAcceleration: null, pendulumSwingTime: null,
+    bounds: {x0: XC, x1: XC + .2, y1: 2, z0: L.z1 - .15, z1: .6},
+  };
+  const k = M.kit = createKit(world, group);
+  k.fixedBox(0, -.1, 0, 60, .1, 60, {f:.6});
+  buildRamps(k, M, L.x1, L.z1);
+  buildDominoes(k, M, S, L);
+  buildLever(k, M, S);
+  buildPulley(k, M, S, L);
+  buildPendulum(k, M, S, L);
+  buildCradle(k, M, S);
+  buildTurnstile(k, M);
+  buildBell(k, M);
+  return M;
+}
+
+function stepMachine(M) {
+  for (const f of M.beforeStep) f();
+  M.world.step();
+  M.t = ++M.steps * DT;
+  for (const f of M.afterStep) f();
+  if (M.failed >= 0 || M.done) return;
+  const st = M.stages[M.next];
+  if (M.tests[M.next]?.()) {
+    st.status = 'triggered'; st.triggeredAt = M.t;
+    M.lastTrigger = M.t;
+    if (++M.next === STAGES.length) M.done = true;
+  } else if (M.t - M.lastTrigger > STALL) {
+    st.status = 'failed'; M.failed = M.next;
+  }
+}
+
+/* Where does the basket stand? Like any builder, the page fires one test shot first: it runs the
+   default machine once, unseen, with the basket out of the way, and notes where the light ball comes
+   down. The basket is bolted to that spot for good. It does not move when the settings change, so a
+   lever that throws differently really does miss. */
+async function aimBasket() {
+  const M = createMachine(DEFAULTS, {xb: -30, B: .9}, null);
+  const aim = {xb: XC - 1.45, B: .85};
+  const y0 = M.light.translation().y;
+  let rim = null;
+  while (M.t < 25 && M.failed < 0) {
+    stepMachine(M);
+    const p = M.light.translation();
+    if (rim === null) {
+      if (M.next >= 4 && p.y > y0 + .3 && M.light.linvel().y <= 0) {
+        aim.B = Math.min(1.15, Math.max(.5, p.y - .22 - .21));
+        rim = aim.B + .21;
+      }
+    } else if (p.y <= rim - .03) {
+      aim.xb = Math.min(XC - 1.10, Math.max(XC - 2.4, p.x));
+      break;
+    }
+    if (M.steps % 240 === 0) await new Promise(r => setTimeout(r));
+  }
+  M.world.free();
+  return aim;
+}
+
+/* ---------- look: a painted-steel and plywood workshop ---------- */
+const MAT = {};
+const UP = {};
+function setStick(m, a, b) {
+  const v = UP.v.set(b[0] - a[0], b[1] - a[1], b[2] - a[2]), len = Math.max(1e-4, v.length());
+  m.position.set((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2);
+  m.scale.set(1, len, 1);
+  m.quaternion.setFromUnitVectors(UP.y, v.divideScalar(len));
+}
+const boxMesh = (hx, hy, hz, mat) => new THREE.Mesh(new THREE.BoxGeometry(2 * hx, 2 * hy, 2 * hz), mat);
+function shadowed(o) {
+  o.traverse(m => { if (m.isMesh) { m.castShadow = m.material !== MAT.clear; m.receiveShadow = true; } });
+  return o;
+}
+
+function canvasTexture(w, h, draw) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  draw(c.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+  return t;
+}
+function seeded(seed) {          // small deterministic generator, used for textures only
+  let s = seed >>> 0;
+  return () => { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 4294967296; };
+}
+function grain(g, x, y, w, h, base, streak, rnd) {
+  g.fillStyle = base; g.fillRect(x, y, w, h);
+  g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip();
+  for (let i = 0; i < h / 3; i++) {
+    g.strokeStyle = streak; g.globalAlpha = .05 + rnd() * .22; g.lineWidth = .5 + rnd() * 1.8;
+    const yy = y + rnd() * h, bend = (rnd() - .5) * 14;
+    g.beginPath(); g.moveTo(x, yy); g.bezierCurveTo(x + w * .3, yy + bend, x + w * .7, yy - bend, x + w, yy + bend * .4); g.stroke();
+  }
+  g.restore();
+}
+
+function makeMaterials() {
+  UP.v = new THREE.Vector3(); UP.y = new THREE.Vector3(0, 1, 0);
+  const std = o => new THREE.MeshStandardMaterial(o);
+  const wood = (base, streak, seed) => std({roughness: .55, map: canvasTexture(512, 256, (g, w, h) => grain(g, 0, 0, w, h, base, streak, seeded(seed)))});
+  MAT.steel = std({color: 0xe3e8ea, metalness: 1, roughness: .12});
+  MAT.iron = std({color: 0x3b4448, metalness: .85, roughness: .42});
+  MAT.dark = std({color: 0x2a3437, metalness: .5, roughness: .5});
+  MAT.brass = std({color: 0xd9a441, metalness: 1, roughness: .28});
+  MAT.bell = std({color: 0xe8b04a, metalness: 1, roughness: .16, side: THREE.DoubleSide});
+  MAT.paint = std({color: 0xd8452b, metalness: .1, roughness: .42});
+  MAT.ball = std({color: 0xffb72e, roughness: .35});
+  MAT.rope = std({color: 0xe9dcc0, roughness: .9});
+  MAT.felt = std({color: 0x2f6f5e, roughness: .95});
+  MAT.ply = wood('#d8b27c', '#8b5e2f', 11);
+  MAT.maple = wood('#e6c793', '#a67a45', 23);
+  MAT.walnut = wood('#7a4a2b', '#2f190c', 37);
+  MAT.clear = std({color: 0xd6f0f2, transparent: true, opacity: .22, roughness: .08, depthWrite: false});
+  MAT.mesh = std({color: 0xf0c27a, transparent: true, opacity: .5, roughness: .6, depthWrite: false});
+  MAT.floor = std({roughness: .62, map: canvasTexture(1024, 1024, (g, w, h) => {
+    const rnd = seeded(5), tones = ['#a9794b', '#b38353', '#9f7045', '#b98a59'];
+    for (let r = 0; r < 8; r++) for (let c = -1; c < 2; c++) {
+      const x = c * 640 + (r % 2) * 320, y = r * 128;
+      grain(g, x, y, 640, 128, tones[Math.floor(rnd() * 4)], '#5b3718', rnd);
+      g.globalAlpha = 1; g.strokeStyle = '#5a3a20'; g.lineWidth = 2; g.strokeRect(x, y, 640, 128);
+    }
+  })});
+  MAT.floor.map.wrapS = MAT.floor.map.wrapT = THREE.RepeatWrapping; MAT.floor.map.repeat.set(12, 12);
+  MAT.wall = std({color: 0x8fb0ad, roughness: .95});
+  MAT.wainscot = std({color: 0x3f6b6a, roughness: .8});
+  MAT.trim = std({color: 0xeef0e6, roughness: .7});
+}
+
+const signCache = {};
+function signMaterial(i, state) {
+  return signCache[i + state] ||= new THREE.SpriteMaterial({toneMapped: false, map: canvasTexture(128, 128, g => {
+    const [bg, fg] = {waiting: ['#1d3335', '#eef3f1'], triggered: ['#ffc145', '#1b2a2c'], failed: ['#d8452b', '#ffffff']}[state];
+    g.fillStyle = fg; g.beginPath(); g.arc(64, 64, 62, 0, 7); g.fill();
+    g.fillStyle = bg; g.beginPath(); g.arc(64, 64, 55, 0, 7); g.fill();
+    g.fillStyle = fg; g.font = '700 72px "Segoe UI",system-ui,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText(i + 1, 64, 69);
+  })});
+}
+
+function buildRoom(group, M) {
+  const zw = Math.min(-2.5, M.L.z1 - .9);          // back wall, always clear of the machine
+  const add = (mesh, x, y, z) => { mesh.position.set(x, y, z); group.add(shadowed(mesh)); return mesh; };
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(26, 26), MAT.floor);
+  floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; group.add(floor);
+  add(boxMesh(13, 2.6, .05, MAT.wall), 0, 2.6, zw - .05).castShadow = false;
+  add(boxMesh(13, .5, .012, MAT.wainscot), 0, .5, zw + .012);
+  add(boxMesh(13, .03, .03, MAT.trim), 0, 1.02, zw + .03);
+  add(boxMesh(13, .07, .02, MAT.trim), 0, .07, zw + .03);
+  for (let x = -6; x <= 6; x += .75) add(boxMesh(.012, .43, .006, MAT.trim), x, .57, zw + .03);
+  // Wall gears and a parts shelf, all behind the machine.
+  const gear = (x, y, r, teeth) => {
+    const g = new THREE.Group();
+    g.add(new THREE.Mesh(new THREE.TorusGeometry(r, r * .13, 12, 48), MAT.brass));
+    for (let i = 0; i < teeth; i++) {
+      const a = i / teeth * Math.PI * 2, t = boxMesh(r * .09, r * .10, r * .09, MAT.brass);
+      t.position.set(Math.cos(a) * r * 1.18, Math.sin(a) * r * 1.18, 0); t.rotation.z = a; g.add(t);
+    }
+    for (let i = 0; i < 3; i++) { const s = boxMesh(r * .95, r * .06, r * .05, MAT.brass); s.rotation.z = i * Math.PI / 3; g.add(s); }
+    add(g, x, y, zw + .06);
+  };
+  gear(.75, 2.25, .30, 20); gear(1.24, 2.02, .17, 12); gear(.39, 2.67, .15, 10);
+  add(boxMesh(.75, .015, .11, MAT.walnut), 2.6, 1.75, zw + .11);
+  const crates = [[2.05, .09, MAT.paint], [2.32, .12, MAT.maple], [2.62, .07, MAT.felt], [2.86, .10, MAT.ball], [3.14, .08, MAT.paint]];
+  for (const [x, h, m] of crates) add(boxMesh(.09, h, .08, m), x, 1.765 + h, zw + .11);
+}
+
+/* ---------- sound ---------- */
+let audio = null, owedRing = false;
+function wakeAudio() {
+  try {
+    audio ||= new (window.AudioContext || window.webkitAudioContext)();
+    if (audio.state === 'running') return payRing();
+    audio.resume().then(payRing, () => {});
+  } catch { /* no audio device: the chain still completes */ }
+}
+function payRing() {
+  if (!owedRing || audio?.state !== 'running') return;
+  owedRing = false; $('mute').hidden = true;
+  const t = audio.currentTime + .01, out = audio.createGain();
+  out.gain.value = .22; out.connect(audio.destination);
+  for (const [ratio, gain, decay] of [[.5, .5, 4.5], [1, 1, 3.6], [1.19, .5, 2.6], [1.5, .3, 2.1], [2, .6, 1.8], [2.74, .3, 1.1], [3.76, .2, .7], [5.4, .12, .35]]) {
+    const o = audio.createOscillator(), g = audio.createGain();
+    o.frequency.value = 784 * ratio;
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(gain, t + .004);
+    g.gain.exponentialRampToValueAtTime(.0001, t + decay);
+    o.connect(g).connect(out); o.start(t); o.stop(t + decay + .05);
+  }
+}
+function ringBell() {
+  owedRing = true; wakeAudio();
+  setTimeout(() => { $('mute').hidden = !owedRing; }, 250);   // browsers may hold sound until a click
+}
+
+/* ---------- app state ---------- */
+const values = {...DEFAULTS};          // current position of every slider
+const app = {speed: 1, camera: 'follow', playing: true};
+let M = null, group = null, aim = null, acc = 0, last = 0;
+let scene, camera, renderer, orbit, sun, overview = null, endedReal = 0;
+const look = {};
+
+const round = v => v === null ? null : Math.round(v * 1e4) / 1e4;
+window.machineState = () => ({
+  stages: STAGES.map(([id, name], i) => {
+    const s = M?.stages[i];
+    return {id, name, status: s ? s.status : 'waiting', triggeredAt: s ? round(s.triggeredAt) : null};
+  }),
+  basketAcceleration: M ? round(M.basketAcceleration) : null,
+  pendulumSwingTime: M ? round(M.pendulumSwingTime) : null,
+  settings: {...values, speed: app.speed, camera: app.camera},
+});
+
+function startRun() {
+  if (!aim) return;
+  if (M) {
+    M.world.free();
+    scene.remove(group);
+    group.traverse(o => o.geometry && !o.isSprite && o.geometry.dispose());
+  }
+  group = new THREE.Group(); scene.add(group);
+  M = createMachine({...values}, aim, group);
+  buildRoom(group, M);
+  M.endAt = Infinity; acc = 0; endedReal = 0; overview = null; owedRing = false; $('mute').hidden = true;
+  const b = M.bounds, cx = (b.x0 + b.x1) / 2, cz = (b.z0 + b.z1) / 2, half = Math.max(2.6, (b.x1 - b.x0) / 2 + 1);
+  sun.target.position.set(cx, .8, cz); sun.position.set(cx + 2.2, 5.6, cz + 3.6);
+  Object.assign(sun.shadow.camera, {left: -half, right: half, top: half, bottom: -half});
+  sun.shadow.camera.updateProjectionMatrix();
+  setPlaying(true); markDirty(); paint(true);
+}
+
+/* ---------- interface ---------- */
+function setPlaying(on) { app.playing = on; $('play').textContent = on ? 'Pause' : 'Play'; }
+function setGroup(id, value) {
+  for (const b of $(id).querySelectorAll('button')) b.setAttribute('aria-pressed', b.dataset.v === String(value));
+}
+function markDirty() {
+  $('dirty').textContent = M && CONTROLS.some(([key]) => values[key] !== M.S[key])
+    ? 'Changed. Apply starts a new run with these values.' : 'These values are in use.';
+}
+function showValue([key, , , , step, unit]) {
+  const digits = step >= 1 ? 0 : 2;
+  $('o-' + key).textContent = values[key].toFixed(digits) + (unit === '°' ? '°' : unit && ' ' + unit);
+}
+function buildInterface() {
+  $('stages').innerHTML = STAGES.map(([, name], i) => `<li id="s${i}"><b>${i + 1}</b><span>${name}</span><em></em></li>`).join('');
+  $('controls').innerHTML = CONTROLS.map(([key, label, min, max, step]) =>
+    `<label for="c-${key}">${label}<output id="o-${key}"></output></label>
+     <input type="range" id="c-${key}" min="${min}" max="${max}" step="${step}">`).join('');
+  const sync = () => CONTROLS.forEach(c => { $('c-' + c[0]).value = values[c[0]]; showValue(c); });
+  for (const c of CONTROLS) $('c-' + c[0]).addEventListener('input', e => { values[c[0]] = Number(e.target.value); showValue(c); markDirty(); });
+  sync();
+  $('play').onclick = () => setPlaying(!app.playing);
+  $('replay').onclick = $('apply').onclick = startRun;
+  $('defaults').onclick = () => { Object.assign(values, DEFAULTS); sync(); markDirty(); };
+  $('gear').onclick = () => {
+    const open = $('settings').hidden; $('settings').hidden = !open; $('gear').setAttribute('aria-expanded', open);
+  };
+  $('speed').onclick = e => { const v = e.target.dataset.v; if (v) { app.speed = Number(v); setGroup('speed', v); } };
+  $('camera').onclick = e => { const v = e.target.dataset.v; if (v) setCamera(v); };
+  const typing = () => /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName);
+  addEventListener('keydown', e => {
+    if (e.code !== 'Space' || typing()) return;
+    e.preventDefault();
+    if (!e.repeat) setPlaying(!app.playing);
+  });
+  addEventListener('keyup', e => { if (e.code === 'Space' && !typing()) e.preventDefault(); });
+  for (const type of ['pointerdown', 'keydown']) addEventListener(type, wakeAudio);
+}
+
+let painted = '';
+function paint(force) {
+  $('clock').textContent = M.t.toFixed(2) + ' s';
+  $('acc').textContent = M.basketAcceleration === null ? '–' : M.basketAcceleration.toFixed(3) + ' m/s²';
+  $('swing').textContent = M.pendulumSwingTime === null ? '–' : M.pendulumSwingTime.toFixed(3) + ' s';
+  const key = M.next + '|' + M.failed;
+  if (!force && key === painted) return;
+  painted = key;
+  M.stages.forEach((s, i) => {
+    const li = $('s' + i);
+    li.className = s.status;
+    li.lastElementChild.textContent = s.status === 'triggered' ? s.triggeredAt.toFixed(2) + ' s' : s.status === 'failed' ? 'failed' : '';
+    if (M.kit.signs[i]) M.kit.signs[i].material = signMaterial(i, s.status);
+  });
+  const msg = $('message');
+  msg.className = M.done ? 'good' : M.failed >= 0 ? 'bad' : '';
+  if (M.done) {
+    const end = M.stages[8].triggeredAt;
+    msg.innerHTML = `<strong>Chain complete: ${end.toFixed(2)} s</strong>${(end - M.stages[0].triggeredAt).toFixed(2)} s from gate to bell, simulation time.`;
+  } else if (M.failed >= 0) {
+    msg.innerHTML = `<strong>Stage ${M.failed + 1} failed: ${STAGES[M.failed][1]}</strong>${STAGES[M.failed][2]}`;
+  } else msg.textContent = '';
+}
+
+/* ---------- cameras ---------- */
+function setCamera(mode) {
+  app.camera = mode; setGroup('camera', mode);
+  orbit.enabled = mode === 'orbit';
+  if (orbit.enabled) orbit.target.copy(look.at);
+}
+function fitOverview() {
+  const b = M.bounds, target = new THREE.Vector3((b.x0 + b.x1) / 2, b.y1 * .46, (b.z0 + b.z1) / 2);
+  const dir = new THREE.Vector3(.10, .50, 1).normalize(), cam = camera.clone(), v = new THREE.Vector3();
+  const wide = innerWidth > 900, left = wide ? -1 + 580 / innerWidth : -.95;
+  for (let d = 2.5; d < 40; d += .1) {
+    cam.position.copy(target).addScaledVector(dir, d); cam.lookAt(target); cam.updateMatrixWorld();
+    let fits = true;
+    for (const x of [b.x0, b.x1]) for (const y of [0, b.y1]) for (const z of [b.z0, b.z1]) {
+      v.set(x, y, z).project(cam);
+      if (v.x < left || v.x > .96 || v.y < -.82 || v.y > (wide ? .95 : .25)) fits = false;
+    }
+    if (fits) break;
+  }
+  return {at: target, from: cam.position.clone()};
+}
+function resize() {
+  const w = innerWidth, h = innerHeight, wide = w > 900;
+  renderer.setSize(w, h);
+  camera.aspect = w / h;
+  camera.setViewOffset(w, h, wide ? -140 : 0, wide ? 0 : -h * .17, w, h);   // keep the subject clear of the checklist
+  camera.updateProjectionMatrix();
+  overview = null;
+}
+function moveCamera(dt) {
+  if (app.camera === 'orbit') { orbit.update(); look.at.copy(orbit.target); return; }
+  overview ||= fitOverview();
+  let at = overview.at, from = overview.from;
+  const ended = M.done && performance.now() - endedReal > 2500;
+  if (app.camera === 'follow' && !ended) {
+    const [x, y, z, ox, oy, oz] = M.focus[Math.max(0, M.next - 1)]();
+    const far = camera.aspect < 1 ? 1.5 : 1.1;
+    at = look.a.set(x, y, z); from = look.b.set(x + ox * far, y + oy * far, z + oz * far);
+  }
+  const k = look.ready ? 1 - Math.exp(-dt * 3.2) : 1;
+  look.ready = true;
+  look.at.lerp(at, look.ready ? Math.min(1, k * 1.5) : 1);
+  camera.position.lerp(from, k);
+  camera.lookAt(look.at);
+}
+
+/* ---------- main loop ---------- */
+function frame(now) {
+  requestAnimationFrame(frame);
+  const dt = Math.min(.1, (now - last) / 1000 || 0); last = now;
+  if (!M) return;
+  if (app.playing && M.t < M.endAt) {
+    acc += dt * app.speed;
+    let n = 0;
+    while (acc >= DT && n++ < MAX_STEPS && M.t < M.endAt) {
+      stepMachine(M); acc -= DT;
+      if (M.endAt === Infinity && (M.done || M.failed >= 0)) {
+        M.endAt = M.t + 3;                    // let everything settle, then hold
+        endedReal = performance.now();
+        if (M.done) ringBell();
+      }
+    }
+    if (acc >= DT) acc = 0;                   // a slow computer runs slower, never differently
+  }
+  for (const [b, o] of M.kit.links) {
+    const p = b.translation(), q = b.rotation();
+    o.position.set(p.x, p.y, p.z); o.quaternion.set(q.x, q.y, q.z, q.w);
+  }
+  for (const f of M.kit.frame) f();
+  if (M.done) { const s = M.t - M.stages[8].triggeredAt; M.bellMesh.rotation.x = .05 * Math.sin(40 * s) * Math.exp(-2.2 * s); }
+  paint(); moveCamera(dt);
+  renderer.render(scene, camera);
+}
+
+async function main() {
+  const note = $('loading');
+  try {
+    const [three, oc, rb, re, rapier] = await Promise.all([import('three'), import('three/addons/controls/OrbitControls.js'),
+      import('three/addons/geometries/RoundedBoxGeometry.js'), import('three/addons/environments/RoomEnvironment.js'), import('rapier')]);
+    THREE = three; ({OrbitControls} = oc); ({RoundedBoxGeometry} = rb); ({RoomEnvironment} = re);
+    RAPIER = rapier.World ? rapier : rapier.default;
+    await RAPIER.init();
+  } catch (e) {
+    console.error(e);
+    note.textContent = 'Three.js or the physics engine could not be loaded. Check the connection and reload.';
+    return;
+  }
+  try {
+    renderer = new THREE.WebGLRenderer({antialias: true});
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+    document.body.prepend(renderer.domElement);
+    scene = new THREE.Scene(); scene.background = new THREE.Color(0x7f9a99);
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    scene.environment = pmrem.fromScene(new RoomEnvironment(), .04).texture; scene.environmentIntensity = .55;
+    sun = new THREE.DirectionalLight(0xfff0d8, 2.6);
+    sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.normalBias = .012; sun.shadow.bias = -.0004;
+    sun.shadow.camera.near = .5; sun.shadow.camera.far = 16;
+    scene.add(sun, sun.target, new THREE.HemisphereLight(0xdff0f2, 0x8a6a48, .55));
+    camera = new THREE.PerspectiveCamera(38, 1, .05, 80);
+    look.at = new THREE.Vector3(); look.a = new THREE.Vector3(); look.b = new THREE.Vector3();
+    orbit = new OrbitControls(camera, renderer.domElement);
+    Object.assign(orbit, {enabled: false, enableDamping: true, maxPolarAngle: Math.PI * .495, minDistance: .4, maxDistance: 12});
+    makeMaterials(); buildInterface(); resize(); addEventListener('resize', resize);
+    aim = await aimBasket();
+    startRun();
+    note.hidden = true;
+    requestAnimationFrame(t => { last = t; frame(t); });
+  } catch (e) {
+    console.error(e);
+    note.hidden = false; note.textContent = 'The machine could not start: ' + e.message;
+  }
+}
+main();
+</script>
+</body>
+</html>
