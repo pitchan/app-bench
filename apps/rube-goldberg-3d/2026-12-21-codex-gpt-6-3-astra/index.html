@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GPT-6.3 Astra</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#163941;font:14px Arial,sans-serif;background:#d8e6e5;overflow:hidden}canvas{display:block;touch-action:none}
+header,footer,.row,.group,button,.brand{display:flex;align-items:center}header{position:absolute;top:24px;left:28px;right:28px;justify-content:space-between;pointer-events:none}h1{font-size:23px;letter-spacing:-1px;margin:0;font-weight:750}.brand{gap:11px}.brand svg{color:#f35c25}
+button{color:inherit;font:inherit;font-weight:600;cursor:pointer;border:none;background:transparent;border-radius:10px;height:40px;padding:0 13px;gap:8px;justify-content:center;white-space:nowrap;pointer-events:auto}
+button:hover{background:#e2eeea}button.active{background:#163f46;color:white}svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.brand svg{width:34px;height:34px}
+.panel,footer,.pill{background:#fffffcf2;border:1px solid #ffffffdb;box-shadow:0 5px 25px #163c4514,0 1px 3px #18353712;border-radius:18px}
+.pill{display:flex;align-items:center;gap:10px;padding:0 16px;height:44px;border-radius:13px;font-size:14px}.row{gap:12px}.num,time,output{font-variant-numeric:tabular-nums}#clock{font-weight:bold;font-size:17px;min-width:64px}
+.panel{position:absolute;top:94px;padding:19px 18px;max-height:calc(100dvh - 196px);overflow:auto;width:254px;left:28px}h2{font-size:11px;text-transform:uppercase;letter-spacing:1.6px;color:#577276;margin:0;display:flex;align-items:center;justify-content:space-between}#count{letter-spacing:.5px}
+ol{list-style:none;padding:0;margin:13px -9px}li{display:flex;align-items:center;height:37px;gap:9px;padding:0 9px;border-radius:10px;font-weight:500;font-size:13px;color:#52686a}li i{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;border:1px solid #cddbd9;font-size:11px;font-style:normal;font-weight:bold}time{margin-left:auto;font-size:12px;color:#819594}.triggered i{background:#198778;border-color:transparent;color:white}.now{background:#ffede1;color:#c74919;font-weight:bold}.now i,#apply,#play{background:#f5632c;color:white;border:0}.now time{color:inherit}.failed{background:#ffe5de;color:#b8311b}
+section{border-top:1px solid #dfe8e5;padding-top:16px}section div{display:flex;justify-content:space-between;margin-top:12px;font-size:12px;color:#52686a}b{color:#173e45}
+footer{position:absolute;bottom:25px;left:50%;transform:translateX(-50%);gap:14px;padding:10px 13px;font-size:13px}.group{gap:2px}.group+.group{border-left:1px solid #dfe6e4;padding-left:14px}#play{width:42px;padding:0}#play:hover,#apply:hover{background:#da4917}#speed button{padding:0 11px}#settings{left:auto;right:28px;width:290px;z-index:4}label{display:block;font-size:13px;margin:15px 0}output{float:right;font-weight:bold}input{display:block;width:100%;margin:7px 0;accent-color:#ed6028}#apply{width:100%}#message{position:absolute;left:50%;bottom:105px;transform:translateX(-50%);font-weight:bold} [hidden]{display:none!important}
+@media(max-height:740px){li{height:30px}.panel{top:76px;padding:14px;max-height:calc(100dvh - 170px)}header{top:15px}footer{bottom:15px}}
+@media(max-width:800px){header{left:12px;right:12px;top:12px}h1{font-size:17px}.brand{gap:5px}.brand svg{width:24px}.pill{padding:0 9px;gap:4px;height:37px}#toggle span,footer svg:not(#play svg){display:none}.panel{left:10px;top:62px;width:210px;padding:12px;transform:scale(.84);transform-origin:top left;max-height:48vh}#settings{right:10px;transform:none;max-height:72vh}li{height:29px;font-size:12px;gap:4px}footer{bottom:10px;gap:5px;padding:6px;flex-wrap:wrap;width:max-content;max-width:96vw;justify-content:center}button{padding:0 8px;height:35px}.group+.group{padding-left:4px}#message{bottom:106px;width:max-content;max-width:92vw}}
+</style></head>
+<body>
+<header><div class="brand"><svg viewBox="0 0 32 32" style="stroke-width:5"><path d="M16 4v24M4 16h24M7.5 7.5l17 17m0-17-17 17"/></svg><h1>GPT-6.3 Astra</h1></div>
+<div class="row"><div class="pill"><svg viewBox="0 0 24 24"><circle cx="12" cy="14" r="8"/><path d="M10 2h4m-2 0v4m6 2 2-2m-8 8V9"/></svg><span id="clock" class="num">0.00 s</span></div><button id="toggle" class="pill"><svg viewBox="0 0 24 24"><path d="M3 6h4m4 0h10M3 17h10m4 0h4"/><circle cx="9" cy="6" r="2"/><circle cx="15" cy="17" r="2"/></svg><span>Settings</span></button></div></header>
+<aside class="panel"><h2>Stages <span id="count"></span></h2><ol></ol><section><h2>Measurements</h2><div>Basket acceleration<b id="acc" class="num"></b></div><div>Pendulum swing<b id="swing" class="num"></b></div></section></aside>
+<div id="settings" class="panel" hidden><h2>Settings<button id="defaults">Reset</button></h2><form></form><button id="apply">Apply & replay</button></div>
+<div id="message" class="pill" role="status" hidden></div>
+<footer><div class="group"><button id="play" aria-label="Pause"></button><button id="replay"><svg viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 2 7M4 4v7h7"/></svg>Replay</button></div><div class="group" id="speed"><button>0.25×</button><button>0.5×</button><button class="active">1×</button></div><div class="group" id="camera"><button><svg viewBox="0 0 24 24"><path d="M3 9V4h5m8 0h5v5M3 15v5h5m8 0h5v-5"/></svg>Overview</button><button class="active"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 2v5m0 10v5M2 12h5m10 0h5"/><circle cx="12" cy="12" r="1"/></svg>Follow</button><button><svg viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="10" ry="5" transform="rotate(-30 12 12)"/><circle cx="12" cy="12" r="2"/></svg>Orbit</button></div></footer>
+<script type="module">
+import * as C from 'https://cdn.jsdelivr.net/npm/cannon-es@0.20.0/dist/cannon-es.js'
+import * as T from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js'
+const $=q=>document.querySelector(q), names=['Release gate','Switchback ramps','Dominoes','Lever','Pulley','Pendulum','Newton’s cradle','Rail slider','Bell']
+const spec={
+gravity:['Gravity',9.81,1,16,.01,'m/s²'],dominoSpacing:['Domino spacing',.12,.08,.26,.005,'m'],dominoMass:['Domino mass',.15,.05,.6,.01,'kg'],counterweightMass:['Counterweight',.22,.2,.4,.005,'kg'],pendulumLength:['Pendulum length',1,.55,1.35,.05,'m'],releaseAngle:['Release angle',60,10,75,1,'°'],leverPivot:['Lever pivot',.25,.15,.45,.01,'m'],cradleRestitution:['Cradle restitution',.95,0,1,.01,'']}
+for(let [key,[label,v,min,max,step,u]] of Object.entries(spec)){
+ let el=document.createElement('label')
+ el.innerHTML=label+'<output></output><input type="range" id="'+key+'" min="'+min+'" max="'+max+'" step="'+step+'" value="'+v+'">'
+ $('form').append(el)
+ let i=el.lastElementChild;i.oninput=()=>el.querySelector('output').value=i.value+' '+u;i.oninput()
+}
+let s,stages,n,t,paused=false,done,speed=1,mode='Follow',basketAcceleration,pendulumSwingTime,stepPhysics,focus,bank=0
+window.machineState=()=>({stages:stages.map(a=>({...a})),basketAcceleration,pendulumSwingTime,settings:{...s,speed,camera:mode,paused}})
+function update(){
+ $('#count').textContent=n+' / 9'
+ $('ol').innerHTML=stages.map(({id,name,status,triggeredAt})=>'<li class="'+status+(id===n&&!done?' now':'')+'"><i>'+(status==='triggered'&&(id!==n||done)?'✓':id)+'</i>'+name+'<time>'+(triggeredAt===null?'—':triggeredAt.toFixed(2)+' s')+'</time></li>').join('')
+ $('#acc').textContent=basketAcceleration===null?'—':basketAcceleration.toFixed(2)+' m/s²'
+ $('#swing').textContent=pendulumSwingTime===null?'—':pendulumSwingTime.toFixed(3)+' s'
+ $('#message').hidden=!done
+ if(done)$('#message').textContent=n===9?'Bell rang in '+t.toFixed(2)+' s':names[n]+' failed · No trigger for 8 s'
+}
+function hit(id){
+ if(n+1!==id)return
+ Object.assign(stages[n++],{status:'triggered',triggeredAt:t})
+ if(n===9){done=true;ring()}
+ update()
+}
+function replay(){
+ s=Object.fromEntries(Object.keys(spec).map(k=>[k,+$('#'+k).value]))
+ stages=names.map((name,i)=>({name,id:i+1,status:'waiting',triggeredAt:null}))
+ bank=t=n=0;done=paused=false;basketAcceleration=pendulumSwingTime=null
+ $('#settings').hidden=true;update();playIcon();build()
+}
+
+const dt=1/480, pi=Math.PI,{sin,cos,sqrt,abs,min,max}=Math, clamp=(a,b,c)=>min(c,max(b,a))
+function build(){
+ clearModel()
+ const g=s.gravity,W=new C.World({gravity:new C.Vec3(0,-g,0)}),V=(...v)=>new C.Vec3(...v)
+ W.solver.iterations=18
+ W.defaultContactMaterial.friction=.3
+ W.defaultContactMaterial.restitution=0
+ const moving=[]
+ function body(m,shape,x,y,z,angle=0,group=1,mask=-1){
+  let b=new C.Body({mass:m,shape,position:V(x,y,z),linearDamping:0,angularDamping:0,collisionFilterGroup:group,collisionFilterMask:mask})
+  b.quaternion.setFromAxisAngle(V(0,0,1),angle);W.addBody(b);return b
+ }
+ function solid(x,y,z,w,h,d,a,col,group=1){
+  let b=body(0,new C.Box(V(w/2,h/2,d/2)),x,y,z,a,group,group)
+  let o=box(x,y,z,w,h,d,col);o.rotation.z=a;return b
+ }
+ function marble(m,r,x,y,z,col,group){
+  let b=body(m,new C.Sphere(r),x,y,z,0,group,group),o=sphere(x,y,z,r,col)
+  moving.push([b,o]);return b
+ }
+ const H=.86,Z=-.87, slope=pi/9, k=Math.tan(slope),start=-1.005
+ let path=[],x=start,z=Z
+ for(let j=0;j<24;j++){
+  let a=clamp((j-13)*pi/8,0,pi/2)
+  if(j){let b=(a+path[j-1].a)/2;x+=s.dominoSpacing*cos(b);z+=s.dominoSpacing*sin(b)}
+  path.push({x,z,a,q:0,w:0,live:false})
+ }
+ const X=x,B=z+.148,p=s.leverPivot,Y=.41,P=X+.045-p,R=p-.045,L=1-p-.04,U=X-.915
+ const bx=U-1.59,by=.81,cz=B+.59,cy=.225,cx=X-1.33
+ const len=s.pendulumLength,angle=s.releaseAngle*pi/180
+ const left=-2.055,right=-1.10,D=right-left,rise=D*k,gap=.127,low=H+.105
+ let high=low+4*rise+3*gap
+ bench(min(left-.22,bx-.66),max(1.48,X+.48),-1.24,cz+.38,H,path,B)
+ for(let j=0;j<4;j++){
+  let dir=j%2?1:-1,ang=-dir*slope,top=high-j*(rise+gap),x0=dir>0?left:right
+  function plank(u,v){
+   let xc=x0+dir*(u+v)/2,y=top-(u+v)*k/2
+   return solid(xc+.014*sin(ang),y-.014*cos(ang),Z,(v-u)/cos(slope),.028,.168,ang,'teal')
+  }
+  plank(-.11,D)
+  for(let side of [-1,1]){
+   let zz=Z+side*.079,xc=x0+dir*(D-.09)/2,yy=top-(D-.09)*k/2
+   solid(xc-.025*sin(ang),yy+.025*cos(ang),zz,(D+.09)/cos(slope),.05,.012,ang,side===1?'glass':'aqua')
+   rod([x0-dir*.09,top+.089,zz],[x0+dir*D,top-rise+.056,zz],.006,'brass')
+  }
+  if(j<3)solid(x0+dir*(D+.087),top-rise+.012,Z,.024,.185,.17,0,'orange')
+ }
+ rampStand(left,right,Z,high,low)
+ let gateX=right-.23,gy=high-.23*k,gate=solid(gateX,gy+.07,Z,.016,.144,.16,0,'orange')
+ gate.type=C.Body.KINEMATIC
+ let gateMesh=lastMesh,gateQ=0
+ rod([gateX,gy+.142,Z-.108],[gateX,gy+.142,Z+.108],.013,'brass')
+ for(let side of [-1,1]){
+  let zz=Z+side*.102
+  rod([gateX,gy-.023,zz],[gateX,gy+.142,zz],.009,'teal')
+  disc(gateX,gy+.142,zz,.038,.023,'orange')
+  disc(gateX,gy+.142,zz+.014,.019,.012,'brass')
+  disc(gateX,gy+.142,zz+.022,.009,.006,'dark')
+ }
+ let ball=marble(.11,.03,gateX+.042,gy+.042*k+.032,Z,'steel',1)
+ solid(start-.066,H-.012,Z,.19,.023,.163,0,'teal')
+ solid(start+.003,H+.017,Z,.013,.034,.115,0,'brass')
+ solid(0,-.038,0,15,.07,12,0,'wall',2)
+ lastMesh.visible=false
+ const tiles=path.map((d,i)=>tile(d,H,i))
+ // Pinned bodies use the hinge as the reference frame. Only the free
+ // angular coordinate receives torque. The contact solve below uses
+ // the moment about the pin, including the parallel-axis term.
+ function pin(d,m,shape,offset,pivot,axis){
+  let b=new C.Body({mass:m,position:pivot,linearFactor:V(0,0,0),angularDamping:0,collisionFilterMask:0})
+  b.addShape(shape,offset)
+  b.quaternion.setFromAxisAngle(axis,d.q)
+  W.addBody(b);d.rigid=b;d.axis=axis
+ }
+ function spin(d){
+  let b=d.rigid,u=d.axis,q=b.quaternion
+  b.angularVelocity.set(u.x*d.w,u.y*d.w,u.z*d.w)
+  // Limit error at a mechanical stop, never advance a pin by hand.
+  let actual=2*Math.atan2(q.x*u.x+q.y*u.y+q.z*u.z,q.w)
+  if(abs(d.q-actual)>1e-8)q.setFromAxisAngle(u,d.q)
+ }
+ function readPin(d){
+  let q=d.rigid.quaternion,u=d.axis
+  d.q=2*Math.atan2(q.x*u.x+q.y*u.y+q.z*u.z,q.w)
+ }
+ for(let d of path){
+  pin(d,s.dominoMass,new C.Box(V(.015,.1,.05)),V(-.015*cos(d.a),.1,-.015*sin(d.a)),V(d.x+.015*cos(d.a),H,d.z+.015*sin(d.a)),V(sin(d.a),0,-cos(d.a)))
+  d.rigid.shapeOrientations[0].setFromAxisAngle(V(0,1,0),-d.a)
+ }
+ const I=s.dominoMass*(.2**2+.03**2)/3
+ // Bottom-edge bearings. Solve the normal impulse at each leading corner.
+ function dominoStep(){
+  let b=ball.position,v=ball.velocity
+  if(!path[0].live&&b.x+.03>=start-.015&&b.y>H&&b.y<H+.2&&v.x>0){
+   let h=b.y-H,J=1.12*v.x/(1/.11+h*h/I)
+   v.x-=J/.11;path[0].w+=J*h/I;path[0].live=true;hit(3)
+  }
+  for(let i=0;i<24;i++){
+   let d=path[i];if(!d.live)break
+   if(d.q<pi/2){
+    d.w+=dt*s.dominoMass*g*(.1*sin(d.q)-.015*cos(d.q))/I
+   }
+   if(d.q>=pi/2){d.q=pi/2;d.w=0}
+   if(d.q<0){d.q=0;d.w=0}
+   if(i===23)break
+   let f=path[i+1],da=f.a-d.a,c=cos(da),e=sin(da)
+   let dx=(.015+.2*sin(d.q))*c+.05*e-s.dominoSpacing*cos(da/2)-.015,dy=.2*cos(d.q)
+   let depth=dx*cos(f.q)-dy*sin(f.q)+.03,arm=dy*cos(f.q)+dx*sin(f.q)
+   if(depth<0||arm<0||arm>.201)continue
+   let r=.2*(cos(d.q)*c*cos(f.q)+sin(d.q)*sin(f.q))
+   let closing=d.w*r-f.w*arm
+   if(closing>0){
+    let imp=(1.08*closing+.12*depth/dt)/(r*r+arm*arm)
+    d.w-=imp*r;f.w+=imp*arm;f.live=true
+   }
+  }
+ }
+ // The block rides on two small rollers until its axle clears the shelf.
+ const block=body(1,new C.Box(V(.064,.078,.045)),X,H+.08,B,0,4,0)
+ block.fixedRotation=true;block.updateMassProperties()
+ let weight=blockModel(X,H+.08,B);moving.push([block,weight])
+ let dropped=false
+ const lever=makeLever(P,Y,B,p,U,H,X), inertia=.052*(1/12+(.5-p)**2),stop=.31
+ let theta=0,omega=0
+ const pivotBody={q:0,w:0}
+ pin(pivotBody,.052,new C.Box(V(.5,.022,.069)),V(p-.5,-.022,0),V(P,Y,B),V(0,0,-1))
+ let light=marble(.05,.032,U,Y+.197,B,'orange',2),launched=false
+ function leverStep(){
+  let d=path[23],pos=block.position,v=block.velocity
+  if(!dropped){
+   let depth=z+.015+.2*sin(d.q)-(pos.z-.045),r=.2*cos(d.q)
+   if(depth>=0&&r>.002&&d.w*r>v.z){
+    let J=(d.w*r-v.z)/(1+r*r/I)
+    v.z+=J;d.w-=J*r/I
+   }
+   if(pos.z>B+.012){dropped=true;hit(4)}
+   else {block.force.y=g;return}
+  }
+  // The drop channel takes the horizontal impulse.
+  if(pos.z>B+.023&&v.z>0)v.z=0
+  let r=R/(cos(theta)**2)
+  if(pos.y-.078<=Y-R*Math.tan(theta)&&v.y+omega*r<0){
+   let J=-(v.y+omega*r)/(1+r*r/inertia)
+   v.y+=J;omega+=r*J/inertia
+   if(theta>=stop){v.y=0;block.force.y=g}
+  }
+  if(theta===stop){omega=0;if(v.y<=0){v.y=0;block.force.y=g}return}
+  if(theta<=0&&omega<=0)return
+  omega-=dt*.052*g*(.5-p)*cos(theta)/inertia
+  theta=clamp(theta,0,stop)
+  // The angled shoe on the long arm faces back toward the basket.
+  let face=.466-theta,shoe=L+.013
+  let separation=(L-shoe*cos(theta))*sin(face)+(.197-shoe*sin(theta))*cos(face)
+  if(!launched&&separation<=.032){
+   let arm=L*cos(face)-.197*sin(face)
+   let coupled=inertia+r*r,J=1.061*omega*arm/(1/.05+arm*arm/coupled)
+   light.applyImpulse(V(-J*sin(face),J*cos(face),0))
+   omega-=J*arm/coupled;v.y=-r*omega;launched=true
+  }
+  if(theta>=stop||(theta===0&&omega<0))omega=0
+ }
+ const basket=makePulley(bx,by,B,cx-len*sin(angle),cy+len*(1-cos(angle)),cz)
+ let travel=0,down=0,loaded=false,sample=null
+ const M=.2+s.counterweightMass
+ function carriage(m,x,y,z,w,h,d){
+  let b=body(m,new C.Box(V(w/2,h/2,d/2)),x,y,z,0,8,0)
+  b.linearFactor.set(1,0,0);return b
+ }
+ const bucketBody=carriage(.2,bx,by,B,.59,.04,.28),cwBody=carriage(s.counterweightMass,bx-.48,.1,B,.17,.2,.17)
+ bucketBody.linearFactor.set(0,1,0);cwBody.linearFactor.set(0,1,0)
+ const carriageBody=carriage(.24,cx+.395,cy,cz,.17,.1,.12),strikerBody=carriage(.12,cx+1.025,cy,cz,.18,.04,.04)
+ const padLevel=by-.13,pinStroke=.14
+ function pulleyStep(){
+  let b=light.position,v=light.velocity
+  bucketBody.force.y=.2*g;cwBody.force.y=s.counterweightMass*g
+  if(!launched){light.force.y=.05*g;return}
+  if(!loaded&&abs(b.x-bx)<.296&&abs(b.z-B)<.139&&b.y<=by+.047&&b.y>by+.032&&v.y<-.04){
+   // Flexible fingers fixed to the frame absorb impact before the short drop.
+   light.applyImpulse(V(-.05*v.x,-.05*(v.y+.013),0))
+  }
+  if(!loaded&&abs(b.x-bx)<.296&&abs(b.z-B)<.139&&b.y<=by+.032&&b.y>by&&v.y<0){
+   loaded=true;hit(5)
+   down=-v.y*.05/(M+.05)
+   v.x*=.18;v.y=-down
+  }
+  if(!loaded)return
+  // Inextensible cable: basket and counterweight share a coordinate.
+  // Project gravity onto the shared rope velocity. End stops act
+  // on the next step's admissible velocity, including floor support.
+  down=clamp(down+dt*g*(.25-s.counterweightMass)/(M+.05),-travel/dt,(.39-travel)/dt)
+  bucketBody.velocity.y=-down;cwBody.velocity.y=down
+  if(b.y<=by-travel+.04){
+   v.y=-down+g*dt
+   v.x*=.95
+  }
+  if(travel>.025&&!sample)sample=[-bucketBody.velocity.y,t]
+  if(sample&&travel>.095&&basketAcceleration===null){
+   basketAcceleration=(-bucketBody.velocity.y-sample[0])/(t-sample[1]);update()
+  }
+  if(padLevel-(bucketBody.position.y-.048)>=pinStroke&&!released){released=true;hit(6)}
+ }
+ const cradle=makeCradle(cx,cy,cz,len,angle)
+ let released=false
+ let balls=Array.from({length:6},(_,j)=>({q:j?0:-angle,w:0,l:j?.285:len,m:.5,r:j?.025:.05,x:j?cx+.075+(j-1)*.051:cx}))
+ for(let d of balls)pin(d,d.m,new C.Sphere(d.r),V(0,-d.l,0),V(d.x,cy+d.l,cz),V(0,0,1))
+ let slide=0,sv=0,hammer=0,hv=0
+ function swingStep(){
+  if(!released)return
+  for(let a of balls){
+   a.w-=g*sin(a.q)/a.l*dt
+  }
+  // Resolve sphere impulses along the line of centers with each pivot's effective mass.
+  for(let i=0;i<5;i++){
+   let a=balls[i],b=balls[i+1],dx=b.x+b.l*sin(b.q)-a.x-a.l*sin(a.q),dy=b.l*(1-cos(b.q))-a.l*(1-cos(a.q)),r=Math.hypot(dx,dy)
+   if(r>a.r+b.r)continue
+   let u=(cos(a.q)*dx+sin(a.q)*dy)/r,v=(cos(b.q)*dx+sin(b.q)*dy)/r
+   let delta=a.l*a.w*u-b.l*b.w*v
+   if(delta<=0)continue
+   let J=(1+s.cradleRestitution)*delta/(u*u/a.m+v*v/b.m)
+   a.w-=J*u/a.m/a.l;b.w+=J*v/b.m/b.l
+   if(i===0&&n===6){pendulumSwingTime=t-stages[5].triggeredAt;hit(7)}
+  }
+  let a=balls[5],r=a.l*cos(a.q)
+  if(a.l*sin(a.q)>=.091+slide&&a.l*(1-cos(a.q))<.063&&a.w*r>sv){
+   let J=1.45*(a.w*r-sv)/(cos(a.q)**2/a.m+1/.24)
+   a.w-=J*cos(a.q)/a.m/a.l;sv+=J/.24;hit(8)
+  }
+  sv=max(0,sv-.32*g*dt)
+  if(slide>=.46+hammer&&sv>hv){
+   let J=1.55*(sv-hv)/(1/.24+1/.12)
+   sv-=J/.24;hv+=J/.12
+  }
+  carriageBody.velocity.x=sv;strikerBody.velocity.x=hv
+  if(hammer>=.074)hit(9)
+ }
+ focus=()=>n<2?[gateX,gy,Z]:n===2?[ball.position.x,ball.position.y,Z]:n===3?(()=>{let a=path.filter(d=>d.live).pop();return [a.x,H,a.z]})():n===4?[light.position.x,light.position.y,B]:n===5?[bx,by-travel,B]:n===6?[cx+len*sin(balls[0].q),cy+len*(1-cos(balls[0].q)),cz]:[cx+.4+slide,cy,cz]
+ stepPhysics=()=>{
+  if(t>=1&&gateQ<1.6){
+   hit(1);gateQ+=dt*6
+   gate.position.set(gateX-.072*sin(gateQ),gy+.142-.072*cos(gateQ),Z)
+   gate.quaternion.setFromAxisAngle(V(0,0,1),-gateQ);gate.aabbNeedsUpdate=true
+  }
+  if(n===1&&ball.position.x<gateX-.01&&W.contacts.some(c=>c.bi===ball||c.bj===ball))hit(2)
+  dominoStep();leverStep();pulleyStep();swingStep()
+  pivotBody.q=theta;pivotBody.w=omega;spin(pivotBody)
+  for(let d of path)spin(d)
+  for(let a of balls)spin(a)
+  W.step(dt)
+  readPin(pivotBody);theta=min(stop,pivotBody.q)
+  for(let d of path)readPin(d)
+  for(let a of balls)readPin(a)
+  travel=by-bucketBody.position.y
+  slide=carriageBody.position.x-(cx+.395);hammer=strikerBody.position.x-(cx+1.025)
+ }
+ sync=()=>{
+  for(let [b,o] of moving){o.position.copy(b.position);o.quaternion.copy(b.quaternion)}
+  gateMesh.position.copy(gate.position);gateMesh.quaternion.copy(gate.quaternion)
+  tiles.forEach((a,i)=>a.rotation.z=-path[i].q)
+  lever.rotation.z=-theta;basket(travel);cradle(balls,slide,hammer)
+ }
+}
+
+// ENDENGINE
+const scene=new T.Scene(),camera=new T.PerspectiveCamera(36,1,.025,70),renderer=new T.WebGLRenderer({antialias:true})
+document.body.append(renderer.domElement)
+renderer.setPixelRatio(min(devicePixelRatio,2))
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap
+scene.background=new T.Color(0xe4eeed);scene.fog=new T.FogExp2(0xe4eeed,.055)
+const env=document.createElement('canvas');env.width=1024;env.height=512
+let ctx=env.getContext('2d')
+for(let [y,h,c] of [[0,512,'#e1ecec'],[160,125,'#466673'],[255,50,'#193644'],[296,216,'#c0ac90'],[340,18,'#fff6da']]){
+ ctx.fillStyle=c;ctx.fillRect(0,y,1024,h)
+}
+for(let x of [30,110,190,430,480,750]){ctx.fillStyle='white';ctx.fillRect(x,50,45,210)}
+let reflection=new T.CanvasTexture(env);reflection.mapping=T.EquirectangularReflectionMapping;reflection.colorSpace=T.SRGBColorSpace;scene.environment=reflection
+scene.environmentIntensity=.78
+scene.add(new T.HemisphereLight(0xfffcf6,0xc0dde9,1.25))
+let sun=new T.DirectionalLight(0xfff3da,2.1);sun.position.set(-3,6,3);sun.castShadow=true
+Object.assign(sun.shadow.camera,{left:-4,right:4,bottom:-4,top:4,near:.1,far:16});sun.shadow.mapSize.set(2048,2048);sun.shadow.normalBias=.002;sun.shadow.bias=-.00015;scene.add(sun)
+let rim=new T.DirectionalLight(0xd7f7ff,1);rim.position.set(1,2,-4);scene.add(rim)
+const mats={}
+for(let [name,color,metalness=.1,roughness=.38] of [
+ ['teal',0x11666a],['aqua',0x1eaaa0],['dark',0x143540],['brass',0xf3ae41,.78,.23],['gold',0xffba39,.25],['orange',0xfa531b,.18,.29],['steel',0xc7d8e2,.96,.12],['ivory',0xfff1cc],['cream',0xfff7df],['glass',0x70cccd],['rope',0x413125],['wall',0xc5dadd],['line',0xadc9cc],['red',0xc53110]
+])mats[name]=new T.MeshStandardMaterial({color,metalness,roughness})
+Object.assign(mats.glass,{transparent:true,opacity:.35,depthWrite:false})
+function grain(name,base,repeat){
+ let c=document.createElement('canvas');c.width=1024;c.height=512
+ let p=c.getContext('2d');p.fillStyle=base;p.fillRect(0,0,1024,512)
+ for(let i=0;i<740;i++){
+  p.strokeStyle=i%3?'#79380a0a':'#ffffff21';p.lineWidth=.6+i%4*.4;p.beginPath()
+  for(let j=0;j<=1024;j+=8)p.lineTo(j,i*.7+2*sin(.018*j+i*.02)+4*sin(.006*j+i*.05)+.65*cos(j*.12+i))
+  p.stroke()
+ }
+ let map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace;map.wrapS=map.wrapT=T.RepeatWrapping;map.repeat.set(repeat,repeat)
+ mats[name]=new T.MeshStandardMaterial({map,roughness:.54})
+}
+grain('wood','#efbd82',1);grain('birch','#f3d09a',2);grain('tile','#e88232',1)
+let model=new T.Group(),lastMesh,sync,bounds
+scene.add(model)
+const cube=new T.BoxGeometry(),orb=new T.SphereGeometry(1,32,22),cyl=new T.CylinderGeometry(1,1,1,32),up=new T.Vector3(0,1,0),vec=(...a)=>new T.Vector3(...a)
+function group(x=0,y=0,z=0,parent=model){let o=new T.Group();o.position.set(x,y,z);parent.add(o);return o}
+function mesh(geo,x,y,z,c,parent=model){
+ let o=new T.Mesh(geo,mats[c]);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;parent.add(o);lastMesh=o;return o
+}
+function box(x,y,z,w,h,d,c,parent){let o=mesh(cube,x,y,z,c,parent);o.scale.set(w,h,d);return o}
+function sphere(x,y,z,r,c,parent){let o=mesh(orb,x,y,z,c,parent);o.scale.setScalar(r);return o}
+function drum(x,y,z,r,h,c,parent){let o=mesh(cyl,x,y,z,c,parent);o.scale.set(r,h,r);return o}
+function beam(o,a,b,r){
+ let v=vec(...b).sub(vec(...a));o.scale.set(r,v.length(),r);o.position.copy(vec(...a)).addScaledVector(v,.5);o.quaternion.setFromUnitVectors(up,v.normalize());return o
+}
+function rod(a,b,r,c,parent){return beam(mesh(cyl,0,0,0,c,parent),a,b,r)}
+function disc(x,y,z,r,h,c,parent){let a=drum(x,y,z,r,h,c,parent);a.rotation.x=pi/2;return a}
+function round(x,y,z,w,h,d,r,c,parent){
+ let s=new T.Shape(),u=w/2-r,v=d/2-r
+ s.moveTo(-u,-v-r);s.lineTo(u,-v-r);s.quadraticCurveTo(u+r,-v-r,u+r,-v);s.lineTo(u+r,v);s.quadraticCurveTo(u+r,v+r,u,v+r);s.lineTo(-u,v+r);s.quadraticCurveTo(-u-r,v+r,-u-r,v);s.lineTo(-u-r,-v);s.quadraticCurveTo(-u-r,-v-r,-u,-v-r)
+ let b=min(.008,h*.18),geo=new T.ExtrudeGeometry(s,{depth:h-2*b,bevelThickness:b,bevelSize:b,bevelSegments:3,curveSegments:5})
+ geo.rotateX(-pi/2);geo.center();return mesh(geo,x,y,z,c,parent)
+}
+function stand(x,z,h,r=.023){
+ drum(x,h/2,z,r,h,'teal');drum(x,.017,z,r*1.95,.034,'dark');drum(x,.045,z,r*1.4,.022,'brass');drum(x,h-.022,z,r*1.25,.04,'brass')
+}
+function clearModel(){
+ model.traverse(o=>{if(o.geometry&&![cube,orb,cyl].includes(o.geometry))o.geometry.dispose()});model.clear()
+}
+box(0,-.8,0,100,.1,100,'wall',scene)
+for(let i=-16;i<=16;i++){
+ box(i,-.749,0,.005,.001,35,'line',scene);box(0,-.749,i,35,.001,.005,'line',scene)
+}
+// Pale workshop walls with recessed full-height windows.
+box(0,3,-6.5,26,7.5,.1,'wall',scene)
+box(-7,3,0,.1,7.5,20,'wall',scene)
+mats.window=new T.MeshBasicMaterial({color:0xf2fbfb})
+for(let i=-3;i<=4;i++){
+ let win=box(i*2.35,2.4,-6.42,2.18,4.4,.04,'window',scene)
+ win.castShadow=false
+}
+box(0,.15,-6.32,22,.12,.27,'line',scene)
+box(0,-.63,-6.39,22,.21,.23,'line',scene)
+function bench(a,b,c,d,h,path,B){
+ let w=b-a,u=(a+b)/2,v=(c+d)/2,l=d-c
+ bounds={u,v,w,l}
+ round(u,-.064,v,w,.12,l,.14,'birch')
+ round(u,-.152,v,w-.03,.068,l-.03,.13,'teal')
+ round(u,-.196,v,w-.088,.026,l-.088,.11,'dark')
+ for(let x of [a+.17,b-.17])for(let z of [c+.17,d-.17]){
+  drum(x,-.455,z,.083,.56,'teal');drum(x,-.685,z,.092,.098,'dark');drum(x,.002,z,.034,.007,'brass');box(x,.006,z,.036,.002,.005,'dark')
+ }
+ for(let i=0;i<(w-.58)*20;i++)box(a+.29+i*.05,.001,d-.057,.003,.002,i%5?.026:.057,'teal')
+ // Continuous raised track with a curved corner.
+ for(let i=0;i<path.length;i++){
+  let p=path[i],spacing=s.dominoSpacing,base=group(p.x,h,p.z)
+  base.rotation.y=-p.a
+  box(0,-.029,0,spacing+.004,.058,.197,'teal',base)
+  box(0,-.005,0,spacing+.005,.011,.176,'wood',base)
+  if(i%4===0||i===23)stand(p.x,p.z,h-.045,.029)
+  if(i%2===0)disc(0,-.033,.101,.009,.006,'brass',base)
+ }
+}
+function rampStand(a,b,z,top,bottom){
+ for(let x of [a-.11,b+.11])for(let u of [-.106,.106]){
+  let y=top-(x< -1.5?.24:-.08)
+  stand(x,z+u,y,.018)
+  for(let i=0;i<4;i++){
+   let yy=top-i*((b-a)*Math.tan(pi/9)+.127)-((i%2===0)===(x< -1.5)?(b-a)*Math.tan(pi/9):0)
+   disc(x,yy,z+u,.026,.043,'teal');disc(x,yy,z+u+.024,.012,.008,'brass')
+  }
+ }
+ for(let j=0;j<4;j++){
+  const sign=j%2?1:-1
+  let y=top-j*((b-a)*Math.tan(pi/9)+.127)-(b-a)*Math.tan(pi/9)/2
+  for(let i of [-1,0,1])for(let side of [-1,1]){
+   let xx=(a+b)*.5+i*.043,yy=y-i*.043*sign*Math.tan(pi/9)
+   rod([xx-.013*sign,yy+.018*side,z+.09],[xx+.012*sign,yy-.005,z+.09],.004,'orange')
+  }
+ }
+ for(let i=0;i<3;i++){
+  let y=bottom+.127+i*((b-a)*Math.tan(pi/9)+.127)
+  rod([a-.1,y,z-.11],[b+.1,y+.45,z-.11],.012,'aqua')
+ }
+}
+function tile(d,H,i){
+ let base=group(d.x,H,d.z);base.rotation.y=-d.a
+ let o=group(.015,0,0,base)
+ box(-.015,.1,0,.03,.20,.10,i%6===0?'tile':'wood',o)
+ let count=1+i%6
+ for(let side of [-1,1]){
+  box(-.015+side*.0153,.10,0,.001,.003,.082,'dark',o)
+  for(let j=0;j<count;j++){
+   let u=j===count-1&&count%2?0:(j%2?1:-1)
+   let h=u===0?0:count<4?u:Math.floor(j/2)*(count===6?1:2)-1
+   let pip=drum(-.015+side*.0154,.151+h*.022,u*.021,.007,.001,'dark',o);pip.rotation.z=pi/2
+  }
+  let pip=drum(-.015+side*.0154,.05,0,.009,.001,'dark',o);pip.rotation.z=pi/2
+ }
+ return o
+}
+function blockModel(x,y,z){
+ let o=group(x,y,z)
+ round(0,0,0,.118,.15,.084,.013,'dark',o)
+ for(let k of [-1,1]){
+  box(k*.043,0,0,.013,.158,.095,'brass',o)
+  box(x+k*.078,y-.088,z-.055,.035,.02,.133,'teal')
+  rod([x+k*.078,.095,z+.023],[x+k*.078,y-.08,z+.023],.007,'steel')
+ }
+ rod([-.102,-.065,0],[.102,-.065,0],.014,'brass',o)
+ return o
+}
+function makeLever(p,y,z,f,u,h,x){
+ let o=group(p,y,z)
+ box(f-.5,-.022,0,1,.044,.138,'orange',o)
+ let shoe=group(f-.973,0,0,o);shoe.rotation.z=.466
+ box(0,-.008,0,.066,.016,.105,'brass',shoe)
+ box(f-.5,-.022,.071,.96,.009,.005,'gold',o)
+ for(let k of [-1,1]){
+  let a=z+k*.093
+  for(let i of [-1,1])rod([p,y,a],[p+i*.16,.04,a],.023,'teal')
+  round(p,.021,a,.41,.035,.065,.022,'teal')
+  rod([u,0,z+k*.027],[u,y+.18,z+k*.027],.006,'brass')
+ }
+ disc(p,y,z,.04,.235,'dark');disc(p,y,z+.124,.024,.016,'brass')
+ return o
+}
+
+
+function makePulley(x,y,z,px,py,cz){
+ let bucket=group(x,y,z),wx=x-.48,counter=group(wx,.1,z)
+ round(0,-.021,0,.59,.034,.28,.036,'orange',bucket)
+ for(let side of [-1,1]){
+  box(0,.055,side*.138,.59,.113,.009,'glass',bucket)
+  box(0,.115,side*.138,.60,.015,.022,'orange',bucket)
+  box(.294*side,.052,0,.01,.115,.284,'gold',bucket)
+  for(let i of [-1,1])rod([i*.23,.116,side*.139],[0,.32,side*.16],.005,'rope',bucket)
+ }
+ drum(0,0,0,.085,.20,'dark',counter)
+ for(let yy of [-.082,.082])drum(0,yy,0,.088,.022,'brass',counter)
+ let cables=[]
+ for(let side of [-1,1]){
+  let zz=z+side*.16
+  stand(wx+.14,zz,1.42,.015)
+  box((wx+x)/2,1.393,zz-.025,.354,.047,.028,'teal')
+  for(let i of [1,-1]){
+   let xx=i===1?x-.075:wx+.075
+   disc(xx,1.4,zz,.079,.028,'brass')
+   disc(xx,1.4,zz+.016,.059,.009,'teal');disc(xx,1.4,zz+.025,.018,.016,'gold')
+  }
+  rod([wx+.075,1.475,zz],[x-.075,1.475,zz],.005,'rope')
+  rod([0,.097,side*.052],[0,.17,side*.16],.007,'brass',counter)
+  cables.push([zz,mesh(cyl,0,0,0,'rope'),mesh(cyl,0,0,0,'rope')])
+  box(x,y+.011,z+side*.076,.542,.006,.145,'aqua')
+  rod([x-.33,y+.011,zz],[x+.26,y+.011,zz],.007,'brass')
+ }
+ // A sliding cam under the basket pulls the retaining pin clear.
+ let pad=group(x,y-.13,z),pin=group(px+.056,py,cz)
+ box(0,0,0,.103,.018,.197,'gold',pad)
+ drum(0,-.143,0,.014,.286,'brass',pad)
+ drum(x,.18,z,.027,.36,'teal')
+ rod([x,.36,z],[px+.056,.36,cz-.175],.012,'teal')
+ rod([px+.056,.36,cz-.175],[px+.056,py,cz-.175],.013,'teal')
+ disc(0,0,-.10,.012,.244,'orange',pin)
+ disc(px+.056,py,cz-.175,.028,.052,'teal')
+ return travel=>{
+  bucket.position.y=y-travel;counter.position.y=.1+travel
+  for(let [zz,a,b] of cables){
+   beam(a,[x,y+.32-travel,zz],[x,1.4,zz],.005)
+   beam(b,[wx,.27+travel,zz],[wx,1.4,zz],.005)
+  }
+  pad.position.y=y-.13-clamp(travel-.082,0,.14)
+  pin.position.z=cz-.6*clamp(travel-.082,0,.14)
+ }
+}
+function makeCradle(x,y,z,l,a){
+ // Graduated dial set behind the swing plane.
+ let dial=group(x,y+l,z-.081)
+ let arc=new T.RingGeometry(.183,.235,60,1,-pi+.12,pi-.24)
+ mesh(arc,0,0,0,'teal',dial)
+ for(let i=-16;i<=16;i++){
+  let b=i*pi/36
+  rod([.231*sin(b),-.231*cos(b),.003],[(i%3?.215:.194)*sin(b),-(i%3?.215:.194)*cos(b),.003],i%3?.0016:.003,i===-12?'orange':'cream',dial)
+ }
+ for(let side of [-1,1])rod([0,0,0],[.202*side,-.04,0],.009,'teal',dial)
+ let p=group(x,y+l,z)
+ stand(x,z-.148,y+l+.036,.025)
+ disc(x,y+l,z-.067,.039,.218,'teal')
+ disc(x,y+l,z+.05,.024,.021,'brass')
+ rod([0,0,0],[0,-l,0],.009,'brass',p)
+ sphere(0,-l,0,.05,'orange',p);disc(0,-l,.041,.022,.015,'brass',p)
+ let frames=[]
+ round(x+.18,.027,z,.53,.05,.255,.045,'teal')
+ for(let side of [-1,1]){
+  let zz=z+side*.096
+  for(let u of [-.02,.37])rod([x+u,.052,zz],[x+u,y+.285,zz],.009,'brass')
+  rod([x-.02,y+.285,zz],[x+.37,y+.285,zz],.01,'brass')
+ }
+ for(let i=0;i<5;i++){
+  let b=group(x+.075+i*.051,y+.285,z)
+  sphere(0,-.285,0,.025,'steel',b)
+  for(let side of [-1,1])rod([0,0,side*.096],[0,-.285,0],.0024,'rope',b)
+  frames.push(b)
+ }
+ const q=x+.075+4*.051+.025+.091
+ let sled=group(q,y,z),striker=group(q+.63,y,z)
+ for(let side of [-1,1]){
+  rod([q-.025,y-.061,z+.049*side],[q+.65,y-.061,z+.049*side],.012,'steel')
+  for(let u of [0,.31,.63])stand(q+u,z+.049*side,y-.068,.018)
+ }
+ round(.085,-.027,0,.16,.031,.13,.021,'orange',sled)
+ box(.011,.013,0,.022,.10,.118,'orange',sled)
+ box(.115,.001,0,.11,.031,.082,'brass',sled)
+ for(let k=0;k<3;k++)box(.055+k*.028,-.023,.067,.012,.022,.004,'cream',sled).rotation.z=-.42
+ rod([0,0,0],[.152,0,0],.014,'brass',striker);sphere(.152,0,0,.026,'dark',striker)
+ box(.009,0,0,.018,.053,.08,'dark',striker)
+ stand(q+.69,z,y-.018,.024);rod([q+.653,y,z],[q+.727,y,z],.029,'teal')
+ let bell=q+.63+.074+.178+.14
+ round(bell,.023,z,.38,.04,.32,.073,'teal')
+ drum(bell,.11,z,.023,.174,'brass');drum(bell,.065,z,.078,.056,'dark')
+ for(let zz of [-1,1])for(let xx of [-1,1])drum(bell+.135*xx,.045,z+.106*zz,.012,.009,'brass')
+ let shape=[[.014,.18],[.055,.17],[.096,.144],[.125,.10],[.139,.042],[.14,0],[.153,-.009],[.153,-.024],[.137,-.025],[.118,.036],[.082,.118],[.01,.15]]
+ mesh(new T.LatheGeometry(shape.map(v=>new T.Vector2(...v)),64),bell,y,z,'brass')
+ drum(bell,y+.18,z,.042,.022,'dark');drum(bell,y+.21,z,.013,.046,'brass');sphere(bell,y+.238,z,.024,'gold')
+ return (balls,u,h)=>{
+  p.rotation.z=balls[0].q;frames.forEach((f,i)=>f.rotation.z=balls[i+1].q)
+  sled.position.x=q+u;striker.position.x=q+.63+h
+ }
+}
+
+
+let audio,pending=false
+function enableAudio(){
+ if(!window.AudioContext)return
+ audio??=new AudioContext()
+ if(audio.state==='suspended')audio.resume().then(()=>{if(pending)ring()}).catch(()=>{})
+}
+function ring(){
+ if(!audio||audio.state!=='running'){pending=true;return}
+ pending=false
+ for(let [hz,v,life] of [[864,.18,2.1],[1298,.085,1.3],[2120,.045,.93],[3450,.025,.4]]){
+  let o=audio.createOscillator(),a=audio.createGain(),now=audio.currentTime
+  o.frequency.value=hz;a.gain.setValueAtTime(.0001,now);a.gain.exponentialRampToValueAtTime(v,now+.004);a.gain.exponentialRampToValueAtTime(.0001,now+life)
+  o.connect(a);a.connect(audio.destination);o.start();o.stop(now+life)
+ }
+}
+window.addEventListener('pointerdown',enableAudio);window.addEventListener('keydown',enableAudio)
+function playIcon(){
+ $('#play').setAttribute('aria-label',paused?'Play':'Pause')
+ $('#play').innerHTML='<svg viewBox="0 0 24 24" fill="currentColor" style="fill:currentColor;stroke:none"><path d="'+(paused?'M6 3L21 12L6 21Z':'M5 3H10V21H5ZM14 3H19V21H14Z')+'"/></svg>'
+}
+$('#play').onclick=()=>{if(!done)paused=!paused;playIcon()}
+window.addEventListener('keydown',e=>{if(e.code==='Space'&&!e.repeat&&!e.target.matches('input,textarea,select')){e.preventDefault();$('#play').click()}})
+$('#toggle').onclick=()=>$('#settings').hidden=!$('#settings').hidden
+$('#defaults').onclick=()=>{for(let k in spec){$('#'+k).value=spec[k][1];$('#'+k).oninput()}}
+$('#apply').onclick=$('#replay').onclick=()=>{pending=false;replay();sync();if(mode!=='Orbit')view(1)}
+for(let id of ['speed','camera']){
+ let buttons=[...$('#'+id).children]
+ for(let b of buttons)b.onclick=()=>{
+  buttons.forEach(el=>el.classList.toggle('active',el===b))
+  if(id==='speed')speed=parseFloat(b.textContent)
+  else {mode=b.textContent;renderer.domElement.style.cursor=mode==='Orbit'?'grab':'default';view(1)}
+ }
+}
+let target=vec(),radius=7,yaw=.4,pitch=.38,drag=null
+const surface=renderer.domElement
+surface.onpointerdown=e=>{
+ if(mode!=='Orbit')return
+ surface.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY]
+}
+surface.onpointermove=e=>{
+ if(!drag)return
+ yaw-=(e.clientX-drag[0])*.007;pitch=clamp(pitch+(e.clientY-drag[1])*.006,.04,1.53);drag=[e.clientX,e.clientY]
+}
+surface.onlostpointercapture=()=>drag=null
+surface.onwheel=e=>{if(mode==='Orbit')radius=clamp(radius*Math.exp(e.deltaY*.001),1,19)}
+function resize(){
+ let w=innerWidth,h=innerHeight
+ renderer.setSize(w,h);camera.aspect=w/h
+ camera.setViewOffset(w,h,-(w>800?132:36),-h*.008,w,h);camera.updateProjectionMatrix()
+}
+window.onresize=resize
+function view(k){
+ let {u,v,w,l}=bounds,wide=mode==='Overview'||n<2
+ let aspect=(innerWidth-(innerWidth>800?288:66))/innerHeight
+ if(mode!=='Orbit'){
+  let a=vec(u,1.01,v),r=max(7.46,(w+.39*l)*1.84/aspect)
+  let az=.42,el=.40
+  if(!wide){
+   let f=vec(...focus())
+   az=n===2?.18:n===3?.59:.31;el=n===2?.24:n===3?.56:.35
+   r=[0,0,3.55,3.55,4.85,3.45,3.3,1.72,2.08,1.85][n]*max(1,1.32/aspect)
+   a.copy(f)
+   if(n===4){a.x=clamp(a.x,u-1.05,u+.45);a.y=max(.87,a.y*.78)}
+   if(n===6){a.x+=.28;a.y+=.12}
+   if(n>=7){a.x+=n===9?.42:.15;a.y+=.11}
+  }
+  target.lerp(a,k);radius+=(r-radius)*k;yaw+=(az-yaw)*k;pitch+=(el-pitch)*k
+ }
+ camera.position.copy(target).addScaledVector(vec(sin(yaw)*cos(pitch),sin(pitch),cos(yaw)*cos(pitch)),radius)
+ camera.lookAt(target)
+}
+resize();replay();sync();view(1);enableAudio()
+let last=performance.now(),ticks=0
+function frame(now){
+ let elapsed=min(.12,(now-last)/1000);last=now
+ if(!paused&&!done){
+  bank+=elapsed*speed
+  if(!t)ticks=0
+  for(let i=0;i<60&&bank>=dt&&!done;i++){
+   bank-=dt;t=++ticks*dt;stepPhysics()
+   if(!done&&n&&t-stages[n-1].triggeredAt>=8){
+    stages[n].status='failed';done=true;update()
+   }
+  }
+  sync();$('#clock').textContent=t.toFixed(2)+' s'
+ }
+ if(!paused||mode==='Orbit')view(1-Math.exp(-elapsed*(mode==='Overview'?8:4.7)))
+ renderer.render(scene,camera);requestAnimationFrame(frame)
+}
+requestAnimationFrame(frame)
+
+</script></body></html>
