@@ -16,16 +16,9 @@
    "jetonsTotal": 814650,
    "jetonsSortie": 106830,
    "tours": 9,
-   "verifie": true,
    "reflexion": {
     "jetons": 65505,
     "part": 61.3
-   },
-   "repartition": {
-    "contexte": 12.8,
-    "plan": 0,
-    "implementation": 77.4,
-    "verification": 9.8
    },
    "app": "apps/bluey-house-3d/2026-10-28-cc-claude-opus-5-5-2/index.html",
    "vignette": "vignettes/bluey-house-3d/2026-10-28-cc-claude-opus-5-5-2.webp",
@@ -56,16 +49,9 @@
    "jetonsTotal": 323931,
    "jetonsSortie": 27530,
    "tours": null,
-   "verifie": true,
    "reflexion": {
     "jetons": 6718,
     "part": 24.4
-   },
-   "repartition": {
-    "contexte": 16.9,
-    "plan": 0,
-    "implementation": 39.5,
-    "verification": 43.6
    },
    "app": "apps/bluey-house-3d/2026-10-28-codex-gpt-6-1-sol-3/index.html",
    "vignette": "vignettes/bluey-house-3d/2026-10-28-codex-gpt-6-1-sol-3.webp",
@@ -92,16 +78,9 @@
    "jetonsTotal": 2241146,
    "jetonsSortie": 106618,
    "tours": 17,
-   "verifie": true,
    "reflexion": {
     "jetons": 66099,
     "part": 62
-   },
-   "repartition": {
-    "contexte": 11,
-    "plan": 0,
-    "implementation": 65.5,
-    "verification": 23.5
    },
    "app": "apps/roller-coaster-3d/2026-10-31-cc-claude-opus-5-5/index.html",
    "vignette": "vignettes/roller-coaster-3d/2026-10-31-cc-claude-opus-5-5.webp",
@@ -132,16 +111,9 @@
    "jetonsTotal": 369045,
    "jetonsSortie": 25364,
    "tours": null,
-   "verifie": true,
    "reflexion": {
     "jetons": 8074,
     "part": 31.8
-   },
-   "repartition": {
-    "contexte": 13,
-    "plan": 0,
-    "implementation": 71.7,
-    "verification": 15.3
    },
    "app": "apps/roller-coaster-3d/2026-10-31-codex-gpt-6-1-sol/index.html",
    "vignette": "vignettes/roller-coaster-3d/2026-10-31-codex-gpt-6-1-sol.webp",
@@ -168,16 +140,9 @@
    "jetonsTotal": 1740946,
    "jetonsSortie": 509198,
    "tours": 15,
-   "verifie": true,
    "reflexion": {
     "jetons": 491606,
     "part": 96.5
-   },
-   "repartition": {
-    "contexte": 4.5,
-    "plan": 0,
-    "implementation": 76,
-    "verification": 19.5
    },
    "app": "apps/roller-coaster-3d/2026-10-31-cc-claude-haiku-5-5/index.html",
    "vignette": "vignettes/roller-coaster-3d/2026-10-31-cc-claude-haiku-5-5.webp",
@@ -204,16 +169,9 @@
    "jetonsTotal": 127293,
    "jetonsSortie": 9792,
    "tours": null,
-   "verifie": true,
    "reflexion": {
     "jetons": 1180,
     "part": 12.1
-   },
-   "repartition": {
-    "contexte": 10.5,
-    "plan": 0,
-    "implementation": 89.5,
-    "verification": 0
    },
    "app": "apps/roller-coaster-3d/2026-10-31-codex-gpt-6-luna/index.html",
    "vignette": "vignettes/roller-coaster-3d/2026-10-31-codex-gpt-6-luna.webp",
@@ -240,16 +198,9 @@
    "jetonsTotal": 824088,
    "jetonsSortie": 82567,
    "tours": 12,
-   "verifie": true,
    "reflexion": {
     "jetons": 51938,
     "part": 62.9
-   },
-   "repartition": {
-    "contexte": 0,
-    "plan": 0,
-    "implementation": 85.6,
-    "verification": 14.4
    },
    "app": "apps/foucault-pendulum-3d/2026-11-05-cc-claude-opus-5-5/index.html",
    "vignette": "vignettes/foucault-pendulum-3d/2026-11-05-cc-claude-opus-5-5.webp",
@@ -284,16 +235,9 @@
    "jetonsTotal": 396075,
    "jetonsSortie": 17370,
    "tours": null,
-   "verifie": true,
    "reflexion": {
     "jetons": 3229,
     "part": 18.6
-   },
-   "repartition": {
-    "contexte": 12.8,
-    "plan": 0,
-    "implementation": 58.2,
-    "verification": 29
    },
    "app": "apps/foucault-pendulum-3d/2026-11-05-codex-gpt-6-1-sol/index.html",
    "vignette": "vignettes/foucault-pendulum-3d/2026-11-05-codex-gpt-6-1-sol.webp",
@@ -324,16 +268,9 @@
    "jetonsTotal": 284554,
    "jetonsSortie": 101915,
    "tours": 2,
-   "verifie": true,
    "reflexion": {
     "jetons": 85640,
     "part": 84
-   },
-   "repartition": {
-    "contexte": 50,
-    "plan": 0,
-    "implementation": 50,
-    "verification": 0
    },
    "app": "apps/foucault-pendulum-3d/2026-11-05-cc-claude-haiku-5-5/index.html",
    "vignette": "vignettes/foucault-pendulum-3d/2026-11-05-cc-claude-haiku-5-5.webp",
@@ -364,16 +301,9 @@
    "jetonsTotal": 101298,
    "jetonsSortie": 10399,
    "tours": null,
-   "verifie": true,
    "reflexion": {
     "jetons": 1808,
     "part": 17.4
-   },
-   "repartition": {
-    "contexte": 7.4,
-    "plan": 0,
-    "implementation": 92.6,
-    "verification": 0
    },
    "app": "apps/foucault-pendulum-3d/2026-11-05-codex-gpt-6-luna/index.html",
    "vignette": "vignettes/foucault-pendulum-3d/2026-11-05-codex-gpt-6-luna.webp",
@@ -404,16 +334,9 @@
    "jetonsTotal": 3999143,
    "jetonsSortie": 171268,
    "tours": 24,
-   "verifie": true,
    "reflexion": {
     "jetons": 126879,
     "part": 74.1
-   },
-   "repartition": {
-    "contexte": 23.6,
-    "plan": 0,
-    "implementation": 18.5,
-    "verification": 57.9
    },
    "app": "apps/rube-goldberg-3d/2026-11-11-cc-claude-fable-5-2/index.html",
    "vignette": "vignettes/rube-goldberg-3d/2026-11-11-cc-claude-fable-5-2.webp",
@@ -452,16 +375,9 @@
    "jetonsTotal": 2560399,
    "jetonsSortie": 295966,
    "tours": 18,
-   "verifie": true,
    "reflexion": {
     "jetons": 255298,
     "part": 86.3
-   },
-   "repartition": {
-    "contexte": 6.7,
-    "plan": 0,
-    "implementation": 75.4,
-    "verification": 17.9
    },
    "app": "apps/rube-goldberg-3d/2026-11-11-cc-claude-opus-5-5/index.html",
    "vignette": "vignettes/rube-goldberg-3d/2026-11-11-cc-claude-opus-5-5.webp",
@@ -500,16 +416,9 @@
    "jetonsTotal": 730911,
    "jetonsSortie": 51135,
    "tours": null,
-   "verifie": true,
    "reflexion": {
     "jetons": 30297,
     "part": 59.2
-   },
-   "repartition": {
-    "contexte": 25.6,
-    "plan": 0,
-    "implementation": 68.9,
-    "verification": 5.5
    },
    "app": "apps/rube-goldberg-3d/2026-11-11-codex-gpt-6-1-sol/index.html",
    "vignette": "vignettes/rube-goldberg-3d/2026-11-11-codex-gpt-6-1-sol.webp",
@@ -548,16 +457,9 @@
    "jetonsTotal": 95914,
    "jetonsSortie": 7378,
    "tours": null,
-   "verifie": true,
    "reflexion": {
     "jetons": 301,
     "part": 4.1
-   },
-   "repartition": {
-    "contexte": 6.4,
-    "plan": 0,
-    "implementation": 93.6,
-    "verification": 0
    },
    "app": "apps/rube-goldberg-3d/2026-11-11-codex-gpt-6-luna/index.html",
    "vignette": "vignettes/rube-goldberg-3d/2026-11-11-codex-gpt-6-luna.webp",
@@ -592,16 +494,9 @@
    "jetonsTotal": 4106345,
    "jetonsSortie": 153214,
    "tours": 39,
-   "verifie": true,
    "reflexion": {
     "jetons": 104078,
     "part": 67.9
-   },
-   "repartition": {
-    "contexte": 21.5,
-    "plan": 0,
-    "implementation": 50.1,
-    "verification": 28.4
    },
    "app": "apps/bike-configurator/2026-11-14-cc-claude-haiku-5-5/index.html",
    "vignette": "vignettes/bike-configurator/2026-11-14-cc-claude-haiku-5-5.webp",
@@ -638,16 +533,9 @@
    "jetonsTotal": 621127,
    "jetonsSortie": 25439,
    "tours": 17,
-   "verifie": true,
    "reflexion": {
     "jetons": 9419,
     "part": 37
-   },
-   "repartition": {
-    "contexte": 29,
-    "plan": 0,
-    "implementation": 24.6,
-    "verification": 46.4
    },
    "app": "apps/bike-configurator/2026-11-14-cc-claude-sonnet-5-5/index.html",
    "vignette": "vignettes/bike-configurator/2026-11-14-cc-claude-sonnet-5-5.webp",
@@ -683,16 +571,9 @@
    "jetonsTotal": 449167,
    "jetonsSortie": 10815,
    "tours": null,
-   "verifie": true,
    "reflexion": {
     "jetons": 495,
     "part": 4.6
-   },
-   "repartition": {
-    "contexte": 28.3,
-    "plan": 0,
-    "implementation": 23.2,
-    "verification": 48.5
    },
    "app": "apps/bike-configurator/2026-11-14-codex-gpt-6-1-sol-2/index.html",
    "vignette": "vignettes/bike-configurator/2026-11-14-codex-gpt-6-1-sol-2.webp",
@@ -726,16 +607,9 @@
    "jetonsTotal": 977304,
    "jetonsSortie": 40980,
    "tours": 25,
-   "verifie": true,
    "reflexion": {
     "jetons": 10974,
     "part": 26.8
-   },
-   "repartition": {
-    "contexte": 26.3,
-    "plan": 0,
-    "implementation": 28.6,
-    "verification": 45.1
    },
    "app": "apps/bike-configurator/2026-11-14-cc-claude-fable-5-2/index.html",
    "vignette": "vignettes/bike-configurator/2026-11-14-cc-claude-fable-5-2.webp",
@@ -771,16 +645,9 @@
    "jetonsTotal": 1359183,
    "jetonsSortie": 41416,
    "tours": 20,
-   "verifie": true,
    "reflexion": {
     "jetons": 7284,
     "part": 17.6
-   },
-   "repartition": {
-    "contexte": 15.4,
-    "plan": 0,
-    "implementation": 29.2,
-    "verification": 55.4
    },
    "app": "apps/bike-configurator/2026-11-14-cc-claude-opus-5-5/index.html",
    "vignette": "vignettes/bike-configurator/2026-11-14-cc-claude-opus-5-5.webp",
@@ -814,16 +681,9 @@
    "jetonsTotal": 307629,
    "jetonsSortie": 8207,
    "tours": 8,
-   "verifie": true,
    "reflexion": {
     "jetons": 308,
     "part": 3.8
-   },
-   "repartition": {
-    "contexte": 31.6,
-    "plan": 0,
-    "implementation": 32.2,
-    "verification": 36.2
    },
    "app": "apps/bike-configurator/2026-11-14-codex-gpt-6-astra/index.html",
    "vignette": "vignettes/bike-configurator/2026-11-14-codex-gpt-6-astra.webp",
@@ -857,16 +717,9 @@
    "jetonsTotal": 2178909,
    "jetonsSortie": 68541,
    "tours": 26,
-   "verifie": true,
    "reflexion": {
     "jetons": 47899,
     "part": 69.9
-   },
-   "repartition": {
-    "contexte": 39.3,
-    "plan": 0,
-    "implementation": 14,
-    "verification": 46.7
    },
    "app": "apps/bike-configurator/2026-11-15-codex-gpt-6-luna-2/index.html",
    "vignette": "vignettes/bike-configurator/2026-11-15-codex-gpt-6-luna-2.webp",
@@ -902,16 +755,9 @@
    "jetonsTotal": 1143221,
    "jetonsSortie": 99675,
    "tours": 10,
-   "verifie": true,
    "reflexion": {
     "jetons": 53979,
     "part": 54.2
-   },
-   "repartition": {
-    "contexte": 8.8,
-    "plan": 0,
-    "implementation": 47.9,
-    "verification": 43.3
    },
    "app": "apps/rocket-landing-3d/2026-11-16-cc-claude-opus-5-5/index.html",
    "vignette": "vignettes/rocket-landing-3d/2026-11-16-cc-claude-opus-5-5.webp",
@@ -942,16 +788,9 @@
    "jetonsTotal": 1692096,
    "jetonsSortie": 120792,
    "tours": 11,
-   "verifie": true,
    "reflexion": {
     "jetons": 82484,
     "part": 68.3
-   },
-   "repartition": {
-    "contexte": 49.5,
-    "plan": 0,
-    "implementation": 38.8,
-    "verification": 11.7
    },
    "app": "apps/rocket-landing-3d/2026-11-16-cc-claude-sonnet-5-5/index.html",
    "vignette": "vignettes/rocket-landing-3d/2026-11-16-cc-claude-sonnet-5-5.webp",
@@ -982,16 +821,9 @@
    "jetonsTotal": 148696,
    "jetonsSortie": 12176,
    "tours": 5,
-   "verifie": true,
    "reflexion": {
     "jetons": 1062,
     "part": 8.7
-   },
-   "repartition": {
-    "contexte": 26.5,
-    "plan": 0,
-    "implementation": 73.5,
-    "verification": 0
    },
    "app": "apps/rocket-landing-3d/2026-11-16-codex-gpt-6-luna/index.html",
    "vignette": "vignettes/rocket-landing-3d/2026-11-16-codex-gpt-6-luna.webp",
@@ -1018,16 +850,9 @@
    "jetonsTotal": 540787,
    "jetonsSortie": 31116,
    "tours": 13,
-   "verifie": true,
    "reflexion": {
     "jetons": 11073,
     "part": 35.6
-   },
-   "repartition": {
-    "contexte": 1.3,
-    "plan": 0,
-    "implementation": 86.3,
-    "verification": 12.4
    },
    "app": "apps/rocket-landing-3d/2026-11-16-codex-gpt-6-1-sol/index.html",
    "vignette": "vignettes/rocket-landing-3d/2026-11-16-codex-gpt-6-1-sol.webp",
@@ -1058,16 +883,9 @@
    "jetonsTotal": 1246880,
    "jetonsSortie": 358314,
    "tours": 16,
-   "verifie": true,
    "reflexion": {
     "jetons": 337883,
     "part": 94.3
-   },
-   "repartition": {
-    "contexte": 1.4,
-    "plan": 0,
-    "implementation": 85.1,
-    "verification": 13.5
    },
    "app": "apps/rocket-landing-3d/2026-11-16-cc-claude-haiku-5-5/index.html",
    "vignette": "vignettes/rocket-landing-3d/2026-11-16-cc-claude-haiku-5-5.webp",
@@ -1094,16 +912,9 @@
    "jetonsTotal": 669182,
    "jetonsSortie": 35314,
    "tours": 14,
-   "verifie": true,
    "reflexion": {
     "jetons": 3056,
     "part": 8.7
-   },
-   "repartition": {
-    "contexte": 3.9,
-    "plan": 0,
-    "implementation": 80.5,
-    "verification": 15.6
    },
    "app": "apps/rocket-landing-3d/2026-11-16-codex-gpt-6-astra/index.html",
    "vignette": "vignettes/rocket-landing-3d/2026-11-16-codex-gpt-6-astra.webp",
@@ -1130,16 +941,9 @@
    "jetonsTotal": 1224243,
    "jetonsSortie": 104570,
    "tours": 14,
-   "verifie": true,
    "reflexion": {
     "jetons": 61486,
     "part": 58.8
-   },
-   "repartition": {
-    "contexte": 7.5,
-    "plan": 0,
-    "implementation": 67.1,
-    "verification": 25.4
    },
    "app": "apps/rocket-landing-3d/2026-11-17-cc-claude-fable-5-2/index.html",
    "vignette": "vignettes/rocket-landing-3d/2026-11-17-cc-claude-fable-5-2.webp",
@@ -1170,16 +974,9 @@
    "jetonsTotal": 1207309,
    "jetonsSortie": 58611,
    "tours": 22,
-   "verifie": true,
    "reflexion": {
     "jetons": 17551,
     "part": 29.9
-   },
-   "repartition": {
-    "contexte": 26.4,
-    "plan": 0,
-    "implementation": 41.5,
-    "verification": 32.1
    },
    "app": "apps/tally-grid/2026-11-18-cc-claude-fable-5-2-4/index.html",
    "vignette": "vignettes/tally-grid/2026-11-18-cc-claude-fable-5-2-4.webp",
@@ -1201,16 +998,9 @@
    "jetonsTotal": 5091980,
    "jetonsSortie": 286349,
    "tours": 37,
-   "verifie": true,
    "reflexion": {
     "jetons": 241639,
     "part": 84.4
-   },
-   "repartition": {
-    "contexte": 10.2,
-    "plan": 0,
-    "implementation": 42.2,
-    "verification": 47.6
    },
    "app": "apps/tally-grid/2026-11-18-cc-claude-haiku-5-5-4/index.html",
    "vignette": "vignettes/tally-grid/2026-11-18-cc-claude-haiku-5-5-4.webp",
@@ -1232,16 +1022,9 @@
    "jetonsTotal": 1932014,
    "jetonsSortie": 46916,
    "tours": 16,
-   "verifie": true,
    "reflexion": {
     "jetons": 12802,
     "part": 27.3
-   },
-   "repartition": {
-    "contexte": 7.9,
-    "plan": 0,
-    "implementation": 33.8,
-    "verification": 58.3
    },
    "app": "apps/tally-grid/2026-11-18-cc-claude-opus-5-5-4/index.html",
    "vignette": "vignettes/tally-grid/2026-11-18-cc-claude-opus-5-5-4.webp",
@@ -1263,16 +1046,9 @@
    "jetonsTotal": 776230,
    "jetonsSortie": 52638,
    "tours": 16,
-   "verifie": true,
    "reflexion": {
     "jetons": 30280,
     "part": 57.5
-   },
-   "repartition": {
-    "contexte": 32.2,
-    "plan": 0,
-    "implementation": 21.9,
-    "verification": 45.9
    },
    "app": "apps/tally-grid/2026-11-18-cc-claude-sonnet-5-5-4/index.html",
    "vignette": "vignettes/tally-grid/2026-11-18-cc-claude-sonnet-5-5-4.webp",
@@ -1294,16 +1070,9 @@
    "jetonsTotal": 406322,
    "jetonsSortie": 9797,
    "tours": 9,
-   "verifie": true,
    "reflexion": {
     "jetons": 263,
     "part": 2.7
-   },
-   "repartition": {
-    "contexte": 41.1,
-    "plan": 0,
-    "implementation": 15.6,
-    "verification": 43.3
    },
    "app": "apps/tally-grid/2026-11-18-codex-gpt-6-1-sol-4/index.html",
    "vignette": "vignettes/tally-grid/2026-11-18-codex-gpt-6-1-sol-4.webp",
@@ -1325,16 +1094,9 @@
    "jetonsTotal": 618144,
    "jetonsSortie": 10329,
    "tours": 12,
-   "verifie": true,
    "reflexion": {
     "jetons": 331,
     "part": 3.2
-   },
-   "repartition": {
-    "contexte": 22.7,
-    "plan": 0,
-    "implementation": 15.6,
-    "verification": 61.7
    },
    "app": "apps/tally-grid/2026-11-18-codex-gpt-6-astra-4/index.html",
    "vignette": "vignettes/tally-grid/2026-11-18-codex-gpt-6-astra-4.webp",
@@ -1356,16 +1118,9 @@
    "jetonsTotal": 372127,
    "jetonsSortie": 11538,
    "tours": 9,
-   "verifie": true,
    "reflexion": {
     "jetons": 0,
     "part": 0
-   },
-   "repartition": {
-    "contexte": 64.9,
-    "plan": 0,
-    "implementation": 35.1,
-    "verification": 0
    },
    "app": "apps/tally-grid/2026-11-18-codex-gpt-6-luna-4/index.html",
    "vignette": "vignettes/tally-grid/2026-11-18-codex-gpt-6-luna-4.webp",
@@ -1387,16 +1142,9 @@
    "jetonsTotal": 2817130,
    "jetonsSortie": 114770,
    "tours": 29,
-   "verifie": true,
    "reflexion": {
     "jetons": 53739,
     "part": 46.8
-   },
-   "repartition": {
-    "contexte": 28.5,
-    "plan": 0,
-    "implementation": 47.8,
-    "verification": 23.7
    },
    "app": "apps/tally-book/2026-11-18-cc-claude-fable-5-2-2/index.html",
    "vignette": "vignettes/tally-book/2026-11-18-cc-claude-fable-5-2-2.webp",
@@ -1423,16 +1171,9 @@
    "jetonsTotal": 22504214,
    "jetonsSortie": 586521,
    "tours": 84,
-   "verifie": true,
    "reflexion": {
     "jetons": 492815,
     "part": 84
-   },
-   "repartition": {
-    "contexte": 17.3,
-    "plan": 0,
-    "implementation": 33.2,
-    "verification": 49.5
    },
    "app": "apps/tally-book/2026-11-18-cc-claude-haiku-5-5-2/index.html",
    "vignette": "vignettes/tally-book/2026-11-18-cc-claude-haiku-5-5-2.webp",
@@ -1459,16 +1200,9 @@
    "jetonsTotal": 3731663,
    "jetonsSortie": 92054,
    "tours": 28,
-   "verifie": true,
    "reflexion": {
     "jetons": 41083,
     "part": 44.6
-   },
-   "repartition": {
-    "contexte": 22.8,
-    "plan": 0,
-    "implementation": 36.5,
-    "verification": 40.7
    },
    "app": "apps/tally-book/2026-11-18-cc-claude-opus-5-5-2/index.html",
    "vignette": "vignettes/tally-book/2026-11-18-cc-claude-opus-5-5-2.webp",
@@ -1495,16 +1229,9 @@
    "jetonsTotal": 2820250,
    "jetonsSortie": 110416,
    "tours": 23,
-   "verifie": true,
    "reflexion": {
     "jetons": 63033,
     "part": 57.1
-   },
-   "repartition": {
-    "contexte": 50.7,
-    "plan": 0,
-    "implementation": 34.5,
-    "verification": 14.8
    },
    "app": "apps/tally-book/2026-11-18-cc-claude-sonnet-5-5-2/index.html",
    "vignette": "vignettes/tally-book/2026-11-18-cc-claude-sonnet-5-5-2.webp",
@@ -1531,16 +1258,9 @@
    "jetonsTotal": 1648988,
    "jetonsSortie": 23660,
    "tours": 21,
-   "verifie": true,
    "reflexion": {
     "jetons": 3254,
     "part": 13.8
-   },
-   "repartition": {
-    "contexte": 30.5,
-    "plan": 0,
-    "implementation": 15.6,
-    "verification": 53.9
    },
    "app": "apps/tally-book/2026-11-18-codex-gpt-6-1-sol-3/index.html",
    "vignette": "vignettes/tally-book/2026-11-18-codex-gpt-6-1-sol-3.webp",
@@ -1567,16 +1287,9 @@
    "jetonsTotal": 1124026,
    "jetonsSortie": 23245,
    "tours": 16,
-   "verifie": true,
    "reflexion": {
     "jetons": 2018,
     "part": 8.7
-   },
-   "repartition": {
-    "contexte": 52.6,
-    "plan": 0,
-    "implementation": 14,
-    "verification": 33.4
    },
    "app": "apps/tally-book/2026-11-18-codex-gpt-6-astra-3/index.html",
    "vignette": "vignettes/tally-book/2026-11-18-codex-gpt-6-astra-3.webp",
@@ -1603,16 +1316,9 @@
    "jetonsTotal": 1665632,
    "jetonsSortie": 21640,
    "tours": 21,
-   "verifie": true,
    "reflexion": {
     "jetons": 0,
     "part": 0
-   },
-   "repartition": {
-    "contexte": 58.3,
-    "plan": 0,
-    "implementation": 24.5,
-    "verification": 17.2
    },
    "app": "apps/tally-book/2026-11-18-codex-gpt-6-luna-3/index.html",
    "vignette": "vignettes/tally-book/2026-11-18-codex-gpt-6-luna-3.webp",
@@ -1639,16 +1345,9 @@
    "jetonsTotal": 757416,
    "jetonsSortie": 104247,
    "tours": 16,
-   "verifie": true,
    "reflexion": {
     "jetons": 81144,
     "part": 77.8
-   },
-   "repartition": {
-    "contexte": 41.2,
-    "plan": 0,
-    "implementation": 26.3,
-    "verification": 32.5
    },
    "app": "apps/bike-configurator-3d/2026-11-19-cc-claude-haiku-5-5-2/index.html",
    "vignette": "vignettes/bike-configurator-3d/2026-11-19-cc-claude-haiku-5-5-2.webp",
@@ -1675,16 +1374,9 @@
    "jetonsTotal": 870457,
    "jetonsSortie": 35076,
    "tours": 11,
-   "verifie": true,
    "reflexion": {
     "jetons": 5714,
     "part": 16.3
-   },
-   "repartition": {
-    "contexte": 35.9,
-    "plan": 0,
-    "implementation": 48.7,
-    "verification": 15.4
    },
    "app": "apps/bike-configurator-3d/2026-11-19-cc-claude-sonnet-5-5-2/index.html",
    "vignette": "vignettes/bike-configurator-3d/2026-11-19-cc-claude-sonnet-5-5-2.webp",
@@ -1711,16 +1403,9 @@
    "jetonsTotal": 396322,
    "jetonsSortie": 8954,
    "tours": 9,
-   "verifie": true,
    "reflexion": {
     "jetons": 178,
     "part": 2
-   },
-   "repartition": {
-    "contexte": 38.7,
-    "plan": 0,
-    "implementation": 49.6,
-    "verification": 11.7
    },
    "app": "apps/bike-configurator-3d/2026-11-19-codex-gpt-6-1-sol-2/index.html",
    "vignette": "vignettes/bike-configurator-3d/2026-11-19-codex-gpt-6-1-sol-2.webp",
@@ -1747,16 +1432,9 @@
    "jetonsTotal": 538780,
    "jetonsSortie": 10602,
    "tours": 11,
-   "verifie": true,
    "reflexion": {
     "jetons": 933,
     "part": 8.8
-   },
-   "repartition": {
-    "contexte": 58.8,
-    "plan": 0,
-    "implementation": 41.2,
-    "verification": 0
    },
    "app": "apps/bike-configurator-3d/2026-11-19-codex-gpt-6-luna-2/index.html",
    "vignette": "vignettes/bike-configurator-3d/2026-11-19-codex-gpt-6-luna-2.webp",
@@ -1783,16 +1461,9 @@
    "jetonsTotal": 933249,
    "jetonsSortie": 27839,
    "tours": 15,
-   "verifie": true,
    "reflexion": {
     "jetons": 4991,
     "part": 17.9
-   },
-   "repartition": {
-    "contexte": 14.1,
-    "plan": 0,
-    "implementation": 17.6,
-    "verification": 68.3
    },
    "app": "apps/bike-configurator-3d/2026-11-19-cc-claude-opus-5-5-4/index.html",
    "vignette": "vignettes/bike-configurator-3d/2026-11-19-cc-claude-opus-5-5-4.webp",
@@ -1819,16 +1490,9 @@
    "jetonsTotal": 928390,
    "jetonsSortie": 42486,
    "tours": 21,
-   "verifie": true,
    "reflexion": {
     "jetons": 14098,
     "part": 33.2
-   },
-   "repartition": {
-    "contexte": 23.5,
-    "plan": 0,
-    "implementation": 19.5,
-    "verification": 57
    },
    "app": "apps/bike-configurator-3d/2026-11-19-cc-claude-fable-5-2-8/index.html",
    "vignette": "vignettes/bike-configurator-3d/2026-11-19-cc-claude-fable-5-2-8.webp",
@@ -1859,16 +1523,9 @@
    "jetonsTotal": 481891,
    "jetonsSortie": 9747,
    "tours": 10,
-   "verifie": true,
    "reflexion": {
     "jetons": 290,
     "part": 3
-   },
-   "repartition": {
-    "contexte": 27.6,
-    "plan": 0,
-    "implementation": 23,
-    "verification": 49.4
    },
    "app": "apps/bike-configurator-3d/2026-11-19-codex-gpt-6-astra-10/index.html",
    "vignette": "vignettes/bike-configurator-3d/2026-11-19-codex-gpt-6-astra-10.webp",
@@ -1895,16 +1552,9 @@
    "jetonsTotal": 297665,
    "jetonsSortie": 109574,
    "tours": 3,
-   "verifie": true,
    "reflexion": {
     "jetons": 75085,
     "part": 68.5
-   },
-   "repartition": {
-    "contexte": 39.3,
-    "plan": 0,
-    "implementation": 39.2,
-    "verification": 21.5
    },
    "app": "apps/buoyancy-tank-3d/2026-11-26-cc-claude-fable-5-2/index.html",
    "vignette": "vignettes/buoyancy-tank-3d/2026-11-26-cc-claude-fable-5-2.webp",
@@ -1939,16 +1589,9 @@
    "jetonsTotal": 716612,
    "jetonsSortie": 229046,
    "tours": 5,
-   "verifie": true,
    "reflexion": {
     "jetons": 210918,
     "part": 92.1
-   },
-   "repartition": {
-    "contexte": 0,
-    "plan": 0,
-    "implementation": 100,
-    "verification": 0
    },
    "app": "apps/buoyancy-tank-3d/2026-11-26-cc-claude-haiku-5-5/index.html",
    "vignette": "vignettes/buoyancy-tank-3d/2026-11-26-cc-claude-haiku-5-5.webp",
@@ -1983,16 +1626,9 @@
    "jetonsTotal": 249206,
    "jetonsSortie": 86372,
    "tours": 2,
-   "verifie": true,
    "reflexion": {
     "jetons": 54519,
     "part": 63.1
-   },
-   "repartition": {
-    "contexte": 0,
-    "plan": 0,
-    "implementation": 100,
-    "verification": 0
    },
    "app": "apps/buoyancy-tank-3d/2026-11-26-cc-claude-opus-5-5/index.html",
    "vignette": "vignettes/buoyancy-tank-3d/2026-11-26-cc-claude-opus-5-5.webp",
@@ -2027,16 +1663,9 @@
    "jetonsTotal": 233549,
    "jetonsSortie": 77655,
    "tours": 2,
-   "verifie": true,
    "reflexion": {
     "jetons": 54915,
     "part": 70.7
-   },
-   "repartition": {
-    "contexte": 0,
-    "plan": 0,
-    "implementation": 100,
-    "verification": 0
    },
    "app": "apps/buoyancy-tank-3d/2026-11-26-cc-claude-sonnet-5-5/index.html",
    "vignette": "vignettes/buoyancy-tank-3d/2026-11-26-cc-claude-sonnet-5-5.webp",
@@ -2075,16 +1704,9 @@
    "jetonsTotal": 178821,
    "jetonsSortie": 18227,
    "tours": 5,
-   "verifie": true,
    "reflexion": {
     "jetons": 2686,
     "part": 14.7
-   },
-   "repartition": {
-    "contexte": 65.2,
-    "plan": 0,
-    "implementation": 34.8,
-    "verification": 0
    },
    "app": "apps/buoyancy-tank-3d/2026-11-26-codex-gpt-6-1-sol/index.html",
    "vignette": "vignettes/buoyancy-tank-3d/2026-11-26-codex-gpt-6-1-sol.webp",
@@ -2123,16 +1745,9 @@
    "jetonsTotal": 201449,
    "jetonsSortie": 26145,
    "tours": 5,
-   "verifie": true,
    "reflexion": {
     "jetons": 1779,
     "part": 6.8
-   },
-   "repartition": {
-    "contexte": 18.7,
-    "plan": 0,
-    "implementation": 57.4,
-    "verification": 23.9
    },
    "app": "apps/buoyancy-tank-3d/2026-11-26-codex-gpt-6-astra/index.html",
    "vignette": "vignettes/buoyancy-tank-3d/2026-11-26-codex-gpt-6-astra.webp",
@@ -2167,16 +1782,9 @@
    "jetonsTotal": 209092,
    "jetonsSortie": 11590,
    "tours": 7,
-   "verifie": true,
    "reflexion": {
     "jetons": 1133,
     "part": 9.8
-   },
-   "repartition": {
-    "contexte": 47.6,
-    "plan": 0,
-    "implementation": 52.4,
-    "verification": 0
    },
    "app": "apps/buoyancy-tank-3d/2026-11-26-codex-gpt-6-luna/index.html",
    "vignette": "vignettes/buoyancy-tank-3d/2026-11-26-codex-gpt-6-luna.webp",
@@ -2207,16 +1815,9 @@
    "jetonsTotal": 926708,
    "jetonsSortie": 41599,
    "tours": 18,
-   "verifie": true,
    "reflexion": {
     "jetons": 6987,
     "part": 16.8
-   },
-   "repartition": {
-    "contexte": 5.6,
-    "plan": 0,
-    "implementation": 77.6,
-    "verification": 16.8
    },
    "app": "apps/rocket-landing-3d/2026-11-26-codex-gpt-6-2-sol/index.html",
    "vignette": "vignettes/rocket-landing-3d/2026-11-26-codex-gpt-6-2-sol.webp",
@@ -2251,16 +1852,9 @@
    "jetonsTotal": 163803,
    "jetonsSortie": 23831,
    "tours": 4,
-   "verifie": true,
    "reflexion": {
     "jetons": 3767,
     "part": 15.8
-   },
-   "repartition": {
-    "contexte": 36.9,
-    "plan": 0,
-    "implementation": 6.3,
-    "verification": 56.8
    },
    "app": "apps/buoyancy-tank-3d/2026-11-26-codex-gpt-6-2-sol/index.html",
    "vignette": "vignettes/buoyancy-tank-3d/2026-11-26-codex-gpt-6-2-sol.webp",
@@ -2299,16 +1893,9 @@
    "jetonsTotal": 4912872,
    "jetonsSortie": 39497,
    "tours": 51,
-   "verifie": true,
    "reflexion": {
     "jetons": 2853,
     "part": 7.2
-   },
-   "repartition": {
-    "contexte": 20.1,
-    "plan": 0,
-    "implementation": 19.1,
-    "verification": 60.8
    },
    "app": "apps/tally-book/2026-11-26-codex-gpt-6-2-sol/index.html",
    "vignette": "vignettes/tally-book/2026-11-26-codex-gpt-6-2-sol.webp",
@@ -2339,16 +1926,9 @@
    "jetonsTotal": 1596174,
    "jetonsSortie": 21885,
    "tours": 28,
-   "verifie": true,
    "reflexion": {
     "jetons": 1538,
     "part": 7
-   },
-   "repartition": {
-    "contexte": 22.8,
-    "plan": 0,
-    "implementation": 8,
-    "verification": 69.2
    },
    "app": "apps/bike-configurator/2026-11-26-codex-gpt-6-2-sol/index.html",
    "vignette": "vignettes/bike-configurator/2026-11-26-codex-gpt-6-2-sol.webp",
@@ -2375,16 +1955,9 @@
    "jetonsTotal": 1663413,
    "jetonsSortie": 21285,
    "tours": 25,
-   "verifie": true,
    "reflexion": {
     "jetons": 1865,
     "part": 8.8
-   },
-   "repartition": {
-    "contexte": 22,
-    "plan": 0,
-    "implementation": 16.6,
-    "verification": 61.4
    },
    "app": "apps/tally-grid/2026-11-26-codex-gpt-6-2-sol/index.html",
    "vignette": "vignettes/tally-grid/2026-11-26-codex-gpt-6-2-sol.webp",
@@ -2411,16 +1984,9 @@
    "jetonsTotal": 939057,
    "jetonsSortie": 31862,
    "tours": 19,
-   "verifie": true,
    "reflexion": {
     "jetons": 9872,
     "part": 31
-   },
-   "repartition": {
-    "contexte": 44.4,
-    "plan": 0,
-    "implementation": 18.2,
-    "verification": 37.4
    },
    "app": "apps/rube-goldberg-3d/2026-11-26-codex-gpt-6-2-sol/index.html",
    "vignette": "vignettes/rube-goldberg-3d/2026-11-26-codex-gpt-6-2-sol.webp",
@@ -2459,16 +2025,9 @@
    "jetonsTotal": 621745,
    "jetonsSortie": 30781,
    "tours": 15,
-   "verifie": true,
    "reflexion": {
     "jetons": 6751,
     "part": 21.9
-   },
-   "repartition": {
-    "contexte": 4.3,
-    "plan": 0,
-    "implementation": 27.9,
-    "verification": 67.8
    },
    "app": "apps/roller-coaster-3d/2026-11-26-codex-gpt-6-2-sol/index.html",
    "vignette": "vignettes/roller-coaster-3d/2026-11-26-codex-gpt-6-2-sol.webp",
@@ -2495,16 +2054,9 @@
    "jetonsTotal": 1718524,
    "jetonsSortie": 24495,
    "tours": 27,
-   "verifie": true,
    "reflexion": {
     "jetons": 2806,
     "part": 11.5
-   },
-   "repartition": {
-    "contexte": 20.8,
-    "plan": 0,
-    "implementation": 19.4,
-    "verification": 59.8
    },
    "app": "apps/bike-configurator-3d/2026-11-26-codex-gpt-6-2-sol/index.html",
    "vignette": "vignettes/bike-configurator-3d/2026-11-26-codex-gpt-6-2-sol.webp",
@@ -2535,16 +2087,9 @@
    "jetonsTotal": 602100,
    "jetonsSortie": 26736,
    "tours": 15,
-   "verifie": true,
    "reflexion": {
     "jetons": 5439,
     "part": 20.3
-   },
-   "repartition": {
-    "contexte": 1.9,
-    "plan": 0,
-    "implementation": 77.2,
-    "verification": 20.9
    },
    "app": "apps/foucault-pendulum-3d/2026-11-26-codex-gpt-6-2-sol/index.html",
    "vignette": "vignettes/foucault-pendulum-3d/2026-11-26-codex-gpt-6-2-sol.webp",
@@ -2575,16 +2120,9 @@
    "jetonsTotal": 427386,
    "jetonsSortie": 24768,
    "tours": 11,
-   "verifie": true,
    "reflexion": {
     "jetons": 3925,
     "part": 15.8
-   },
-   "repartition": {
-    "contexte": 21.3,
-    "plan": 0,
-    "implementation": 18.6,
-    "verification": 60.1
    },
    "app": "apps/bluey-house-3d/2026-11-26-codex-gpt-6-2-sol/index.html",
    "vignette": "vignettes/bluey-house-3d/2026-11-26-codex-gpt-6-2-sol.webp",
@@ -2611,16 +2149,9 @@
    "jetonsTotal": 1075190,
    "jetonsSortie": 105313,
    "tours": 9,
-   "verifie": true,
    "reflexion": {
     "jetons": 69538,
     "part": 66
-   },
-   "repartition": {
-    "contexte": 8.5,
-    "plan": 0,
-    "implementation": 54.4,
-    "verification": 37.1
    },
    "app": "apps/non-newtonian-fluid-3d/2026-12-06-cc-claude-opus-5-5-4/index.html",
    "vignette": "vignettes/non-newtonian-fluid-3d/2026-12-06-cc-claude-opus-5-5-4.webp",
@@ -2651,16 +2182,9 @@
    "jetonsTotal": 655099,
    "jetonsSortie": 70094,
    "tours": 11,
-   "verifie": true,
    "reflexion": {
     "jetons": 39207,
     "part": 55.9
-   },
-   "repartition": {
-    "contexte": 0.5,
-    "plan": 0,
-    "implementation": 51.3,
-    "verification": 48.2
    },
    "app": "apps/non-newtonian-fluid-3d/2026-12-06-cc-claude-fable-5-2-3/index.html",
    "vignette": "vignettes/non-newtonian-fluid-3d/2026-12-06-cc-claude-fable-5-2-3.webp",
@@ -2691,16 +2215,9 @@
    "jetonsTotal": 579684,
    "jetonsSortie": 23194,
    "tours": 14,
-   "verifie": true,
    "reflexion": {
     "jetons": 4303,
     "part": 18.6
-   },
-   "repartition": {
-    "contexte": 4.2,
-    "plan": 0,
-    "implementation": 59.7,
-    "verification": 36.1
    },
    "app": "apps/non-newtonian-fluid-3d/2026-12-06-codex-gpt-6-2-sol-3/index.html",
    "vignette": "vignettes/non-newtonian-fluid-3d/2026-12-06-codex-gpt-6-2-sol-3.webp",
@@ -2731,16 +2248,9 @@
    "jetonsTotal": 204993,
    "jetonsSortie": 11444,
    "tours": 6,
-   "verifie": true,
    "reflexion": {
     "jetons": 1176,
     "part": 10.3
-   },
-   "repartition": {
-    "contexte": 0,
-    "plan": 0,
-    "implementation": 64.9,
-    "verification": 35.1
    },
    "app": "apps/non-newtonian-fluid-3d/2026-12-09-codex-gpt-6-astra/index.html",
    "vignette": "vignettes/non-newtonian-fluid-3d/2026-12-09-codex-gpt-6-astra.webp",
@@ -2771,16 +2281,9 @@
    "jetonsTotal": 450530,
    "jetonsSortie": 16521,
    "tours": 12,
-   "verifie": true,
    "reflexion": {
     "jetons": 1803,
     "part": 10.9
-   },
-   "repartition": {
-    "contexte": 5.6,
-    "plan": 0,
-    "implementation": 37.1,
-    "verification": 57.3
    },
    "app": "apps/non-newtonian-fluid-3d/2026-12-09-codex-gpt-6-2-astra/index.html",
    "vignette": "vignettes/non-newtonian-fluid-3d/2026-12-09-codex-gpt-6-2-astra.webp",
@@ -2815,16 +2318,9 @@
    "jetonsTotal": 1798298,
    "jetonsSortie": 24487,
    "tours": 48,
-   "verifie": true,
    "reflexion": {
     "jetons": 4927,
     "part": 20.1
-   },
-   "repartition": {
-    "contexte": 9.8,
-    "plan": 0,
-    "implementation": 29.6,
-    "verification": 60.6
    },
    "app": "apps/rube-goldberg-3d/2026-12-21-codex-gpt-6-3-astra/index.html",
    "vignette": "vignettes/rube-goldberg-3d/2026-12-21-codex-gpt-6-3-astra.webp",
@@ -2867,16 +2363,9 @@
    "jetonsTotal": 1038489,
    "jetonsSortie": 107939,
    "tours": 18,
-   "verifie": true,
    "reflexion": {
     "jetons": 75046,
     "part": 69.5
-   },
-   "repartition": {
-    "contexte": 7.6,
-    "plan": 0,
-    "implementation": 73.4,
-    "verification": 19
    },
    "app": "apps/rube-goldberg-3d/2026-12-21-cc-claude-opus-5-6/index.html",
    "vignette": "vignettes/rube-goldberg-3d/2026-12-21-cc-claude-opus-5-6.webp",
@@ -2915,16 +2404,9 @@
    "jetonsTotal": 388965,
    "jetonsSortie": 84699,
    "tours": 13,
-   "verifie": true,
    "reflexion": {
     "jetons": 60079,
     "part": 70.9
-   },
-   "repartition": {
-    "contexte": 9.4,
-    "plan": 0,
-    "implementation": 84.5,
-    "verification": 6.1
    },
    "app": "apps/rube-goldberg-3d/2026-12-21-cc-claude-sonnet-5-6/index.html",
    "vignette": "vignettes/rube-goldberg-3d/2026-12-21-cc-claude-sonnet-5-6.webp",
