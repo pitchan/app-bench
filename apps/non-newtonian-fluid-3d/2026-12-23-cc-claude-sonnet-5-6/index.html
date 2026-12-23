@@ -1,0 +1,1217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude Sonnet 5.6</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#1b2027;color:#e8ecf1;font:12px/1.4 system-ui,"Segoe UI",sans-serif}
+#view{position:fixed;inset:0;display:block;width:100%;height:100%;touch-action:none}
+*{box-sizing:border-box}
+.col{position:fixed;top:10px;bottom:10px;display:flex;flex-direction:column;gap:8px;overflow-y:auto;scrollbar-width:thin}
+#left{left:10px;width:232px}
+#right{right:10px;width:330px}
+h1{margin:0;font-size:19px;font-weight:650;letter-spacing:.01em}
+h2{margin:0 0 6px;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:#aab4c2;display:flex;justify-content:space-between;gap:8px}
+h2 .note{text-transform:none;letter-spacing:0;font-weight:400}
+.panel{background:rgba(18,23,31,.86);border:1px solid rgba(255,255,255,.09);border-radius:10px;padding:9px 10px;flex:none}
+.f{display:flex;flex-wrap:wrap;justify-content:space-between;margin:0 0 7px}
+.f select,.f input{width:100%;margin-top:2px}
+select,button{font:inherit;color:inherit;background:#252d39;border:1px solid #3a4453;border-radius:6px;padding:4px 8px}
+input{accent-color:#ffb347;margin:0}
+output{color:#ffd59a;font-variant-numeric:tabular-nums}
+fieldset{border:1px solid #333d4a;border-radius:8px;margin:0 0 8px;padding:6px 8px 0}
+fieldset:disabled{opacity:.45}
+.check{display:flex;gap:6px;align-items:center;margin:0 0 7px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:2px 4px;text-align:right;font-weight:400;border-bottom:1px solid rgba(255,255,255,.07)}
+th:first-child{text-align:left;color:#aab4c2}
+#readout td{width:84px;white-space:nowrap}
+th.a{color:#4cc3ff!important}
+th.b{color:#ffb347!important}
+.key{display:inline-block;width:12px;height:3px;vertical-align:middle;margin:0 3px 0 4px}
+.key.a{background:#4cc3ff}.key.b{background:#ffb347}
+#chartpanel{flex:1 0 270px;display:flex;flex-direction:column}
+#chart{flex:1;width:100%;min-height:0}
+#bottom{position:fixed;left:252px;right:350px;bottom:10px;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none}
+#bottom>*{pointer-events:auto;max-width:100%}
+#results{overflow:auto;max-height:34vh;font-size:11px}
+#results td[rowspan]{vertical-align:middle;max-width:150px}
+.dim{color:#8791a0;text-align:center}
+#bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center}
+.group{display:inline-flex}
+.group button{border-radius:0}
+.group button:first-child{border-radius:6px 0 0 6px}
+.group button:last-child{border-radius:0 6px 6px 0}
+button{cursor:pointer}
+button:hover{background:#303a49}
+button.on{background:#ffb347;border-color:#ffb347;color:#1b2027}
+#status{min-width:150px;color:#aab4c2;font-variant-numeric:tabular-nums;text-align:center}
+body.hide-panels .col{display:none}
+body.hide-panels #bottom{left:10px;right:10px}
+@media (max-width:900px){
+  .col{display:none;bottom:45%;z-index:2}
+  body.show-panels .col{display:flex}
+  #left{width:calc(50% - 15px)}
+  #right{width:calc(50% - 15px)}
+  #bottom{left:10px;right:10px}
+  h1{font-size:15px}
+  body:not(.show-panels) #left{display:flex;bottom:auto;width:auto}
+  body:not(.show-panels) #settings{display:none}
+}
+</style>
+</head>
+<body>
+<canvas id="view"></canvas>
+<aside id="left" class="col">
+  <h1>Claude Sonnet 5.6</h1>
+  <section id="settings" class="panel">
+    <h2>Settings</h2>
+    <label class="f">Fluid
+      <select id="s-fluid">
+        <option value="cornstarch">Cornstarch suspension</option>
+        <option value="syrup">Syrup (Newtonian)</option>
+        <option value="gel">Shear-thinning gel</option>
+        <option value="custom">Custom</option>
+      </select>
+    </label>
+    <fieldset id="custom">
+      <label class="f">K (Pa·sⁿ) <output id="o-K"></output><input id="s-K" type="range" min="1" max="500" step="1"></label>
+      <label class="f">n <output id="o-n"></output><input id="s-n" type="range" min="0.3" max="2" step="0.01"></label>
+      <label class="check"><input id="s-jamming" type="checkbox"> Jamming</label>
+      <label class="f">γ̇c (1/s) <output id="o-gc"></output><input id="s-gc" type="range" min="1" max="100" step="1"></label>
+      <label class="f">τ (s) <output id="o-tau"></output><input id="s-tau" type="range" min="0.1" max="5" step="0.1"></label>
+    </fieldset>
+    <label class="f">Ball material
+      <select id="s-material">
+        <option value="aluminium">Aluminium · 2700 kg/m³</option>
+        <option value="steel">Steel · 7850 kg/m³</option>
+        <option value="wood">Wood · 700 kg/m³</option>
+      </select>
+    </label>
+    <label class="f">Drop height, ball B <output id="o-dropHeight"></output><input id="s-dropHeight" type="range" min="0.25" max="2" step="0.05"></label>
+    <label class="f">Strikes, ball B <output id="o-strikeCount"></output><input id="s-strikeCount" type="range" min="1" max="5" step="1"></label>
+    <label class="f">Hold before lift <output id="o-holdTime"></output><input id="s-holdTime" type="range" min="0.2" max="5" step="0.1"></label>
+    <label class="f">Gravity
+      <select id="s-gravity">
+        <option value="9.81">Earth · 9.81 m/s²</option>
+        <option value="3.71">Mars · 3.71 m/s²</option>
+        <option value="1.62">Moon · 1.62 m/s²</option>
+      </select>
+    </label>
+  </section>
+</aside>
+
+<aside id="right" class="col">
+  <section class="panel">
+    <h2>Live readout</h2>
+    <table id="readout"></table>
+  </section>
+  <section class="panel" id="chartpanel">
+    <h2><span><i class="key a"></i>Ball A <i class="key b"></i>Ball B</span><span class="note">dashed = lifted by arm</span></h2>
+    <canvas id="chart"></canvas>
+  </section>
+</aside>
+
+<footer id="bottom">
+  <section class="panel" id="results"></section>
+  <nav class="panel" id="bar">
+    <button id="b-run" title="R">Run</button>
+    <button id="b-pause" title="Space">Pause</button>
+    <span class="group" id="speeds">
+      <button data-speed="0.01">0.01×</button><button data-speed="0.1">0.1×</button><button data-speed="1">1×</button>
+    </span>
+    <span class="group" id="cameras">
+      <button data-camera="side">Side</button><button data-camera="close">Close-up</button><button data-camera="orbit">Orbit</button>
+    </span>
+    <button id="b-panels">Panels</button>
+    <span id="status"></span>
+  </nav>
+</footer>
+
+
+<script id="physics">
+"use strict";
+const Sim = (() => {
+  const D = 0.10, R = D / 2, FLOOR = -0.40, RHO = 1270, M = 500, DT = 2e-5, LIFT_SPEED = 0.5;
+  const VTOT = Math.PI * D * D * D / 6;
+  const XPOS = { A: -0.4, B: 0.4 };
+  const MATERIALS = { aluminium: 2700, steel: 7850, wood: 700 };
+  const FLUIDS = {
+    cornstarch: { name: 'Cornstarch suspension', K: 120, n: 1.0, jamming: true, gc: 10, tau: 1.0 },
+    syrup:      { name: 'Syrup', K: 120, n: 1.0, jamming: false, gc: 10, tau: 1.0 },
+    gel:        { name: 'Shear-thinning gel', K: 97, n: 0.5, jamming: false, gc: 10, tau: 1.0 }
+  };
+
+  const fluidOf = s => s.fluid === 'custom'
+    ? { name: 'Custom', K: s.K, n: s.n, jamming: s.jamming, gc: s.gc, tau: s.tau }
+    : FLUIDS[s.fluid];
+
+  const capVolume = h => h <= 0 ? 0 : h >= D ? VTOT : Math.PI * h * h * (3 * R - h) / 3;
+  const contactArea = h => h < R ? Math.PI * h * (D - h) : Math.PI * D * D / 4;
+
+  // Solves u + a*u^n = w for u >= 0 (implicit drag step: it can stop a ball but never reverse it).
+  function implicitSpeed(w, a, n) {
+    if (a <= 0 || w <= 0) return w;
+    if (n === 1) return w / (1 + a);
+    if (n > 1) {
+      let u = Math.min(w, Math.pow(w / a, 1 / n));
+      for (let i = 0; i < 40; i++) {
+        const p = Math.pow(u, n - 1);
+        const du = (u + a * p * u - w) / (1 + a * n * p);
+        u -= du;
+        if (Math.abs(du) <= 1e-12 * u + 1e-15) break;
+      }
+      return u;
+    }
+    const q = 1 / n;
+    let s = Math.min(Math.pow(w, n), w / a);
+    for (let i = 0; i < 40; i++) {
+      const p = Math.pow(s, q - 1);
+      const ds = (p * s + a * s - w) / (q * p + a);
+      s -= ds;
+      if (Math.abs(ds) <= 1e-12 * s + 1e-18) break;
+    }
+    return Math.pow(Math.max(s, 0), q);
+  }
+
+  function makeBall(id, settings) {
+    const start = id === 'A' ? R : settings.dropHeight + R;
+    return {
+      id, mode: id === 'A' ? 'placed' : 'dropped', start, y: start, v: 0, J: 0,
+      drag: 0, pressure: 0, strike: 0, phase: 'held', onFloor: false,
+      armed: false, ended: true, holdT: 0, restT: 0, strikes: [],
+      floorTime: null, floorSpeed: null
+    };
+  }
+
+  function startStrike(b, time) {
+    b.releasedAt = time;
+    b.strike++;
+    b.phase = 'free';
+    b.armed = false;
+    b.ended = false;
+    b.holdT = 0;
+    b.restT = 0;
+    b.strikes.push({ impactSpeed: null, stopDepth: null, peakDecelerationG: 0, peakPressure: 0, ended: false });
+  }
+
+  function endStrike(b, stopDepth) {
+    b.ended = true;
+    const s = b.strikes[b.strikes.length - 1];
+    s.stopDepth = stopDepth;
+    s.ended = true;
+  }
+
+  function create(settings) {
+    const s = Object.assign({}, settings);
+    const fluid = fluidOf(s);
+    return {
+      settings: s, fluid, density: MATERIALS[s.material], mass: MATERIALS[s.material] * VTOT,
+      balls: [makeBall('A', s), makeBall('B', s)],
+      released: false, steps: 0, time: 0, result: null, doneTime: null, dirty: false,
+      samples: [], sampleEvery: 200
+    };
+  }
+
+  function release(state) {
+    state.released = true;
+    for (const b of state.balls) startStrike(b, state.time);
+    record(state);
+  }
+
+  const strikesPending = (state, b) => b.id === 'B' && !b.onFloor && b.strike < state.settings.strikeCount;
+  const isFloating = b => !b.onFloor && b.phase !== 'lift' && b.restT >= 1 && b.J < 0.01;
+
+  function updateJam(state, b, submerged, gamma) {
+    const fl = state.fluid;
+    if (!fl.jamming) { b.J = 0; return; }
+    if (submerged && gamma > fl.gc) b.J = 1;
+    else {
+      b.J *= Math.exp(-DT / fl.tau);
+      if (b.J < 1e-9) b.J = 0;
+    }
+  }
+
+  function stepBall(state, b) {
+    const fl = state.fluid, g = state.settings.gravity, m = state.mass;
+    if (b.phase === 'lift') {
+      updateJam(state, b, R - b.y > 0, LIFT_SPEED / D);
+      b.drag = 0; b.pressure = 0;
+      b.v = LIFT_SPEED;
+      b.y += LIFT_SPEED * DT;
+      if (b.y >= b.start) {
+        b.y = b.start; b.v = 0;
+        startStrike(b, state.time);
+      }
+      return;
+    }
+    if (b.onFloor) {
+      updateJam(state, b, true, 0);
+      b.drag = 0; b.pressure = 0;
+      return;
+    }
+    const h = R - b.y;
+    const V = capVolume(h);
+    const f = V / VTOT;
+    updateJam(state, b, f > 0, Math.abs(b.v) / D);
+
+    const C = f > 0 ? 3 * Math.PI * fl.K * Math.pow(D, 2 - fl.n) * (1 + (fl.jamming ? M * b.J : 0)) * f : 0;
+    const vstar = b.v + DT * (-g + RHO * g * V / m);
+    const u = implicitSpeed(Math.abs(vstar), DT * C / m, fl.n);
+    const vn = vstar < 0 ? -u : u;
+    b.drag = C > 0 ? C * (fl.n === 1 ? u : Math.pow(u, fl.n)) : 0;
+    b.pressure = h > 0 && b.drag > 0 ? b.drag / contactArea(h) : 0;
+
+    const rec = b.strikes[b.strikes.length - 1];
+    if (!b.ended && f > 0) {
+      if (rec.impactSpeed === null) rec.impactSpeed = Math.abs(b.v);
+      const up = (vn - b.v) / DT / 9.81;
+      if (up > rec.peakDecelerationG) rec.peakDecelerationG = up;
+      if (b.pressure > rec.peakPressure) rec.peakPressure = b.pressure;
+      if (-vn > 0.10) b.armed = true;
+    }
+
+    b.v = vn;
+    b.y += vn * DT;
+
+    if (b.y - R <= FLOOR) {
+      b.y = FLOOR + R;
+      b.floorSpeed = Math.abs(b.v);
+      b.floorTime = state.time;
+      b.v = 0; b.drag = 0; b.pressure = 0;
+      b.onFloor = true; b.phase = 'floor';
+      if (!b.ended) endStrike(b, null);
+      state.dirty = true;
+      return;
+    }
+    if (!b.ended && b.armed && -b.v < 0.10) endStrike(b, R - b.y);
+
+    if (f > 0 && Math.abs(b.v) < 0.005) b.restT += DT; else b.restT = 0;
+    if (!b.ended && isFloating(b)) endStrike(b, R - b.y);
+
+    if (b.ended && strikesPending(state, b)) {
+      b.holdT += DT;
+      if (b.holdT >= state.settings.holdTime) { b.phase = 'lift'; b.restT = 0; }
+    }
+  }
+
+  function buildResult(state) {
+    return {
+      balls: state.balls.map(b => ({
+        id: b.id,
+        strikes: b.strikes.map(s => ({
+          impactSpeed: s.impactSpeed, stopDepth: s.stopDepth,
+          peakDecelerationG: s.peakDecelerationG, peakPressure: s.peakPressure
+        })),
+        floorTime: b.floorTime,
+        floorSpeed: b.floorSpeed,
+        floatFraction: b.onFloor ? null : capVolume(R - b.y) / VTOT
+      }))
+    };
+  }
+
+  function record(state) {
+    const [a, b] = state.balls;
+    state.samples.push({ t: state.time, a: R - a.y, b: R - b.y, ja: a.J, jb: b.J, lift: b.phase === 'lift' });
+    if (state.samples.length > 6000) {
+      state.samples = state.samples.filter((p, i) => i % 2 === 0);
+      state.sampleEvery *= 2;
+    }
+  }
+
+  function step(state) {
+    if (!state.released) return;
+    state.steps++;
+    state.time = state.steps * DT;
+    for (const b of state.balls) stepBall(state, b);
+    const done = state.balls.every(b => b.onFloor || (isFloating(b) && !strikesPending(state, b)));
+    if (done && (state.doneTime === null || state.dirty)) {
+      state.result = buildResult(state);
+      if (state.doneTime === null) state.doneTime = state.time;
+    }
+    state.dirty = false;
+    // A floating ball is still creeping towards equilibrium: keep its measured fraction current.
+    if (state.result && state.steps % 500 === 0) state.balls.forEach((b, i) => {
+      if (!b.onFloor) state.result.balls[i].floatFraction = capVolume(R - b.y) / VTOT;
+    });
+    if ((state.doneTime === null || state.time < state.doneTime + 1) && state.steps % state.sampleEvery === 0) record(state);
+  }
+
+  // Instantaneous values of one ball, for the readout and the inspection API.
+  function probe(state, b) {
+    const fl = state.fluid;
+    const h = R - b.y;
+    const f = capVolume(h) / VTOT;
+    const gamma = Math.abs(b.v) / D;
+    const mu = fl.K * Math.pow(Math.max(gamma, 1e-6), fl.n - 1) * (1 + (fl.jamming ? M * b.J : 0));
+    let st;
+    if (b.onFloor) st = 'floor';
+    else if (b.phase === 'lift') st = 'lifting';
+    else if (f <= 0) st = 'falling';
+    else if (isFloating(b)) st = 'floating';
+    else st = f < 1 ? 'entering' : 'sinking';
+    return {
+      depth: h, velocity: b.v, shearRate: gamma, viscosity: mu, drag: b.drag, jam: b.J,
+      pressure: b.pressure, submergedFraction: f, strike: b.strike, state: st
+    };
+  }
+
+  return { D, R, FLOOR, RHO, M, DT, XPOS, MATERIALS, FLUIDS, fluidOf, create, release, step, probe };
+})();
+</script>
+
+<script>
+"use strict";
+/* Application state: settings, run control, clock. */
+const App = (() => {
+  const settings = {
+    fluid: 'cornstarch', K: 120, n: 1.0, jamming: true, gc: 10, tau: 1.0,
+    material: 'aluminium', dropHeight: 1.5, strikeCount: 3, holdTime: 0.5, gravity: 9.81
+  };
+  const app = { settings, state: Sim.create(settings), countdown: 1, paused: false, speed: 1, camera: 'side', acc: 0, runId: 0 };
+
+  app.reset = () => {
+    app.state = Sim.create(settings);
+    app.countdown = 1;
+    app.acc = 0;
+    app.runId++;
+  };
+
+  // Advances the clock; returns the simulated time that passed.
+  app.advance = real => {
+    if (app.paused) return 0;
+    if (!app.state.released) {
+      app.countdown -= real;
+      if (app.countdown > 0) return 0;
+      Sim.release(app.state);
+      app.acc = 0;
+      return 0;
+    }
+    app.acc += Math.min(real, 0.1) * app.speed;
+    let n = Math.floor(app.acc / Sim.DT);
+    if (n > 6000) { n = 6000; app.acc = 0; } else app.acc -= n * Sim.DT;
+    for (let i = 0; i < n; i++) Sim.step(app.state);
+    return n * Sim.DT;
+  };
+
+  return app;
+})();
+let lastRun = null;
+
+window.fluidState = () => {
+  const st = App.state, fl = st.fluid, s = App.settings;
+  if (st.result) lastRun = st.result;
+  return JSON.parse(JSON.stringify({
+    t: performance.now() / 1000,
+    fluid: {
+      name: fl.name, K: fl.K, n: fl.n, density: Sim.RHO,
+      jamming: fl.jamming ? { criticalShearRate: fl.gc, viscosityRatio: Sim.M, relaxationTime: fl.tau } : null
+    },
+    balls: st.balls.map(b => Object.assign(
+      { id: b.id, mode: b.mode, material: st.settings.material, density: st.density }, Sim.probe(st, b))),
+    lastRun,
+    settings: {
+      fluid: s.fluid, K: s.K, n: s.n, jamming: s.jamming, criticalShearRate: s.gc, relaxationTime: s.tau,
+      material: s.material, dropHeight: s.dropHeight, strikeCount: s.strikeCount, holdTime: s.holdTime,
+      gravity: s.gravity, speed: App.speed, paused: App.paused, camera: App.camera
+    }
+  }));
+};
+</script>
+
+<script>
+"use strict";
+const UI = (() => {
+  const $ = id => document.getElementById(id);
+  const S = App.settings;
+  const sliders = { K: 0, n: 2, gc: 0, tau: 1, dropHeight: 2, strikeCount: 0, holdTime: 1 };
+  const units = { dropHeight: ' m', holdTime: ' s' };
+  const COLORS = { A: '#4cc3ff', B: '#ffb347' };
+
+  function syncControls() {
+    $('s-fluid').value = S.fluid;
+    $('s-material').value = S.material;
+    $('s-gravity').value = String(S.gravity);
+    $('s-jamming').checked = S.jamming;
+    $('custom').disabled = S.fluid !== 'custom';
+    for (const [key, digits] of Object.entries(sliders)) {
+      $('s-' + key).value = S[key];
+      $('o-' + key).textContent = S[key].toFixed(digits) + (units[key] || '');
+    }
+  }
+  const changed = () => { syncControls(); App.reset(); };
+  $('s-fluid').addEventListener('change', e => {
+    S.fluid = e.target.value;
+    const p = Sim.FLUIDS[S.fluid];
+    if (p) Object.assign(S, { K: p.K, n: p.n, jamming: p.jamming, gc: p.gc, tau: p.tau });
+    changed();
+  });
+  $('s-material').addEventListener('change', e => { S.material = e.target.value; changed(); });
+  $('s-gravity').addEventListener('change', e => { S.gravity = Number(e.target.value); changed(); });
+  $('s-jamming').addEventListener('change', e => { S.jamming = e.target.checked; changed(); });
+  for (const key of Object.keys(sliders))
+    $('s-' + key).addEventListener('input', e => { S[key] = Number(e.target.value); changed(); });
+  // Release focus after a choice so that Space keeps controlling playback.
+  for (const el of document.querySelectorAll('#settings select, #settings input'))
+    el.addEventListener('change', () => el.blur());
+
+  const press = () => {
+    $('b-pause').textContent = App.paused ? 'Play' : 'Pause';
+    for (const b of document.querySelectorAll('#speeds button')) b.classList.toggle('on', Number(b.dataset.speed) === App.speed);
+    for (const b of document.querySelectorAll('#cameras button')) b.classList.toggle('on', b.dataset.camera === App.camera);
+  };
+  const run = () => { App.paused = false; App.reset(); press(); };
+  const togglePause = () => { App.paused = !App.paused; press(); };
+  $('b-run').addEventListener('click', run);
+  $('b-pause').addEventListener('click', togglePause);
+  for (const b of document.querySelectorAll('#speeds button'))
+    b.addEventListener('click', () => { App.speed = Number(b.dataset.speed); press(); });
+  for (const b of document.querySelectorAll('#cameras button'))
+    b.addEventListener('click', () => { App.camera = b.dataset.camera; press(); });
+  $('b-panels').addEventListener('click', () => {
+    document.body.classList.toggle(matchMedia('(max-width: 900px)').matches ? 'show-panels' : 'hide-panels');
+    dispatchEvent(new Event('resize'));
+  });
+  for (const b of document.querySelectorAll('button')) b.addEventListener('click', () => b.blur());
+  addEventListener('keydown', e => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const input = /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName);
+    if (e.code === 'Space') {
+      if (input) return;
+      e.preventDefault();
+      if (!e.repeat) togglePause();
+    } else if (e.key.toLowerCase() === 'r' && !e.repeat) run();
+  });
+
+  /* ---------- live readout ---------- */
+  const ROWS = [
+    ['Depth / height (cm)', p => p.depth >= 0 ? (p.depth * 100).toFixed(2) : '↑ ' + (-p.depth * 100).toFixed(1)],
+    ['Vertical speed (m/s)', p => (p.velocity === 0 ? 0 : p.velocity).toFixed(3)],
+    ['Shear rate (1/s)', p => p.shearRate.toFixed(2)],
+    ['Apparent viscosity (Pa·s)', p => p.viscosity >= 1e5 ? p.viscosity.toExponential(2) : p.viscosity.toFixed(0)],
+    ['Drag force (N)', p => p.drag.toFixed(2)],
+    ['Jam state J', p => p.jam.toFixed(3)],
+    ['Contact pressure (kPa)', p => (p.pressure / 1000).toFixed(2)],
+    ['Strike', (p, id) => id === 'B' ? p.strike + ' / ' + App.state.settings.strikeCount : '—'],
+    ['State', p => p.state === 'floor' ? 'on the floor' : p.state]
+  ];
+  $('readout').innerHTML = '<tr><th></th><th class="a">A · placed</th><th class="b">B · dropped</th></tr>' +
+    ROWS.map(r => `<tr><th>${r[0]}</th><td></td><td></td></tr>`).join('');
+  const cells = [...$('readout').rows].slice(1).map(row => [row.cells[1], row.cells[2]]);
+  function updateReadout() {
+    const probes = App.state.balls.map(b => Sim.probe(App.state, b));
+    ROWS.forEach((r, i) => probes.forEach((p, k) => {
+      const text = String(r[1](p, k ? 'B' : 'A'));
+      if (cells[i][k].textContent !== text) cells[i][k].textContent = text;
+    }));
+  }
+
+  /* ---------- chart ---------- */
+  const chart = $('chart'), g = chart.getContext('2d');
+  function drawChart() {
+    const w = chart.clientWidth, h = chart.clientHeight, dpr = Math.min(devicePixelRatio, 2);
+    if (!w || !h) return;
+    if (chart.width !== Math.round(w * dpr) || chart.height !== Math.round(h * dpr)) {
+      chart.width = Math.round(w * dpr); chart.height = Math.round(h * dpr);
+    }
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.clearRect(0, 0, w, h);
+    g.font = '10px system-ui,sans-serif';
+    const st = App.state, [a, b] = st.balls;
+    const points = st.samples.slice();
+    if (st.released && (st.doneTime === null || st.time < st.doneTime + 1))
+      points.push({ t: st.time, a: Sim.R - a.y, b: Sim.R - b.y, ja: a.J, jb: b.J, lift: b.phase === 'lift' });
+    const tMax = Math.max(2, points.length ? points[points.length - 1].t : 0);
+    const L = 40, Rm = 8, top = 14, depthH = (h - 50) * 0.72, jTop = top + depthH + 18, jH = h - jTop - 16;
+    const above = st.settings.dropHeight, surface = top + depthH * 0.4;
+    const X = t => L + (w - L - Rm) * t / tMax;
+    const Y = d => d < 0 ? surface + d / above * (surface - top) : surface + d / 0.4 * (top + depthH - surface);
+    const YJ = j => jTop + jH * (1 - j);
+    const line = (y, color) => { g.strokeStyle = color; g.beginPath(); g.moveTo(L, y); g.lineTo(w - Rm, y); g.stroke(); };
+    g.lineWidth = 1;
+    g.fillStyle = 'rgba(230,220,194,0.07)';
+    g.fillRect(L, surface, w - L - Rm, top + depthH - surface);
+    g.textAlign = 'right'; g.textBaseline = 'middle';
+    for (const [d, label] of [[-above, above.toFixed(2) + ' m'], [-above / 2, (above / 2).toFixed(2) + ' m'], [0, '0'], [0.1, '10 cm'], [0.2, '20'], [0.3, '30'], [0.4, 'floor']]) {
+      line(Y(d), d === 0 || d === 0.4 ? '#8a93a0' : '#343c47');
+      g.fillStyle = '#9aa5b3'; g.fillText(label, L - 4, Y(d));
+    }
+    for (const j of [0, 0.5, 1]) {
+      line(YJ(j), '#343c47');
+      g.fillStyle = '#9aa5b3'; g.fillText(String(j), L - 4, YJ(j));
+    }
+    g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+    g.fillText('depth of lowest point (height above is compressed)', L, 10);
+    g.fillText('jam state J', L, jTop - 6);
+    const step = [0.5, 1, 2, 5, 10, 20, 50, 100, 200, 500].find(s => tMax / s <= 6) || 1000;
+    g.textAlign = 'center';
+    for (let t = 0; t <= tMax + 1e-9; t += step) g.fillText(t + ' s', Math.min(X(t), w - 12), h - 3);
+
+    const trace = (get, map, color, dashLift) => {
+      g.strokeStyle = color; g.lineWidth = 1.6;
+      let i = 1;
+      while (i < points.length) {
+        const lift = dashLift && points[i].lift;
+        g.setLineDash(lift ? [5, 4] : []);
+        g.beginPath();
+        g.moveTo(X(points[i - 1].t), map(get(points[i - 1])));
+        for (; i < points.length && (dashLift && points[i].lift) === lift; i++) g.lineTo(X(points[i].t), map(get(points[i])));
+        g.stroke();
+      }
+      g.setLineDash([]);
+    };
+    trace(p => p.a, Y, COLORS.A, false);
+    trace(p => p.b, Y, COLORS.B, true);
+    trace(p => p.ja, YJ, COLORS.A, false);
+    trace(p => p.jb, YJ, COLORS.B, true);
+  }
+
+  /* ---------- results ---------- */
+  let shown = null;
+  const num = (x, d) => x === null || x === undefined ? '—' : x.toFixed(d);
+  function updateResults() {
+    const st = App.state, r = st.result;
+    const n = st.settings.strikeCount;
+    if (r) lastRun = r;
+    let body = '';
+    const names = ['A · placed', 'B · dropped'];
+    for (let i = 0; i < 2; i++) {
+      const rows = i ? n : 1, res = r && r.balls[i];
+      for (let k = 0; k < rows; k++) {
+        const s = res && res.strikes[k];
+        body += `<tr><th class="${i ? 'b' : 'a'}">${names[i]}${i ? ' · strike ' + (k + 1) : ''}</th>`;
+        if (s) body += `<td>${num(s.impactSpeed, 2)}</td><td>${s.stopDepth === null ? 'none' : (s.stopDepth * 100).toFixed(2)}</td>` +
+          `<td>${num(s.peakDecelerationG, 1)}</td><td>${num(s.peakPressure / 1000, 1)}</td>`;
+        else if (res) body += '<td colspan="4" class="dim">cancelled: ball already on the floor</td>';
+        else body += '<td>—</td><td>—</td><td>—</td><td>—</td>';
+        if (k === 0) {
+          let end = '—';
+          if (res) end = res.floorTime !== null
+            ? `floor at ${res.floorTime.toFixed(2)} s, ${res.floorSpeed.toFixed(3)} m/s`
+            : `floating, ${(res.floatFraction * 100).toFixed(1)} % submerged`;
+          body += `<td rowspan="${rows}">${end}</td>`;
+        }
+        body += '</tr>';
+      }
+    }
+    const html = `<table><tr><th>${r ? 'Results' : 'Results (fill in when the run ends)'}</th><th>Impact speed<br>(m/s)</th>` +
+      `<th>Stop depth<br>(cm)</th><th>Peak decel.<br>(g)</th><th>Peak contact<br>pressure (kPa)</th><th>End of run</th></tr>${body}</table>`;
+    if (html !== shown) $('results').innerHTML = shown = html;
+  }
+
+  let lastSlow = 0;
+  function update(now) {
+    if (now - lastSlow < 80) return;
+    lastSlow = now;
+    updateReadout();
+    drawChart();
+    updateResults();
+    const st = App.state;
+    $('status').textContent = (App.paused ? 'paused · ' : '') + (!st.released
+      ? `release in ${Math.max(0, App.countdown).toFixed(1)} s`
+      : `t = ${st.time.toFixed(st.time < 10 ? 3 : 1)} s${st.doneTime !== null ? ' · run complete' : ''}`);
+  }
+
+  syncControls();
+  press();
+  updateResults();
+  return { update };
+})();
+</script>
+
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const { R, D, FLOOR, XPOS } = Sim;
+const canvas = document.getElementById('view');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 0.95;
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(30, 1, 0.03, 80);
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const smooth = x => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); };
+
+/* Seeded generator, used only for textures. */
+function rng(seed) {
+  return () => {
+    seed = (seed + 0x6D2B79F5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function canvasTexture(w, h, draw, color = true) {
+  const c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  draw(c.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.anisotropy = 8;
+  if (color) t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+function speckle(base, seed, amount, count) {
+  return (g, w, h) => {
+    const r = rng(seed);
+    g.fillStyle = base; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < count; i++) {
+      g.fillStyle = r() < 0.5 ? `rgba(0,0,0,${r() * amount})` : `rgba(255,255,255,${r() * amount})`;
+      const s = 1 + r() * 2.5;
+      g.fillRect(r() * w, r() * h, s, s);
+    }
+  };
+}
+
+/* ---------- environment ---------- */
+const skyMaterial = new THREE.ShaderMaterial({
+  side: THREE.BackSide, depthWrite: false, fog: false,
+  vertexShader: 'varying vec3 p; void main(){ p = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
+  fragmentShader: `varying vec3 p; void main(){
+    float y = normalize(p).y;
+    vec3 c = mix(vec3(0.026,0.033,0.045), vec3(0.006,0.009,0.016), smoothstep(0.0,0.7,y));
+    c = mix(c, vec3(0.008,0.007,0.006), smoothstep(0.0,-0.4,y));
+    gl_FragColor = vec4(c,1.0);
+    #include <colorspace_fragment>
+  }`
+});
+scene.add(new THREE.Mesh(new THREE.SphereGeometry(40, 32, 16), skyMaterial));
+{
+  const env = new THREE.Scene();
+  env.add(new THREE.Mesh(new THREE.BoxGeometry(20, 12, 20),
+    new THREE.MeshBasicMaterial({ color: new THREE.Color(0.22, 0.23, 0.26), side: THREE.BackSide })));
+  const panel = (w, h, x, y, z, r, g, b) => {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h),
+      new THREE.MeshBasicMaterial({ color: new THREE.Color(r, g, b), side: THREE.DoubleSide }));
+    m.position.set(x, y, z);
+    m.lookAt(0, 0, 0);
+    env.add(m);
+  };
+  panel(7, 3, -5, 4.5, 4, 5, 4.7, 4.2);
+  panel(8, 1.2, 0, 5.8, -2, 3, 3.2, 3.5);
+  panel(2, 6, 8, 1.5, 1, 1.6, 2.0, 2.6);
+  panel(2, 4, -8, 1, -3, 1.6, 1.3, 1.0);
+  panel(20, 20, 0, -5.9, 0, 0.14, 0.12, 0.10);
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  scene.environment = pmrem.fromScene(env, 0.03).texture;
+  pmrem.dispose();
+}
+scene.fog = new THREE.Fog(0x262d36, 9, 24);
+
+const sun = new THREE.DirectionalLight(0xfff0dc, 2.4);
+sun.position.set(-1.6, 3.6, 2.4);
+sun.target.position.set(0, 0.4, 0);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left: -2, right: 2, top: 2.4, bottom: -1.6, near: 0.5, far: 9 });
+sun.shadow.bias = -0.0002;
+sun.shadow.normalBias = 0.006;
+scene.add(sun, sun.target, new THREE.HemisphereLight(0xbcd0ee, 0x3a3028, 0.45));
+
+const std = o => new THREE.MeshStandardMaterial(o);
+function mesh(geometry, material, parent = scene, x = 0, y = 0, z = 0, shadow = true) {
+  const m = new THREE.Mesh(geometry, material);
+  m.position.set(x, y, z);
+  m.castShadow = shadow;
+  m.receiveShadow = true;
+  parent.add(m);
+  return m;
+}
+const box = (w, h, d, material, parent, x, y, z) => mesh(new THREE.BoxGeometry(w, h, d), material, parent, x, y, z);
+
+/* lab floor and back wall */
+const tileTexture = canvasTexture(512, 512, (g, w, h) => {
+  speckle('#575b60', 5, 0.12, 9000)(g, w, h);
+  g.strokeStyle = '#33363b'; g.lineWidth = 5; g.strokeRect(0, 0, w, h);
+});
+tileTexture.repeat.set(30, 30);
+const ground = mesh(new THREE.PlaneGeometry(30, 30), std({ map: tileTexture, roughness: 0.75 }), scene, 0, -0.475, 0, false);
+ground.rotation.x = -Math.PI / 2;
+const wallTexture = canvasTexture(512, 512, (g, w, h) => {
+  speckle('#46505c', 9, 0.06, 6000)(g, w, h);
+  g.strokeStyle = '#2f3741'; g.lineWidth = 4; g.strokeRect(0, 0, w, h);
+});
+wallTexture.repeat.set(16, 5);
+mesh(new THREE.PlaneGeometry(16, 5), std({ map: wallTexture, roughness: 0.9 }), scene, 0, 2.0, -2.6, false);
+
+/* ---------- pool (split at z = 0 so the Side view can cut it open) ---------- */
+const poolFront = new THREE.Group(), poolBack = new THREE.Group();
+scene.add(poolBack, poolFront);
+const ceramic = std({
+  roughness: 0.28,
+  map: canvasTexture(512, 256, (g, w, h) => {
+    speckle('#3f7f8c', 11, 0.08, 5000)(g, w, h);
+    g.strokeStyle = '#2a5862'; g.lineWidth = 3;
+    for (let x = 0; x <= w; x += 64) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, h); g.stroke(); }
+    for (let y = 0; y <= h; y += 64) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); }
+  })
+});
+const stone = std({ roughness: 0.55, map: canvasTexture(256, 256, speckle('#b9b4ab', 21, 0.3, 5000)) });
+{
+  const WH = 0.55, WY = -0.47 + WH / 2, T = 0.055;
+  box(2.11, WH, T, ceramic, poolBack, 0, WY, -0.5 - T / 2);
+  box(2.11, WH, T, ceramic, poolFront, 0, WY, 0.5 + T / 2);
+  box(2.15, 0.03, 0.09, stone, poolBack, 0, 0.093, -0.53);
+  box(2.15, 0.03, 0.09, stone, poolFront, 0, 0.093, 0.53);
+  for (const sx of [-1, 1]) {
+    for (const [group, sz] of [[poolBack, -1], [poolFront, 1]]) {
+      box(T, WH, 0.5, ceramic, group, sx * (1 + T / 2), WY, sz * 0.25);
+      box(0.09, 0.03, 0.485, stone, group, sx * 1.03, 0.093, sz * 0.2425);
+    }
+  }
+  for (const [group, sz] of [[poolBack, -1], [poolFront, 1]])
+    box(2, 0.07, 0.5, ceramic, group, 0, FLOOR - 0.035, sz * 0.25);
+}
+/* 10 cm depth marks at the pool ends of the cut face */
+const markMaterial = new THREE.LineBasicMaterial({ color: 0x20242a, transparent: true, opacity: 0.55 });
+const depthMarks = new THREE.Group();
+for (let d = 1; d <= 3; d++) {
+  for (const [a, b] of [[-0.998, -0.93], [0.93, 0.998]]) {
+    depthMarks.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(
+      [new THREE.Vector3(a, -0.1 * d, 0.002), new THREE.Vector3(b, -0.1 * d, 0.002)]), markMaterial));
+  }
+}
+scene.add(depthMarks);
+
+/* ---------- fluid ---------- */
+const NX = 200, NZ = 100, DX = 0.01, VX = NX + 1, VZ = NZ + 1, COUNT = VX * VZ;
+const FLUID_LOOK = {
+  cornstarch: { color: 0xe6dcc2, dry: 0xcdc9bd, rough: 0.16 },
+  syrup:      { color: 0xb9751f, dry: 0x9c7a55, rough: 0.07 },
+  gel:        { color: 0x86bfae, dry: 0x9ab5ad, rough: 0.12 },
+  custom:     { color: 0xbcaed6, dry: 0xbdb7c8, rough: 0.14 }
+};
+const dryColor = { value: new THREE.Color() };
+function fluidMaterial(options) {
+  const m = new THREE.MeshPhysicalMaterial(Object.assign({ roughness: 0.16, clearcoat: 0.55, clearcoatRoughness: 0.08 }, options));
+  m.onBeforeCompile = shader => {
+    shader.uniforms.uDry = dryColor;
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nattribute float aJam; varying float vJam; varying vec3 vPos;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvJam = aJam; vPos = position;');
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', `#include <common>
+        uniform vec3 uDry; varying float vJam; varying vec3 vPos;
+        float grain(vec3 p){ return fract(sin(dot(floor(p*380.0), vec3(12.9898,78.233,37.719))) * 43758.5453); }`)
+      .replace('#include <color_fragment>', `#include <color_fragment>
+        diffuseColor.rgb = mix(diffuseColor.rgb, uDry * (0.78 + 0.36 * grain(vPos)), vJam);`)
+      .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
+        roughnessFactor = mix(roughnessFactor, 1.0, vJam);`)
+      .replace('#include <lights_physical_fragment>', `#include <lights_physical_fragment>
+        material.clearcoat *= 1.0 - vJam;
+        material.specularColor *= 1.0 - 0.85 * vJam;`);
+  };
+  return m;
+}
+const dynamic = (array, size) => new THREE.BufferAttribute(array, size).setUsage(THREE.DynamicDrawUsage);
+const surfaceGeo = new THREE.BufferGeometry();
+const sPos = new Float32Array(COUNT * 3), sNor = new Float32Array(COUNT * 3), sJam = new Float32Array(COUNT);
+for (let j = 0; j < VZ; j++) for (let i = 0; i < VX; i++) {
+  const k = j * VX + i;
+  sPos[3 * k] = -1 + i * DX;
+  sPos[3 * k + 2] = -0.5 + j * DX;
+  sNor[3 * k + 1] = 1;
+}
+{
+  const index = [];
+  for (let j = 0; j < NZ; j++) for (let i = 0; i < NX; i++) {
+    const a = j * VX + i, b = a + 1, c = a + VX, d = c + 1;
+    index.push(a, c, b, b, c, d);
+  }
+  surfaceGeo.setIndex(index);
+}
+surfaceGeo.setAttribute('position', dynamic(sPos, 3));
+surfaceGeo.setAttribute('normal', dynamic(sNor, 3));
+surfaceGeo.setAttribute('aJam', dynamic(sJam, 1));
+const surfaceMaterial = fluidMaterial({ envMapIntensity: 0.75 });
+const surface = mesh(surfaceGeo, surfaceMaterial, scene, 0, 0, 0, false);
+surface.frustumCulled = false;
+
+/* cross-section face of the fluid */
+const CUT_ROWS = 6;
+const cutGeo = new THREE.BufferGeometry();
+const cPos = new Float32Array(VX * CUT_ROWS * 3), cNor = new Float32Array(VX * CUT_ROWS * 3),
+      cJam = new Float32Array(VX * CUT_ROWS), cCol = new Float32Array(VX * CUT_ROWS * 3);
+{
+  const index = [];
+  for (let r = 0; r < CUT_ROWS; r++) for (let i = 0; i < VX; i++) {
+    const k = r * VX + i;
+    cPos[3 * k] = -1 + i * DX;
+    cNor[3 * k + 2] = 1;
+    const shade = 1 - 0.34 * r / (CUT_ROWS - 1);
+    cCol.set([shade, shade, shade], 3 * k);
+    if (r < CUT_ROWS - 1 && i < NX) index.push(k, k + VX, k + 1, k + 1, k + VX, k + VX + 1);
+  }
+  cutGeo.setIndex(index);
+}
+cutGeo.setAttribute('position', dynamic(cPos, 3));
+cutGeo.setAttribute('normal', new THREE.BufferAttribute(cNor, 3));
+cutGeo.setAttribute('color', new THREE.BufferAttribute(cCol, 3));
+cutGeo.setAttribute('aJam', dynamic(cJam, 1));
+const cutMaterial = fluidMaterial({ vertexColors: true, roughness: 0.4, clearcoat: 0.15, envMapIntensity: 0.55 });
+const cutFace = mesh(cutGeo, cutMaterial, scene, 0, 0, 0, false);
+cutFace.frustumCulled = false;
+
+/* Visual-only surface state: ripples (wave equation) and the imprint left by each ball. */
+let wave = new Float32Array(COUNT), wavePrev = new Float32Array(COUNT), waveAcc = 0;
+const dents = [new Float32Array(COUNT), new Float32Array(COUNT)];
+const seenImpact = [0, 0];
+
+function forCells(x0, radius, fn) {
+  const i0 = Math.max(0, Math.floor((x0 - radius + 1) / DX)), i1 = Math.min(NX, Math.ceil((x0 + radius + 1) / DX));
+  const j0 = Math.max(0, Math.floor((0.5 - radius) / DX)), j1 = Math.min(NZ, Math.ceil((0.5 + radius) / DX));
+  for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
+    const rho = Math.hypot(-1 + i * DX - x0, -0.5 + j * DX);
+    if (rho < radius) fn(j * VX + i, rho);
+  }
+}
+
+function waveStep(state) {
+  const damping = Math.exp(-clamp(1 + state.fluid.K / 45, 1, 8) / 120);
+  const next = wavePrev;
+  for (let j = 0; j < VZ; j++) for (let i = 0; i < VX; i++) {
+    const k = j * VX + i, h = wave[k];
+    const lap = (i > 0 ? wave[k - 1] : h) + (i < NX ? wave[k + 1] : h) +
+                (j > 0 ? wave[k - VX] : h) + (j < NZ ? wave[k + VX] : h) - 4 * h;
+    next[k] = (h + (h - wavePrev[k]) * damping + 0.2 * lap) * 0.9985;
+  }
+  wavePrev = wave; wave = next;
+  // Jammed fluid holds its shape: ripples freeze where J is high.
+  for (const b of state.balls) {
+    if (b.J <= 0.001) continue;
+    forCells(XPOS[b.id], 0.2, (k, rho) => {
+      const w = b.J * (1 - smooth((rho - 0.1) / 0.1));
+      wave[k] += (wavePrev[k] - wave[k]) * w;
+    });
+  }
+}
+
+/* splash droplets */
+const MAXD = 320;
+const drops = Array.from({ length: MAXD }, () => ({ on: false, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, s: 1 }));
+const dropMesh = new THREE.InstancedMesh(new THREE.SphereGeometry(0.0065, 8, 6),
+  new THREE.MeshPhysicalMaterial({ roughness: 0.12, clearcoat: 0.5 }), MAXD);
+dropMesh.frustumCulled = false;
+dropMesh.castShadow = true;
+scene.add(dropMesh);
+let dropCursor = 0;
+const dummy = new THREE.Object3D();
+
+function splash(x0, speed, strength, K) {
+  const count = Math.round(Math.min(150, 28 * speed) * strength);
+  const thick = 1 / (1 + K / 300);
+  for (let n = 0; n < count; n++) {
+    const d = drops[dropCursor = (dropCursor + 1) % MAXD];
+    const a = n * 2.39996, u = (n * 0.618034) % 1, v = (n * 0.754877) % 1;
+    const vr = speed * (0.05 + 0.13 * u) * thick;
+    Object.assign(d, {
+      on: true, x: x0 + Math.cos(a) * R * 0.95, y: 0.004, z: Math.sin(a) * R * 0.95,
+      vx: Math.cos(a) * vr, vz: Math.sin(a) * vr,
+      vy: speed * (0.12 + 0.3 * v) * thick * (0.5 + 0.5 * strength), s: 0.45 + 0.9 * ((n * 0.56984) % 1)
+    });
+  }
+}
+
+function updateDrops(dt, gravity, cut) {
+  const steps = Math.ceil(dt / 0.008), h = steps ? dt / steps : 0;
+  drops.forEach((d, n) => {
+    for (let s = 0; s < steps && d.on; s++) {
+      d.vy -= gravity * h;
+      d.x += d.vx * h; d.y += d.vy * h; d.z += d.vz * h;
+      if ((d.y < 0 && d.vy < 0) || Math.abs(d.x) > 0.99 || Math.abs(d.z) > 0.49) d.on = false;
+    }
+    dummy.position.set(d.x, d.y, d.z);
+    dummy.scale.setScalar(d.on && !(cut && d.z > 0.004) ? d.s : 0);
+    dummy.updateMatrix();
+    dropMesh.setMatrixAt(n, dummy.matrix);
+  });
+  dropMesh.instanceMatrix.needsUpdate = true;
+}
+
+function updateFluid(state, simDt, cut) {
+  state.balls.forEach((b, n) => {
+    const x0 = XPOS[b.id], depth = R - b.y, J = b.J;
+    const rec = b.strikes[b.strikes.length - 1];
+    if (rec && rec.impactSpeed !== null && seenImpact[n] !== b.strike) {
+      seenImpact[n] = b.strike;
+      const liquid = 1 - J, speed = rec.impactSpeed;
+      if (liquid > 0.05 && speed > 0.25) {
+        const amp = Math.min(0.022, 0.0045 * speed) * liquid;
+        forCells(x0, 0.13, (k, rho) => {
+          const bump = Math.cos(rho / 0.13 * Math.PI) * (1 - rho / 0.13);
+          wave[k] -= amp * bump; wavePrev[k] -= amp * bump;
+        });
+        if (speed > 0.6) splash(x0, speed, liquid, state.fluid.K);
+      }
+    }
+    if (simDt > 0 && !b.onFloor && depth > 0 && depth < D && Math.abs(b.v) > 0.03 && J < 0.95) {
+      const push = clamp(b.v * simDt * 0.12, -0.003, 0.003) * (1 - J);
+      forCells(x0, 0.09, (k, rho) => { if (rho > R) wave[k] += push * (1 - (rho - R) / 0.04); });
+    }
+    const dent = dents[n];
+    if (simDt > 0) {
+      const decay = Math.exp(-simDt * (9 * (1 - J) * (1 - J) + 0.03));
+      for (let k = 0; k < COUNT; k++) if (dent[k] !== 0) dent[k] = dent[k] * decay < 2e-5 ? 0 : dent[k] * decay;
+    }
+    const strength = b.onFloor || b.phase === 'lift' ? 0 : Math.max(J, clamp(-b.v / 0.5, 0, 1));
+    if (strength > 0 && depth > 0 && depth < D) {
+      forCells(x0, R + 0.04, (k, rho) => {
+        let value = 0;
+        if (rho < R) value = -(b.y - Math.sqrt(R * R - rho * rho)) + 0.0012;
+        else if (depth > R) value = (depth - R) * Math.pow(1 - (rho - R) / 0.04, 2);
+        value *= strength;
+        if (value > dent[k]) dent[k] = value;
+      });
+    }
+  });
+
+  waveAcc += simDt;
+  let steps = 0;
+  while (waveAcc >= 1 / 120 && steps++ < 8) { waveStep(state); waveAcc -= 1 / 120; }
+  if (waveAcc > 1 / 120) waveAcc = 0;
+
+  sJam.fill(0);
+  for (const b of state.balls) {
+    if (b.J <= 0.001) continue;
+    forCells(XPOS[b.id], 0.19, (k, rho) => {
+      const patch = b.J * (1 - smooth((rho - 0.085) / 0.1));
+      if (patch > sJam[k]) sJam[k] = patch;
+    });
+  }
+  for (let k = 0; k < COUNT; k++) sPos[3 * k + 1] = wave[k] - Math.max(dents[0][k], dents[1][k]);
+  for (let j = 0; j < VZ; j++) for (let i = 0; i < VX; i++) {
+    const k = j * VX + i;
+    const nx = -(sPos[3 * (i < NX ? k + 1 : k) + 1] - sPos[3 * (i > 0 ? k - 1 : k) + 1]) / (2 * DX);
+    const nz = -(sPos[3 * (j < NZ ? k + VX : k) + 1] - sPos[3 * (j > 0 ? k - VX : k) + 1]) / (2 * DX);
+    const len = Math.hypot(nx, 1, nz);
+    sNor[3 * k] = nx / len; sNor[3 * k + 1] = 1 / len; sNor[3 * k + 2] = nz / len;
+  }
+  surfaceGeo.attributes.position.needsUpdate = true;
+  surfaceGeo.attributes.normal.needsUpdate = true;
+  surfaceGeo.attributes.aJam.needsUpdate = true;
+  surfaceGeo.setDrawRange(0, (cut ? NZ / 2 : NZ) * NX * 6);
+
+  const row = cut ? NZ / 2 : NZ, z = -0.5 + row * DX;
+  for (let r = 0; r < CUT_ROWS; r++) for (let i = 0; i < VX; i++) {
+    const k = r * VX + i, s = row * VX + i, t = r / (CUT_ROWS - 1);
+    const top = sPos[3 * s + 1];
+    const skin = Math.max(FLOOR, top - 0.012);
+    cPos[3 * k + 1] = r === 0 ? top : skin + (FLOOR - skin) * (r - 1) / (CUT_ROWS - 2);
+    cPos[3 * k + 2] = z - (cut ? 0 : 0.0005);
+    cJam[k] = sJam[s] * Math.max(0, 1 - t * 3);
+  }
+  cutGeo.attributes.position.needsUpdate = true;
+  cutGeo.attributes.aJam.needsUpdate = true;
+}
+
+/* ---------- balls ---------- */
+const brushed = canvasTexture(512, 512, (g, w, h) => {
+  const r = rng(31);
+  g.fillStyle = '#909090'; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 2600; i++) {
+    const v = 70 + Math.floor(r() * 140);
+    g.strokeStyle = `rgba(${v},${v},${v},0.55)`; g.lineWidth = 0.5 + r();
+    const y = r() * h, x = r() * w, len = 60 + r() * 260;
+    g.beginPath(); g.moveTo(x, y); g.lineTo(x + len, y); g.stroke();
+    g.beginPath(); g.moveTo(x - w, y); g.lineTo(x - w + len, y); g.stroke();
+  }
+}, false);
+const grainTexture = canvasTexture(512, 512, (g, w, h) => {
+  const r = rng(47);
+  g.fillStyle = '#a86b34'; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 90; i++) {
+    const y0 = r() * h, amp = 4 + r() * 14, phase = r() * 6.28, turns = 1 + Math.floor(r() * 3);
+    g.strokeStyle = `rgba(${60 + r() * 40},${30 + r() * 20},10,${0.2 + r() * 0.5})`;
+    g.lineWidth = 0.8 + r() * 4;
+    g.beginPath();
+    for (let x = 0; x <= w; x += 8) g.lineTo(x, y0 + amp * Math.sin(phase + x / w * 6.2832 * turns));
+    g.stroke();
+  }
+});
+const BALL_MATERIALS = {
+  aluminium: new THREE.MeshPhysicalMaterial({ color: 0xc9ced4, metalness: 1, roughness: 0.62, roughnessMap: brushed, bumpMap: brushed, bumpScale: 0.25, anisotropy: 0.6 }),
+  steel: new THREE.MeshPhysicalMaterial({ color: 0xd6d9df, metalness: 1, roughness: 0.04, envMapIntensity: 1.25 }),
+  wood: new THREE.MeshPhysicalMaterial({ map: grainTexture, roughness: 0.45, clearcoat: 0.85, clearcoatRoughness: 0.12 })
+};
+const ballGeometry = new THREE.SphereGeometry(R, 64, 48);
+const balls = [0, 1].map(() => mesh(ballGeometry, BALL_MATERIALS.aluminium));
+
+/* ---------- arms ---------- */
+const paint = std({ color: 0xd9822b, roughness: 0.4, metalness: 0.25 });
+const darkMetal = std({ color: 0x59616b, roughness: 0.34, metalness: 0.85 });
+const rubber = std({ color: 0x17181a, roughness: 0.9 });
+function label(text) {
+  const t = canvasTexture(256, 64, (g, w, h) => {
+    g.fillStyle = 'rgba(12,16,22,0.85)'; g.fillRect(2, 4, w - 4, h - 8);
+    g.fillStyle = '#fff'; g.font = '600 30px system-ui,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText(text, w / 2, h / 2 + 1);
+  });
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthTest: false, fog: false }));
+  s.scale.set(0.26, 0.065, 1);
+  s.renderOrder = 5;
+  scene.add(s);
+  return s;
+}
+const PZ = -0.72;
+const arms = ['A', 'B'].map(id => {
+  const side = id === 'A' ? -1 : 1, x = XPOS[id], px = x + side * 0.2;
+  const post = box(0.05, 1, 0.05, darkMetal, scene, px, 0, PZ);
+  box(0.2, 0.025, 0.2, darkMetal, scene, px, -0.462, PZ);
+  const carriage = box(0.095, 0.09, 0.095, paint, scene, px, 0, PZ);
+  const reach = Math.hypot(x - px, PZ);
+  const boom = box(0.032, 0.032, reach, paint, scene, (x + px) / 2, 0, PZ / 2);
+  boom.rotation.y = Math.atan2(x - px, -PZ);
+  const head = new THREE.Group();
+  scene.add(head);
+  const stem = mesh(new THREE.CylinderGeometry(0.011, 0.011, 1, 16), darkMetal);
+  mesh(new THREE.CylinderGeometry(0.026, 0.026, 0.022, 24), paint, head, 0, R + 0.022, 0);
+  const fingers = [0, Math.PI, Math.PI / 2].map(angle => {
+    const root = new THREE.Group(), pivot = new THREE.Group();
+    root.rotation.y = angle;
+    pivot.position.set(0.018, R + 0.018, 0);
+    root.add(pivot);
+    head.add(root);
+    const out = R + 0.011 - 0.018;
+    box(out + 0.008, 0.008, 0.012, darkMetal, pivot, out / 2, 0, 0);
+    box(0.007, R + 0.018, 0.012, darkMetal, pivot, out, -(R + 0.018) / 2, 0);
+    box(0.008, 0.022, 0.018, rubber, pivot, out - 0.0065, -(R + 0.016), 0);
+    return pivot;
+  });
+  return { x, px, post, carriage, boom, head, stem, fingers, label: label(id === 'A' ? 'A · placed' : 'B · dropped'), y: 0 };
+});
+
+function updateArms(state, real) {
+  state.balls.forEach((b, n) => {
+    const arm = arms[n];
+    const since = state.time - (b.releasedAt || 0);
+    const hold = state.settings.holdTime;
+    let y = b.start, open = 1, follow = false;
+    if (!state.released) { open = 0; follow = true; }
+    else if (b.id === 'A') { y = b.start + 0.14 * smooth((state.time - 0.08) / 0.5); open = smooth(since / 0.025); follow = true; }
+    else if (b.phase === 'lift') { y = b.y; open = 0; follow = true; }
+    else if (!b.ended) { open = smooth(since / 0.025); follow = true; }
+    else if (b.phase === 'free' && b.holdT > 0 && b.strike < state.settings.strikeCount) {
+      y = b.start + (b.y - b.start) * smooth(b.holdT / (hold * 0.75));
+      open = 1 - smooth((b.holdT - hold * 0.75) / (hold * 0.2));
+      follow = true;
+    }
+    arm.y = follow ? y : arm.y + (y - arm.y) * Math.min(1, real * 5);
+    const top = Math.max(b.start + 0.2, 0.55);
+    arm.post.scale.y = top + 0.47;
+    arm.post.position.y = (top - 0.47) / 2;
+    // The boom stays clear of the rim; a telescopic stem reaches down to the gripper.
+    const boomY = Math.max(arm.y + R + 0.1, 0.17), hubY = arm.y + R + 0.03;
+    arm.carriage.position.y = arm.boom.position.y = boomY;
+    arm.stem.scale.y = boomY - hubY;
+    arm.stem.position.set(arm.x, (boomY + hubY) / 2, 0);
+    arm.head.position.set(arm.x, arm.y, 0);
+    for (const f of arm.fingers) f.rotation.z = open * 0.75;
+    arm.label.position.set(arm.px, top + 0.07, PZ);
+  });
+}
+
+/* ---------- cameras ---------- */
+const controls = new OrbitControls(camera, canvas);
+controls.enableDamping = true;
+controls.maxPolarAngle = 1.62;
+controls.minDistance = 0.25;
+controls.maxDistance = 8;
+controls.enabled = false;
+let cameraMode = null;
+
+const rectOf = id => {
+  const el = document.getElementById(id);
+  return el && el.getClientRects().length ? el.getBoundingClientRect() : null;
+};
+let free = { x0: 0, fw: innerWidth, fh: innerHeight };
+function measure() {
+  const w = innerWidth, h = innerHeight;
+  const left = rectOf('left'), right = rectOf('right'), bottom = rectOf('bottom');
+  let x0 = left && left.height > 150 ? left.right : 0, x1 = right ? right.left : w, fh = bottom ? bottom.top : h;
+  if (x1 - x0 < 260) { x0 = 0; x1 = w; }
+  if (fh < 220) fh = h;
+  free = { x0, fw: x1 - x0, fh };
+}
+function applyCamera() {
+  const w = innerWidth, h = innerHeight;
+  const { x0, fw, fh } = free;
+  camera.aspect = w / h;
+  const mode = App.camera;
+  if (mode !== cameraMode) {
+    controls.enabled = mode === 'orbit';
+    if (mode === 'orbit') {
+      camera.position.set(1.9, 1.25, 2.6);
+      controls.target.set(0, 0.15, 0);
+    }
+    cameraMode = mode;
+  }
+  camera.fov = mode === 'side' ? 30 : mode === 'close' ? 34 : 38;
+  camera.setViewOffset(w, h, w / 2 - (x0 + fw / 2), h / 2 - fh / 2, w, h);
+  const tan = Math.tan(camera.fov * Math.PI / 360);
+  if (mode === 'side') {
+    const top = Math.max(App.settings.dropHeight + 0.1, 0.65) + 0.2, low = -0.5;
+    const cy = (top + low) / 2;
+    const dist = Math.max((top - low) / (2 * tan) * h / fh, 2.3 / (2 * tan) * h / fw);
+    camera.position.set(0, cy + 0.07 * dist, dist);
+    camera.lookAt(0, cy, 0);
+  } else if (mode === 'close') {
+    const k = Math.max(1, 0.85 * fh / fw) * Math.max(1, h / fh * 0.9);
+    camera.position.set(0.4 + 0.24 * k, 0.33 * k, 0.68 * k);
+    camera.lookAt(0.4, 0, 0);
+  } else controls.update();
+  camera.updateProjectionMatrix();
+}
+
+function resize() { renderer.setSize(innerWidth, innerHeight, false); measure(); }
+addEventListener('resize', resize);
+resize();
+
+let previous = performance.now(), runId = -1, lastMeasure = 0;
+function frame(now) {
+  const real = clamp((now - previous) / 1000, 0, 0.25);
+  previous = now;
+  const simDt = App.advance(real);
+  const state = App.state;
+  if (runId !== App.runId) {
+    runId = App.runId;
+    wave.fill(0); wavePrev.fill(0); waveAcc = 0;
+    dents.forEach(d => d.fill(0));
+    seenImpact.fill(0);
+    drops.forEach(d => d.on = false);
+    const look = FLUID_LOOK[state.settings.fluid];
+    surfaceMaterial.color.set(look.color);
+    surfaceMaterial.roughness = look.rough;
+    cutMaterial.color.set(look.color);
+    dropMesh.material.color.set(look.color);
+    dryColor.value.set(look.dry);
+    balls.forEach(b => b.material = BALL_MATERIALS[state.settings.material]);
+    arms.forEach((a, n) => a.y = state.balls[n].start);
+  }
+  const cut = App.camera === 'side';
+  poolFront.visible = !cut;
+  depthMarks.visible = cut;
+  state.balls.forEach((b, i) => balls[i].position.set(XPOS[b.id], b.y, 0));
+  updateFluid(state, simDt, cut);
+  updateArms(state, real);
+  updateDrops(simDt, state.settings.gravity, cut);
+  UI.update(now);
+  if (now - lastMeasure > 300) { lastMeasure = now; measure(); }
+  applyCamera();
+  renderer.render(scene, camera);
+  requestAnimationFrame(frame);
+}
+// The first release happens 1 s after page load, however long the libraries took.
+App.countdown = Math.max(0.1, 1 - performance.now() / 1000);
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

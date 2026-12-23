@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude Sonnet 5.5</title>
+<style>
+:root{--bg:#f3f1ec;--panel:#fff;--text:#1c1c1e;--muted:#52525a;--line:#b9b6ae;--accent:#0b57d0;--accent-fg:#fff;--sel:#e4edfc;--dis:#e9e7e1;--err:#a8201a;--errbg:#fdeceb;--ok:#14602d;--okbg:#e6f4ea;--info:#3b2f00;--infobg:#fff3c4;--btn:#fff;--btnfg:#1c1c1e;--focus:#d14b00}
+@media (prefers-color-scheme:dark){:root{--bg:#121214;--panel:#1d1d21;--text:#f2f2f4;--muted:#b4b4bd;--line:#5a5a64;--accent:#8ab4f8;--accent-fg:#0b0b0d;--sel:#26324a;--dis:#2a2a2f;--err:#ffb4ab;--errbg:#3b1b1a;--ok:#9ae3b0;--okbg:#17301f;--info:#ffe9a0;--infobg:#3a3216;--btn:#2b2b31;--btnfg:#f2f2f4;--focus:#ffb277}}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--text);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-wrap:anywhere}
+header{padding:16px;background:var(--panel);border-bottom:1px solid var(--line)}
+h1{margin:0;font-size:1.5rem}
+h2{margin:0 0 10px;font-size:1.1rem}
+.wrap{max-width:1200px;margin:0 auto;padding:16px;display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+@media (min-width:960px){.wrap{grid-template-columns:minmax(0,3fr) minmax(0,2fr);align-items:start}}
+section,aside{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:12px}
+aside{margin:0}
+#configurator>section:last-child{margin-bottom:0}
+.cards{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
+.card{position:relative;display:flex;flex-direction:column;gap:4px;border:2px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--panel);cursor:pointer;min-width:0}
+.card.sel{border-color:var(--accent);background:var(--sel)}
+.card.dis{background:var(--dis);border-style:dashed;cursor:not-allowed}
+.card:focus-within{outline:3px solid var(--focus);outline-offset:2px}
+.card input{position:absolute;width:1px;height:1px;opacity:0;margin:0}
+.meta{display:flex;justify-content:space-between;gap:4px;min-height:1.6em;align-items:center}
+.badge{background:var(--accent);color:var(--accent-fg);border-radius:99px;padding:0 8px;font-size:.78rem;font-weight:600}
+.chk{font-weight:700;color:var(--accent)}
+.nm{font-weight:600;display:flex;gap:6px;align-items:center}
+.sw{display:inline-block;width:16px;height:16px;border-radius:50%;border:1px solid var(--text);flex:none}
+.pr{color:var(--muted)}
+.slot{min-height:3.7em}
+.rs{font-size:.82rem;color:var(--muted)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+label.f{display:block;font-weight:600;margin-bottom:4px}
+input[type=text]{font:inherit;padding:8px 10px;border:2px solid var(--line);border-radius:8px;background:var(--panel);color:var(--text);max-width:100%;min-width:0}
+input[type=text]:focus,button:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+input[aria-invalid=true]{border-color:var(--err)}
+button{font:inherit;padding:8px 14px;border:2px solid var(--line);border-radius:8px;background:var(--btn);color:var(--btnfg);cursor:pointer}
+button:disabled{cursor:not-allowed;background:var(--dis);color:var(--muted)}
+button.primary{background:var(--accent);color:var(--accent-fg);border-color:var(--accent);font-weight:700}
+button.primary:disabled{background:var(--dis);color:var(--muted);border-color:var(--line)}
+.msg{margin:6px 0 0;padding:6px 10px;border-radius:8px}
+.m-err{background:var(--errbg);color:var(--err)}
+.m-ok{background:var(--okbg);color:var(--ok)}
+.m-info{background:var(--infobg);color:var(--info)}
+.m-plain{background:var(--panel);color:var(--text)}
+[hidden]{display:none!important}
+#noticeWrap{max-width:1200px;margin:0 auto;padding:0 16px}
+#noticeWrap .msg{margin-top:12px}
+.qv{font-size:1.3rem;font-weight:700;min-width:2ch;text-align:center}
+ul{list-style:none;margin:0;padding:0}
+.lines li{display:flex;justify-content:space-between;gap:12px;padding:3px 0;border-bottom:1px solid var(--dis)}
+.lines li[data-testid=summary-line-total]{font-weight:700}
+.lines [data-role=value]{text-align:right}
+.saved li{border:1px solid var(--line);border-radius:8px;padding:8px;margin-top:8px;display:grid;gap:2px}
+.saved li.empty{border:none;padding:0}
+svg{width:100%;height:auto;display:block;color:var(--text)}
+.sub{margin-top:12px}
+.conf{max-width:700px;margin:16px auto;padding:20px}
+.conf h2:focus{outline:3px solid var(--focus)}
+</style>
+</head>
+<body>
+<header data-testid="app-header"><h1>Claude Sonnet 5.5</h1></header>
+<div id="noticeWrap" role="status"><div class="msg m-info" data-testid="notice" id="notice" hidden></div></div>
+<main class="wrap" id="main">
+<div data-testid="configurator" id="configurator">
+<section data-testid="section-rider"><h2>1. Rider</h2>
+<label class="f" for="height">Your height (cm)</label>
+<input type="text" inputmode="numeric" id="height" data-testid="height-input" autocomplete="off">
+<div class="msg m-err" id="heightError" data-testid="height-error" hidden>Enter a height between 150 and 200 cm.</div>
+<div class="msg m-ok" id="heightRec" data-testid="height-recommendation" hidden></div>
+</section>
+<section data-testid="section-frame"><h2>2. Frame</h2><div class="cards" id="g-frame"></div>
+<div class="msg m-info" id="frameWarn" data-testid="frame-warning" hidden></div></section>
+<section data-testid="section-wheels"><h2>3. Wheels</h2><div class="cards" id="g-wheels"></div></section>
+<section data-testid="section-drivetrain"><h2>4. Drivetrain</h2><div class="cards" id="g-drive"></div></section>
+<section data-testid="section-color"><h2>5. Color</h2><div class="cards" id="g-color"></div></section>
+<section data-testid="section-accessories"><h2>6. Accessories</h2><div class="cards" id="g-acc"></div></section>
+<section data-testid="section-quantity"><h2>7. Quantity</h2>
+<div class="row"><button type="button" id="qd" data-testid="qty-decrease" aria-label="Decrease quantity">−</button>
+<span class="qv" id="qv" data-testid="qty-value">1</span>
+<button type="button" id="qi" data-testid="qty-increase" aria-label="Increase quantity">+</button></div></section>
+</div>
+<aside data-testid="summary" id="summary">
+<svg id="preview" data-testid="bike-preview" viewBox="0 0 400 250" role="img" aria-label="Bike preview"></svg>
+<div class="row sub"><button type="button" id="undo" data-testid="undo-button">Undo</button><button type="button" id="redo" data-testid="redo-button">Redo</button></div>
+<ul class="lines sub" id="lines"></ul>
+<div class="sub"><label class="f" for="promo">Promo code</label>
+<div class="row"><input type="text" id="promo" data-testid="promo-input" autocomplete="off"><button type="button" id="papply" data-testid="promo-apply">Apply</button></div>
+<div class="msg m-err" id="perr" data-testid="promo-error" hidden>This code is not valid.</div>
+<div class="row"><div class="msg m-plain" id="pstat" data-testid="promo-status" hidden></div><button type="button" id="prem" data-testid="promo-remove" hidden>Remove code</button></div></div>
+<div class="sub"><button type="button" id="save" data-testid="save-button">Save this bike</button>
+<div class="msg m-ok" id="sstat" data-testid="save-status" hidden></div>
+<div class="msg m-info" id="shint" data-testid="save-hint" hidden></div>
+<ul class="saved" id="saved" data-testid="saved-list"></ul></div>
+<div class="sub"><button type="button" class="primary" id="order" data-testid="order-button">Order 1 bike</button>
+<div class="msg m-info" id="ohint" data-testid="order-hint" hidden>Enter your height to continue.</div></div>
+</aside>
+</main>
+<section class="conf" data-testid="confirmation" id="confirmation" hidden>
+<h2 tabindex="-1" id="ctitle" data-testid="confirmation-title">Order confirmed</h2>
+<p>Reference: <span data-testid="confirmation-reference" id="cref"></span></p>
+<p>Total: <span data-testid="confirmation-total" id="ctotal"></span></p>
+<p>Estimated delivery: <span data-testid="confirmation-delivery" id="cdel"></span></p>
+<button type="button" class="primary" data-testid="confirmation-new" id="cnew">Configure another bike</button>
+</section>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+var CAT={
+frame:[{id:'S',name:'Frame S',p:119000,lo:150},{id:'M',name:'Frame M',p:119000,lo:165},{id:'L',name:'Frame L',p:124000,lo:175},{id:'XL',name:'Frame XL',p:129000,lo:185}],
+wheels:[{id:'275',name:'27.5" wheels',p:0},{id:'29',name:'29" wheels',p:12000}],
+drive:[{id:'essential',name:'Essential 1×10',p:0,lead:5},{id:'sport',name:'Sport 1×12',p:24000,lead:7},{id:'pro',name:'Pro Electronic 2×12',p:69000,lead:12}],
+color:[{id:'graphite',name:'Graphite',p:0,hex:'#3A3A3C'},{id:'sand',name:'Sand',p:0,hex:'#D8C7A6'},{id:'red',name:'Racing Red',p:6000,hex:'#C8102E'},{id:'glacier',name:'Glacier',p:0,hex:'#A9D6E5'}],
+acc:[{id:'mudguards',name:'Mudguards',p:4500},{id:'rack',name:'Rear rack',p:6900},{id:'lights',name:'Lights',p:3990},{id:'kickstand',name:'Kickstand',p:2450}]
+};
+var TID={frame:'frame',wheels:'wheels',drive:'drivetrain',color:'color',acc:'accessory'};
+var MSG={6:'29" wheels were replaced by 27.5" wheels: not available with frame S.',7:'Pro Electronic 2×12 was replaced by Sport 1×12: not available with frame S.',8:'Glacier was replaced by Graphite: available with frames M and L only.',9:'29" wheels were selected: required by Pro Electronic 2×12.',10:'Pro Electronic 2×12 was replaced by Sport 1×12: it requires 29" wheels.',11:'Mudguards were added: required by the rear rack.',12:'Kickstand was removed: not compatible with the rear rack.',13:'Rear rack was removed: it requires mudguards.',14:'Rear rack was removed: not compatible with the kickstand.'};
+var CODES=['SPRING10','WELCOME50','FREESHIP'];
+var CLOSED=['2026-12-24','2026-12-25','2026-12-31','2027-01-01'];
+function find(g,id){for(var i=0;i<CAT[g].length;i++)if(CAT[g][i].id===id)return CAT[g][i];return null}
+function newCfg(){return{frame:null,wheels:'275',drive:'essential',color:'graphite',acc:[],qty:1}}
+function copy(c){return{frame:c.frame,wheels:c.wheels,drive:c.drive,color:c.color,acc:c.acc.slice(),qty:c.qty}}
+function sortAcc(a){return CAT.acc.map(function(x){return x.id}).filter(function(i){return a.indexOf(i)>=0})}
+var S={height:'',cfg:newCfg(),auto:true,undo:[],redo:[],promo:null,perr:false,notice:'',sstat:'',saved:[],orders:0,confirmed:false,prev:null,lastKey:'',savedKey:null};
+var cards={};
+
+function amt(c){var e=Math.floor(c/100),r=c%100;return '€'+String(e).replace(/\B(?=(\d{3})+(?!\d))/g,',')+'.'+(r<10?'0':'')+r}
+function signed(c){return c===0?'Included':'+'+amt(c)}
+function disc(c){return '−'+amt(c)}
+var WD=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+var MO=['January','February','March','April','May','June','July','August','September','October','November','December'];
+function pad(n,w){var s=String(n);while(s.length<w)s='0'+s;return s}
+function iso(d){return d.getFullYear()+'-'+pad(d.getMonth()+1,2)+'-'+pad(d.getDate(),2)}
+function fmtDate(d){return WD[d.getDay()]+', '+d.getDate()+' '+MO[d.getMonth()]+' '+d.getFullYear()}
+function esc(s){return s.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;')}
+
+function hinfo(){var t=S.height.trim();var v=null;if(/^[0-9]+$/.test(t)){var n=parseInt(t,10);if(n>=150&&n<=200)v=n}return{t:t,valid:v!==null,v:v}}
+function recFrame(h){var r='S';CAT.frame.forEach(function(f){if(h>=f.lo)r=f.id});return r}
+function unavailable(g,id,frame){
+ if(!frame)return null;
+ if(g==='wheels'&&id==='29'&&frame==='S')return 'Not available with frame S';
+ if(g==='drive'&&id==='pro'&&frame==='S')return 'Not available with frame S';
+ if(g==='color'&&id==='glacier'&&(frame==='S'||frame==='XL'))return 'Available with frames M and L only';
+ return null}
+function setFrame(c,f,msgs){
+ var prev=c.frame;c.frame=f;
+ if(f&&f!==prev){
+  if(f==='S'){if(c.wheels==='29'){c.wheels='275';msgs.push(6)}if(c.drive==='pro'){c.drive='sport';msgs.push(7)}}
+  if((f==='S'||f==='XL')&&c.color==='glacier'){c.color='graphite';msgs.push(8)}
+ }}
+function userApply(c,g,id,msgs){
+ if(g==='frame')setFrame(c,id,msgs);
+ else if(g==='wheels'){c.wheels=id;if(id==='275'&&c.drive==='pro'){c.drive='sport';msgs.push(10)}}
+ else if(g==='drive'){c.drive=id;if(id==='pro'&&c.wheels==='275'){c.wheels='29';msgs.push(9)}}
+ else if(g==='color')c.color=id;
+ else if(g==='acc'){
+  var has=c.acc.indexOf(id)>=0;
+  if(has){c.acc=c.acc.filter(function(x){return x!==id});
+   if(id==='mudguards'&&c.acc.indexOf('rack')>=0){c.acc=c.acc.filter(function(x){return x!=='rack'});msgs.push(13)}}
+  else{c.acc.push(id);
+   if(id==='rack'){if(c.acc.indexOf('mudguards')<0){c.acc.push('mudguards');msgs.push(11)}if(c.acc.indexOf('kickstand')>=0){c.acc=c.acc.filter(function(x){return x!=='kickstand'});msgs.push(12)}}
+   if(id==='kickstand'&&c.acc.indexOf('rack')>=0){c.acc=c.acc.filter(function(x){return x!=='rack'});msgs.push(14)}}
+  c.acc=sortAcc(c.acc)}
+ else if(g==='qty')c.qty=Math.max(1,Math.min(5,c.qty+id));
+}
+function hasPack(c){return c.acc.indexOf('mudguards')>=0&&c.acc.indexOf('rack')>=0&&c.acc.indexOf('lights')>=0}
+function colorSur(c){return c.color==='red'&&c.drive!=='pro'?6000:0}
+function unit(c){
+ if(!c.frame)return null;
+ var u=find('frame',c.frame).p+find('wheels',c.wheels).p+find('drive',c.drive).p+colorSur(c);
+ c.acc.forEach(function(a){u+=find('acc',a).p});
+ if(hasPack(c))u-=3000;return u}
+function rnd(n,d){return Math.floor((n*2+d)/(2*d))}
+function codeActive(code,c,after){
+ if(code==='SPRING10')return !!c.frame&&after>=150000;
+ if(code==='WELCOME50')return c.qty<=2;
+ return code==='FREESHIP'}
+function calc(c,code){
+ var r={frame:!!c.frame,pack:hasPack(c)&&!!c.frame};
+ if(!c.frame)return r;
+ r.unit=unit(c);r.sub=r.unit*c.qty;
+ r.qd=c.qty>=3?rnd(r.sub*5,100):0;r.after=r.sub-r.qd;
+ r.active=codeActive(code,c,r.after);
+ r.pd=0;if(code==='SPRING10'&&r.active)r.pd=rnd(r.after*10,100);else if(code==='WELCOME50'&&r.active)r.pd=5000;
+ r.merch=r.after-r.pd;
+ r.ship=(code==='FREESHIP'||r.merch>=200000)?0:4900;
+ r.total=r.merch+r.ship;r.vat=rnd(r.total*20,120);return r}
+function delivery(c){
+ var now=new Date();
+ var lead=find('drive',c.drive).lead+(c.color==='red'?3:0)+(c.qty>=3?2:0)+(now.getHours()>=14?1:0);
+ var d=new Date(now.getFullYear(),now.getMonth(),now.getDate()),n=0;
+ while(n<lead){d=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1);
+  var w=d.getDay();if(w!==0&&w!==6&&CLOSED.indexOf(iso(d))<0)n++}
+ return fmtDate(d)}
+
+function buildCards(){
+ [['frame','g-frame'],['wheels','g-wheels'],['drive','g-drive'],['color','g-color'],['acc','g-acc']].forEach(function(p){
+  var g=p[0],host=$(p[1]);
+  CAT[g].forEach(function(o){
+   var lab=document.createElement('label');lab.className='card';lab.setAttribute('data-testid','card-'+TID[g]+'-'+o.id);
+   var inp=document.createElement('input');inp.type=g==='acc'?'checkbox':'radio';if(g!=='acc')inp.name='grp-'+g;inp.value=o.id;inp.setAttribute('aria-label',o.name);
+   lab.appendChild(inp);
+   var meta=document.createElement('div');meta.className='meta';
+   var chk=document.createElement('span');chk.className='chk';chk.setAttribute('data-role','check');chk.textContent='✓';chk.setAttribute('aria-hidden','true');meta.appendChild(chk);
+   var badge=null;
+   if(g==='frame'){badge=document.createElement('span');badge.className='badge';badge.setAttribute('data-role','badge');badge.textContent='Recommended';meta.appendChild(badge)}
+   lab.appendChild(meta);
+   var nm=document.createElement('div');nm.className='nm';
+   if(g==='color'){var sw=document.createElement('span');sw.className='sw';sw.setAttribute('data-role','swatch');sw.style.background=o.hex;nm.appendChild(sw)}
+   var nt=document.createElement('span');nt.setAttribute('data-role','name');nt.textContent=o.name;nm.appendChild(nt);lab.appendChild(nm);
+   var pr=document.createElement('div');pr.className='pr';pr.setAttribute('data-role','price');lab.appendChild(pr);
+   var slot=document.createElement('div');slot.className='slot';
+   var rs=document.createElement('span');rs.className='rs';rs.setAttribute('data-role','reason');slot.appendChild(rs);lab.appendChild(slot);
+   host.appendChild(lab);
+   cards[g+':'+o.id]={lab:lab,inp:inp,chk:chk,badge:badge,pr:pr,rs:rs};
+   inp.addEventListener('click',function(){userAction(g,o.id)});
+  })})}
+
+function snap(){var c=copy(S.cfg);c.auto=S.auto;return c}
+function key(c){return JSON.stringify([c.frame,c.wheels,c.drive,c.color,c.acc,c.qty])}
+function push(list,s){list.push(s);while(list.length>20)list.shift()}
+function joinMsgs(m){return m.map(function(x){return MSG[x]}).join(' ')}
+function userAction(g,id){
+ if(S.confirmed)return render();
+ var c=copy(S.cfg),msgs=[],auto=S.auto;
+ userApply(c,g,id,msgs);if(g==='frame')auto=false;
+ var cfgChanged=key(c)!==key(S.cfg),stChanged=cfgChanged||auto!==S.auto;
+ if(stChanged){push(S.undo,snap());S.redo=[];S.cfg=c;S.auto=auto}
+ if(cfgChanged)S.notice=joinMsgs(msgs);
+ render()}
+function restore(s){S.cfg={frame:s.frame,wheels:s.wheels,drive:s.drive,color:s.color,acc:s.acc.slice(),qty:s.qty};S.auto=s.auto;S.notice=''}
+function doUndo(){if(S.confirmed||!S.undo.length)return;push(S.redo,snap());restore(S.undo.pop());render()}
+function doRedo(){if(S.confirmed||!S.redo.length)return;push(S.undo,snap());restore(S.redo.pop());render()}
+function onHeight(){
+ S.height=$('height').value;S.notice='';
+ var h=hinfo();
+ if(h.valid){
+  if(S.prev!==h.v&&S.auto){
+   var c=copy(S.cfg),msgs=[];setFrame(c,recFrame(h.v),msgs);
+   if(c.frame!==S.cfg.frame){S.cfg=c;S.notice=joinMsgs(msgs)}}
+  S.prev=h.v}
+ else S.prev=null;
+ render()}
+function applyPromo(){
+ var t=$('promo').value.trim();if(!t)return;
+ var u=t.toUpperCase();
+ if(CODES.indexOf(u)<0){S.perr=true}
+ else{S.promo=u;S.perr=false;$('promo').value=''}
+ render()}
+function sameBike(a,b){return a.frame===b.frame&&a.wheels===b.wheels&&a.drive===b.drive&&a.color===b.color&&a.qty===b.qty&&a.acc.join()===b.acc.join()}
+function doSave(){
+ if(!S.cfg.frame||S.saved.length>=3)return;
+ for(var i=0;i<S.saved.length;i++)if(sameBike(S.saved[i],S.cfg)){S.sstat='This bike is already saved as bike '+(i+1)+'.';render();return}
+ S.saved.push(copy(S.cfg));persist();S.sstat='Bike '+S.saved.length+' saved.';render()}
+function persist(){try{localStorage.setItem('atelier.saved',JSON.stringify(S.saved))}catch(e){}}
+function loadSaved(){
+ try{
+  var raw=localStorage.getItem('atelier.saved');if(raw===null)return[];
+  var a=JSON.parse(raw);if(!Array.isArray(a)||a.length>3)return[];
+  var out=[];
+  for(var i=0;i<a.length;i++){var b=a[i];
+   if(!b||typeof b!=='object'||!find('frame',b.frame)||!find('wheels',b.wheels)||!find('drive',b.drive)||!find('color',b.color))return[];
+   if(typeof b.qty!=='number'||b.qty%1!==0||b.qty<1||b.qty>5||!Array.isArray(b.acc))return[];
+   for(var j=0;j<b.acc.length;j++)if(!find('acc',b.acc[j]))return[];
+   out.push({frame:b.frame,wheels:b.wheels,drive:b.drive,color:b.color,acc:sortAcc(b.acc),qty:b.qty})}
+  return out}catch(e){return[]}}
+function openSaved(n){
+ if(S.confirmed)return;var b=S.saved[n];if(!b)return;
+ push(S.undo,snap());S.redo=[];S.cfg=copy(b);S.auto=false;S.notice='';S.sstat='';render()}
+function delSaved(n){S.saved.splice(n,1);persist();S.sstat='';render()}
+function doOrder(){
+ var h=hinfo();if(!h.valid||!S.cfg.frame)return;
+ var r=calc(S.cfg,S.promo);S.orders++;
+ var d=new Date();
+ $('cref').textContent='BK-'+d.getFullYear()+pad(d.getMonth()+1,2)+pad(d.getDate(),2)+'-'+pad(S.orders,3);
+ $('ctotal').textContent=amt(r.total);$('cdel').textContent=delivery(S.cfg);
+ S.confirmed=true;S.notice='';render();$('ctitle').focus()}
+function newConfig(){
+ S.height='';$('height').value='';S.cfg=newCfg();S.auto=true;S.undo=[];S.redo=[];S.promo=null;S.perr=false;$('promo').value='';
+ S.notice='';S.sstat='';S.prev=null;S.confirmed=false;S.lastKey=key(S.cfg);render();$('height').focus()}
+
+function preview(c){
+ var col=find('color',c.color).hex,r=c.wheels==='29'?76:70,cy=165,rx=95,fx=305;
+ var h='<g fill="none" stroke-linecap="round" stroke-linejoin="round">';
+ [rx,fx].forEach(function(x){h+='<circle data-part="wheel" cx="'+x+'" cy="'+cy+'" r="'+r+'" stroke="currentColor" stroke-width="5"/><circle cx="'+x+'" cy="'+cy+'" r="5" fill="currentColor" stroke="none"/>'});
+ var f='data-part="frame" stroke="'+col+'" stroke-width="7" fill="none"';
+ h+='<path '+f+' d="M95 165 L175 165 L150 92 Z"/>';
+ h+='<path '+f+' d="M150 92 L272 92 L175 165"/>';
+ h+='<path '+f+' d="M272 92 L305 165"/>';
+ h+='<path stroke="currentColor" stroke-width="5" d="M140 84 L162 84 M272 92 L268 70 L292 66"/>';
+ if(c.acc.indexOf('mudguards')>=0)[rx,fx].forEach(function(x){h+='<path data-part="mudguard" stroke="#6b7280" stroke-width="4" d="M'+(x-r-7)+' '+cy+' A'+(r+7)+' '+(r+7)+' 0 0 1 '+(x+r+7)+' '+cy+'"/>'});
+ if(c.acc.indexOf('rack')>=0)h+='<path data-part="rack" stroke="#6b7280" stroke-width="5" d="M50 100 L130 100 L98 165"/>';
+ if(c.acc.indexOf('lights')>=0)h+='<circle data-part="light" cx="296" cy="74" r="7" fill="#f5c400" stroke="currentColor" stroke-width="2"/>';
+ if(c.acc.indexOf('kickstand')>=0)h+='<path data-part="kickstand" stroke="#6b7280" stroke-width="5" d="M170 168 L150 232"/>';
+ h+='</g>';
+ $('preview').innerHTML=h}
+
+function show(el,on){el.hidden=!on}
+function render(){
+ var c=S.cfg,h=hinfo(),k=key(c);
+ if(k!==S.lastKey){S.sstat='';S.lastKey=k}
+ $('main').hidden=S.confirmed;$('confirmation').hidden=!S.confirmed;
+ $('configurator').hidden=S.confirmed;$('summary').hidden=S.confirmed;
+ var notice=$('notice');notice.textContent=S.confirmed?'':S.notice;show(notice,!S.confirmed&&!!S.notice);
+ if(S.confirmed)return;
+ var err=h.t!==''&&!h.valid;show($('heightError'),err);
+ var hi=$('height');if(err){hi.setAttribute('aria-invalid','true');hi.setAttribute('aria-describedby','heightError')}else{hi.removeAttribute('aria-invalid');hi.removeAttribute('aria-describedby')}
+ var rec=h.valid?recFrame(h.v):null;
+ var hr=$('heightRec');show(hr,h.valid);hr.textContent=h.valid?'Recommended frame: '+rec:'';
+ var fw=$('frameWarn'),warn=false;
+ if(h.valid&&c.frame){var order=['S','M','L','XL'],a=order.indexOf(c.frame),b=order.indexOf(rec),gap=Math.abs(a-b);
+  if(gap>=2){warn=true;fw.textContent='Frame '+c.frame+' is '+gap+' sizes '+(a>b?'larger':'smaller')+' than recommended.'}}
+ show(fw,warn);
+ ['frame','wheels','drive','color','acc'].forEach(function(g){
+  CAT[g].forEach(function(o){
+   var e=cards[g+':'+o.id],sel=g==='acc'?c.acc.indexOf(o.id)>=0:c[g]===o.id;
+   var un=g==='acc'||g==='frame'?null:unavailable(g,o.id,c.frame);
+   e.inp.checked=sel;e.inp.disabled=!!un;
+   e.lab.className='card'+(sel?' sel':'')+(un?' dis':'');
+   show(e.chk,sel);show(e.rs,!!un);e.rs.textContent=un||'';
+   if(e.badge)show(e.badge,h.valid&&rec===o.id);
+   var p;
+   if(g==='frame')p=amt(o.p);
+   else if(g==='color'&&o.id==='red'&&c.drive==='pro')p='Included with Pro';
+   else p=signed(o.p);
+   e.pr.textContent=p;
+  })});
+ $('qv').textContent=c.qty;$('qd').disabled=c.qty<=1;$('qi').disabled=c.qty>=5;
+ preview(c);
+ $('undo').disabled=!S.undo.length;$('redo').disabled=!S.redo.length;
+ var r=calc(c,S.promo),L=[];
+ function line(k,l,v){L.push('<li data-testid="summary-line-'+k+'"><span data-role="label">'+esc(l)+'</span><span data-role="value">'+v+'</span></li>')}
+ var D='—';
+ line('frame',c.frame?'Frame '+c.frame:'Frame',c.frame?amt(find('frame',c.frame).p):D);
+ line('wheels',find('wheels',c.wheels).name,signed(find('wheels',c.wheels).p));
+ line('drivetrain',find('drive',c.drive).name,signed(find('drive',c.drive).p));
+ line('color',find('color',c.color).name,signed(colorSur(c)));
+ c.acc.forEach(function(a){line('accessory-'+a,find('acc',a).name,signed(find('acc',a).p))});
+ if(r.pack)line('pack','Commuter pack',disc(3000));
+ line('unit','Unit price',r.frame?amt(r.unit):D);
+ line('quantity','Quantity','× '+c.qty);
+ line('subtotal','Subtotal',r.frame?amt(r.sub):D);
+ if(r.frame&&c.qty>=3)line('qty-discount','Quantity discount (5%)',disc(r.qd));
+ if(r.frame&&r.pd>0)line('promo','Code '+S.promo,disc(r.pd));
+ line('shipping','Shipping',r.frame?(r.ship===0?'Free':amt(r.ship)):D);
+ line('total','Total',r.frame?amt(r.total):D);
+ line('vat','Including VAT (20%)',r.frame?amt(r.vat):D);
+ line('delivery','Estimated delivery',delivery(c));
+ $('lines').innerHTML=L.join('');
+ $('papply').disabled=$('promo').value.trim()==='';
+ var pi=$('promo');show($('perr'),S.perr);
+ if(S.perr){pi.setAttribute('aria-invalid','true');pi.setAttribute('aria-describedby','perr')}else{pi.removeAttribute('aria-invalid');pi.removeAttribute('aria-describedby')}
+ var ps=$('pstat');
+ if(S.promo){
+  var active=r.frame?r.active:codeActive(S.promo,c,0);
+  ps.textContent=active?'Code '+S.promo+' applied.':S.promo==='SPRING10'?'SPRING10 requires €1,500.00 or more after the quantity discount.':'WELCOME50 cannot be combined with the quantity discount.';
+  show(ps,true);show($('prem'),true)}
+ else{show(ps,false);show($('prem'),false)}
+ var sb=$('save'),sh=$('shint');
+ if(!c.frame){sb.disabled=true;sh.textContent='Choose a frame to save this bike.';show(sh,true)}
+ else if(S.saved.length>=3){sb.disabled=true;sh.textContent='You can keep 3 bikes. Delete one to save this bike.';show(sh,true)}
+ else{sb.disabled=false;show(sh,false)}
+ var ss=$('sstat');ss.textContent=S.sstat;show(ss,!!S.sstat);
+ var sk=JSON.stringify(S.saved);
+ if(sk!==S.savedKey){S.savedKey=sk;renderSaved()}
+ $('order').textContent=c.qty===1?'Order 1 bike':'Order '+c.qty+' bikes';
+ $('order').disabled=!(h.valid&&c.frame);show($('ohint'),!h.valid)}
+function renderSaved(){
+ var H=['<li class="empty" data-testid="saved-empty"'+(S.saved.length?' hidden':'')+'>No saved bikes.</li>'];
+ S.saved.forEach(function(b,i){var n=i+1,u=unit(b)*b.qty;
+  var desc=[find('frame',b.frame),find('wheels',b.wheels),find('drive',b.drive),find('color',b.color)].map(function(o){return o.name}).join(' · ');
+  H.push('<li data-testid="saved-item-'+n+'"><strong data-role="title">Bike '+n+'</strong><span data-role="description">'+esc(desc)+'</span><span data-role="accessories">'+(b.acc.length?b.acc.map(function(a){return find('acc',a).name}).join(', '):'No accessories')+'</span><span data-role="quantity">× '+b.qty+'</span><span data-role="price">'+amt(u)+'</span><span class="row"><button type="button" data-role="open" data-i="'+i+'" aria-label="Open bike '+n+'">Open</button><button type="button" data-role="delete" data-i="'+i+'" aria-label="Delete bike '+n+'">Delete</button></span></li>')});
+ $('saved').innerHTML=H.join('')}
+
+buildCards();
+$('height').addEventListener('input',onHeight);
+$('qd').addEventListener('click',function(){userAction('qty',-1)});
+$('qi').addEventListener('click',function(){userAction('qty',1)});
+$('undo').addEventListener('click',doUndo);
+$('redo').addEventListener('click',doRedo);
+$('promo').addEventListener('input',function(){S.perr=false;render()});
+$('promo').addEventListener('keydown',function(e){if(e.key==='Enter'&&!$('papply').disabled){e.preventDefault();applyPromo()}});
+$('papply').addEventListener('click',applyPromo);
+$('prem').addEventListener('click',function(){S.promo=null;render()});
+$('save').addEventListener('click',doSave);
+$('order').addEventListener('click',doOrder);
+$('cnew').addEventListener('click',newConfig);
+$('saved').addEventListener('click',function(e){
+ var b=e.target.closest&&e.target.closest('button[data-role]');if(!b)return;
+ var i=parseInt(b.getAttribute('data-i'),10);
+ if(b.getAttribute('data-role')==='open')openSaved(i);else delSaved(i)});
+document.addEventListener('keydown',function(e){
+ var t=e.target;if(t===$('height')||t===$('promo'))return;
+ if(!(e.ctrlKey||e.metaKey)||e.altKey)return;
+ var k=e.key.toLowerCase();
+ if(k==='z'&&!e.shiftKey){e.preventDefault();doUndo()}
+ else if(k==='y'||(k==='z'&&e.shiftKey)){e.preventDefault();doRedo()}});
+S.saved=loadSaved();
+$('height').value='';$('promo').value='';
+S.lastKey=key(S.cfg);
+render();
+})();
+</script>
+</body>
+</html>

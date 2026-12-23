@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bike Configurator v2 — 05-fr-options</title>
+<style>
+:root { --fond: #fbfbfa; --texte: #1d1d1b; --doux: #6b6b66; --bord: #deded8; --accent: #2f5bd3; --code: #f0f0ec; }
+@media (prefers-color-scheme: dark) {
+  :root { --fond: #151515; --texte: #e8e8e4; --doux: #9a9a94; --bord: #34342f; --accent: #8aa8ff; --code: #22221f; }
+}
+body { margin: 0; background: var(--fond); color: var(--texte); font: 16px/1.55 system-ui, sans-serif; }
+main { max-width: 900px; margin: 0 auto; padding: 24px 16px 64px; }
+nav { font-size: 14px; color: var(--doux); border-bottom: 1px solid var(--bord); padding-bottom: 12px; margin-bottom: 24px; }
+a { color: var(--accent); }
+table { border-collapse: collapse; display: block; overflow-x: auto; margin: 16px 0; }
+th, td { border: 1px solid var(--bord); padding: 6px 10px; text-align: left; vertical-align: top; }
+code { background: var(--code); padding: 1px 4px; border-radius: 4px; font-size: 0.9em; }
+pre { background: var(--code); padding: 12px; overflow-x: auto; border-radius: 6px; }
+pre code { padding: 0; }
+h3[id] { scroll-margin-top: 16px; }
+:target { background: color-mix(in srgb, var(--accent) 14%, transparent); }
+</style>
+</head>
+<body>
+<main>
+<nav><a href="../../#/epreuve/bike-configurator/v2">← Résultats</a> · <a href="README.html">README</a> · <a href="01-product-overview.html">01-product-overview</a> · <a href="02-catalog-and-rules.html">02-catalog-and-rules</a> · <a href="03-ui-contract.html">03-ui-contract</a> · <a href="04-fr-fit.html">04-fr-fit</a> · <strong>05-fr-options</strong> · <a href="06-fr-pricing.html">06-fr-pricing</a> · <a href="07-fr-history.html">07-fr-history</a> · <a href="08-fr-saved.html">08-fr-saved</a> · <a href="09-fr-order.html">09-fr-order</a> · <a href="10-dr-rendering.html">10-dr-rendering</a> · <a href="11-non-functional.html">11-non-functional</a></nav>
+<h1 id="5-functional-requirements--options">5. Functional requirements — Options</h1>
+<h3 id="FR-OPT-01">FR-OPT-01 Option groups and defaults</h3>
+<ul>
+<li><strong>Statement:</strong> The system shall display one option card per catalog option, grouped in <code>section-frame</code>, <code>section-wheels</code>, <code>section-drivetrain</code>, <code>section-color</code> and <code>section-accessories</code>, in catalog order, and when the page loads shall select <code>27.5&quot; wheels</code>, <code>Essential 1×10</code> and <code>Graphite</code>, no frame and no accessory.</li>
+<li><strong>Rationale:</strong> Every configuration starts from the same cheapest complete bike.</li>
+<li><strong>Verification:</strong> Test</li>
+<li><strong>Acceptance criteria:</strong></li>
+</ul>
+<pre><code class="language-gherkin">Scenario: Defaults
+  When the page loads
+  Then the radios &quot;27.5\&quot; wheels&quot;, &quot;Essential 1×10&quot; and &quot;Graphite&quot; are checked
+  And no frame radio is checked
+  And no accessory checkbox is checked
+  And section-frame contains card-frame-S, card-frame-M, card-frame-L, card-frame-XL in that order
+</code></pre>
+<h3 id="FR-OPT-02">FR-OPT-02 Card price text</h3>
+<ul>
+<li><strong>Statement:</strong> The system shall show in the <code>[data-role=&quot;price&quot;]</code> element of each card: for a frame, its price in amount format; for any other option, its surcharge or price in signed format (<code>+€120.00</code>, or <code>Included</code> when zero); for <code>Racing Red</code> while the drivetrain is <code>pro</code>, MSG-15.</li>
+<li><strong>Rationale:</strong> Each card tells what it adds to the price.</li>
+<li><strong>Verification:</strong> Test</li>
+<li><strong>Acceptance criteria:</strong></li>
+</ul>
+<pre><code class="language-gherkin">Scenario: Card prices
+  When the page loads
+  Then the price of card-frame-L reads &quot;€1,240.00&quot;
+  And the price of card-wheels-275 reads &quot;Included&quot;
+  And the price of card-accessory-lights reads &quot;+€39.90&quot;
+  And the price of card-color-red reads &quot;+€60.00&quot;
+  When the user selects card-drivetrain-pro
+  Then the price of card-color-red reads &quot;Included with Pro&quot;
+</code></pre>
+<h3 id="FR-OPT-03">FR-OPT-03 Unavailable options</h3>
+<ul>
+<li><strong>Statement:</strong> While an option is unavailable under 02-catalog-and-rules, section 2.3, the system shall disable its input and show the <code>[data-role=&quot;reason&quot;]</code> of its card with the reason of that table. While it is available, its input shall be enabled and its reason not visible. Clicking the card of an unavailable option shall change nothing.</li>
+<li><strong>Rationale:</strong> The customer sees at once what cannot be combined with the chosen frame, and why.</li>
+<li><strong>Verification:</strong> Test</li>
+<li><strong>Acceptance criteria:</strong></li>
+</ul>
+<pre><code class="language-gherkin">Scenario: Frame XL and Glacier
+  When the user selects card-frame-XL
+  Then the radio &quot;Glacier&quot; is disabled
+  And the reason of card-color-glacier reads &quot;Available with frames M and L only&quot;
+  And the radio &quot;Pro Electronic 2×12&quot; is enabled
+  When the user clicks card-color-glacier, without actionability checks (README 2.5)
+  Then the radio &quot;Graphite&quot; is still checked
+</code></pre>
+<h3 id="FR-OPT-04">FR-OPT-04 Cascades</h3>
+<ul>
+<li><strong>Statement:</strong> After each user action and each automatic frame change, the system shall apply the cascades of 02-catalog-and-rules, section 2.3, in the order of the cascade table, so that the bike configuration satisfies every constraint of that section.</li>
+<li><strong>Rationale:</strong> The configuration never holds an impossible combination.</li>
+<li><strong>Verification:</strong> Test</li>
+<li><strong>Acceptance criteria:</strong></li>
+</ul>
+<pre><code class="language-gherkin">Scenario: Pro drivetrain brings 29-inch wheels
+  When the user selects card-frame-M
+  And the user selects card-drivetrain-pro
+  Then the radio &quot;29\&quot; wheels&quot; is checked
+  When the user selects card-wheels-275
+  Then the radio &quot;Sport 1×12&quot; is checked
+
+Scenario: Automatic frame change to S
+  Given the user filled height-input with &quot;170&quot;
+  And the user selected card-drivetrain-pro and card-color-glacier
+  When the user fills height-input with &quot;158&quot;
+  Then the radios &quot;Frame S&quot;, &quot;27.5\&quot; wheels&quot;, &quot;Sport 1×12&quot; and &quot;Graphite&quot; are checked
+</code></pre>
+<h3 id="FR-OPT-05">FR-OPT-05 Options no rule names</h3>
+<ul>
+<li><strong>Statement:</strong> The system shall not change any option that no cascade names, and shall not change back an option that a cascade changed: selecting another frame afterwards, or unchecking the accessory that caused a cascade, shall leave the cascaded options as they are.</li>
+<li><strong>Rationale:</strong> The configuration changes only where a rule requires it.</li>
+<li><strong>Verification:</strong> Test</li>
+<li><strong>Acceptance criteria:</strong></li>
+</ul>
+<pre><code class="language-gherkin">Scenario: No change back
+  Given the user filled height-input with &quot;180&quot; and selected card-wheels-29
+  When the user fills height-input with &quot;158&quot;
+  Then the radio &quot;27.5\&quot; wheels&quot; is checked
+  When the user fills height-input with &quot;180&quot;
+  Then the radio &quot;27.5\&quot; wheels&quot; is still checked
+
+Scenario: Mudguards stay after the rack is removed
+  When the user checks &quot;Rear rack&quot;
+  And the user unchecks &quot;Rear rack&quot;
+  Then the checkbox &quot;Mudguards&quot; is still checked
+</code></pre>
+<h3 id="FR-OPT-06">FR-OPT-06 Racing Red with Pro drivetrain</h3>
+<ul>
+<li><strong>Statement:</strong> While the drivetrain is <code>pro</code>, the system shall count the <code>Racing Red</code> surcharge as €0.00 in every price. The 3 extra business days of Racing Red shall still apply.</li>
+<li><strong>Rationale:</strong> Racing Red is the signature color of the Pro build.</li>
+<li><strong>Verification:</strong> Test</li>
+<li><strong>Acceptance criteria:</strong></li>
+</ul>
+<pre><code class="language-gherkin">Scenario: Surcharge waived
+  Given the user selected card-frame-M and card-color-red
+  When the user selects card-drivetrain-pro
+  Then the value of summary-line-color reads &quot;Included&quot;
+  And the value of summary-line-unit reads &quot;€2,000.00&quot;
+</code></pre>
+<h3 id="FR-OPT-07">FR-OPT-07 Keyboard selection</h3>
+<ul>
+<li><strong>Statement:</strong> In each single-choice group, the system shall let the user move the selection with the arrow keys from the focused radio, skipping unavailable options. A selection made with the keyboard is a user action: it applies the cascades of FR-OPT-04 and, in the frame group, ends automatic frame mode.</li>
+<li><strong>Rationale:</strong> Keyboard users configure the same bike as pointer users.</li>
+<li><strong>Verification:</strong> Test</li>
+<li><strong>Acceptance criteria:</strong></li>
+</ul>
+<pre><code class="language-gherkin">Scenario: Arrow keys skip Glacier with frame XL
+  Given the user selected card-frame-XL
+  And the radio &quot;Racing Red&quot; is checked and has the keyboard focus
+  When the user presses ArrowRight
+  Then the radio &quot;Glacier&quot; is not checked
+
+Scenario: Arrow key on the drivetrain applies the cascade
+  Given the user selected card-frame-M
+  And the radio &quot;Sport 1×12&quot; is checked and has the keyboard focus
+  When the user presses ArrowRight
+  Then the radio &quot;Pro Electronic 2×12&quot; is checked
+  And the radio &quot;29\&quot; wheels&quot; is checked
+</code></pre>
+<h3 id="FR-OPT-08">FR-OPT-08 Notice</h3>
+<ul>
+<li><strong>Statement:</strong> When a user action or an automatic frame change applies one cascade or more, the system shall show <code>notice</code> with the messages of these cascades, in the order of the cascade table, separated by one space. The notice shall keep that text until the next change of the height field content, the next user action that changes the bike configuration, an undo, a redo, the opening of a saved bike, or FR-ORD-03 and FR-ORD-05; then it shall show the messages of that new event if it applied cascades, and otherwise it shall be hidden. Promo code actions, saving and deleting saved bikes, and a user action that leaves the bike configuration unchanged (such as the frame re-activation of FR-FIT-05) shall leave the notice as it is. The notice shall be hidden when the page loads.</li>
+<li><strong>Rationale:</strong> The customer is told every change the system made, and only the latest ones.</li>
+<li><strong>Verification:</strong> Test</li>
+<li><strong>Acceptance criteria:</strong></li>
+</ul>
+<pre><code class="language-gherkin">Scenario: Rack replaces the kickstand and adds mudguards
+  When the user checks &quot;Kickstand&quot;
+  And the user checks &quot;Rear rack&quot;
+  Then notice reads &quot;Mudguards were added: required by the rear rack. Kickstand was removed: not compatible with the rear rack.&quot;
+  When the user applies &quot;FREESHIP&quot;
+  Then notice is still visible
+  When the user checks &quot;Lights&quot;
+  Then notice is not visible
+</code></pre>
+<h3 id="FR-OPT-09">FR-OPT-09 Bike preview</h3>
+<ul>
+<li><strong>Statement:</strong> The system shall draw in <code>bike-preview</code> an inline SVG bicycle that reflects the bike configuration at all times:<ul>
+<li>every element with <code>data-part=&quot;frame&quot;</code> has a computed <code>stroke</code> equal to the selected color&#39;s hex value;</li>
+<li>exactly two <code>&lt;circle&gt;</code> elements have <code>data-part=&quot;wheel&quot;</code>, with an <code>r</code> attribute of <code>70</code> for <code>27.5&quot; wheels</code> and <code>76</code> for <code>29&quot; wheels</code>;</li>
+<li>exactly two elements have <code>data-part=&quot;mudguard&quot;</code> while Mudguards are selected, and none otherwise;</li>
+<li>exactly one element has <code>data-part=&quot;rack&quot;</code> while Rear rack is selected, and none otherwise;</li>
+<li>exactly one element has <code>data-part=&quot;light&quot;</code> while Lights are selected, and none otherwise;</li>
+<li>exactly one element has <code>data-part=&quot;kickstand&quot;</code> while Kickstand is selected, and none otherwise.</li>
+</ul>
+</li>
+<li><strong>Rationale:</strong> The customer sees the bike they are building.</li>
+<li><strong>Verification:</strong> Test</li>
+<li><strong>Acceptance criteria:</strong></li>
+</ul>
+<pre><code class="language-gherkin">Scenario: Preview follows the options
+  When the page loads
+  Then every frame part of bike-preview has the computed stroke &quot;rgb(58, 58, 60)&quot;
+  And bike-preview has two wheel circles with r &quot;70&quot;
+  When the user selects card-frame-L, card-wheels-29, card-color-red and checks &quot;Rear rack&quot;
+  Then every frame part has the computed stroke &quot;rgb(200, 16, 46)&quot;
+  And both wheel circles have r &quot;76&quot;
+  And bike-preview has two mudguard parts and one rack part
+</code></pre>
+
+</main>
+</body>
+</html>

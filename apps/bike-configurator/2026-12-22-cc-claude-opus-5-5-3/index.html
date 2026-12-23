@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude Opus 5.5</title>
+<style>
+:root{
+  color-scheme: light;
+  --bg:#f4f3ef; --surface:#ffffff; --surface-2:#f7f6f3; --ink:#1b1b1f; --ink-2:#55555c; --line:#d9d7d0; --line-strong:#9c9a93;
+  --accent:#0a58a8; --accent-ink:#ffffff; --sel-bg:#e8f1fb; --dis-bg:#efeeea;
+  --err:#b0201a; --err-bg:#fdeceb; --ok:#1a6634; --ok-bg:#e8f5ec; --warn:#7a4500; --warn-bg:#fff3df;
+  --badge-bg:#1a6634; --badge-ink:#ffffff; --focus:#d9480f; --btn-dis-bg:#e6e5e0; --btn-dis-ink:#6b6b70;
+  --bike-ink:#2b2b30; --bike-soft:#8a8a90;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    color-scheme: dark;
+    --bg:#111214; --surface:#1b1c20; --surface-2:#202126; --ink:#f1f1f3; --ink-2:#b4b4bc; --line:#3a3b42; --line-strong:#6d6e76;
+    --accent:#8cc2ff; --accent-ink:#0a1726; --sel-bg:#16283d; --dis-bg:#17181b;
+    --err:#ff9b93; --err-bg:#3a1715; --ok:#8fdca5; --ok-bg:#12291a; --warn:#ffc874; --warn-bg:#33240c;
+    --badge-bg:#8fdca5; --badge-ink:#0b1f12; --focus:#ffb35c; --btn-dis-bg:#26272c; --btn-dis-ink:#8d8d95;
+    --bike-ink:#d6d6dc; --bike-soft:#7a7a82;
+  }
+}
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-wrap:break-word}
+button,input{font:inherit;color:inherit}
+.app-header{background:var(--surface);border-bottom:1px solid var(--line);padding:14px 20px}
+.app-header h1{margin:0;font-size:20px;letter-spacing:.01em}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+.live{max-width:1240px;margin:0 auto;padding:0 16px}
+.notice{margin:12px 0 0;padding:10px 14px;border:1px solid var(--warn);border-radius:10px;background:var(--warn-bg);color:var(--warn);font-weight:500}
+main{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;padding:16px 0 40px}
+@media (min-width:1000px){ main{grid-template-columns:minmax(0,1fr) 380px;align-items:start} }
+.configurator{display:flex;flex-direction:column;gap:16px;min-width:0}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px}
+.panel h2{margin:0 0 12px;font-size:17px}
+.field-label{display:block;font-weight:600;margin-bottom:6px}
+.text-input{width:100%;max-width:260px;padding:9px 12px;border:1px solid var(--line-strong);border-radius:8px;background:var(--surface);color:var(--ink)}
+.text-input:focus{outline:3px solid var(--focus);outline-offset:1px}
+.text-input[aria-invalid="true"]{border-color:var(--err)}
+.msg{margin:8px 0 0;padding:6px 10px;border-radius:8px;font-size:14px}
+.msg.err{background:var(--err-bg);color:var(--err)}
+.msg.ok{background:var(--ok-bg);color:var(--ok)}
+.msg.warn{background:var(--warn-bg);color:var(--warn)}
+.msg.info{background:var(--surface-2);color:var(--ink-2)}
+.grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
+.card{position:relative;display:flex;flex-direction:column;gap:3px;padding:12px 12px 10px;border:2px solid var(--line);border-radius:12px;background:var(--surface);cursor:pointer;transition:border-color .12s,background-color .12s;min-width:0}
+.card:hover{border-color:var(--line-strong)}
+.card.sel{border-color:var(--accent);background:var(--sel-bg)}
+.card.dis{cursor:not-allowed;background:var(--dis-bg);border-style:dashed;border-color:var(--line)}
+.card:has(input:focus-visible){outline:3px solid var(--focus);outline-offset:2px}
+.card input{position:absolute;top:8px;left:8px;width:1px;height:1px;margin:0;opacity:0;pointer-events:none}
+.card .top{display:flex;align-items:flex-start;justify-content:space-between;gap:6px}
+.card [data-role="name"]{font-weight:600;color:var(--ink)}
+.card [data-role="price"]{font-size:14px;color:var(--ink-2)}
+.card .meta{font-size:13px;color:var(--ink-2)}
+.card [data-role="check"]{flex:none;width:20px;height:20px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-size:13px;line-height:20px;text-align:center;font-weight:700}
+.card .slot{min-height:2.7em;font-size:12.5px;line-height:1.35}
+.card [data-role="reason"]{color:var(--err)}
+.card [data-role="badge"]{align-self:flex-start;font-size:12px;font-weight:600;padding:1px 8px;border-radius:999px;background:var(--badge-bg);color:var(--badge-ink)}
+.card .invis{visibility:hidden}
+.card .name-row{display:flex;align-items:center;gap:8px;min-width:0}
+.card [data-role="swatch"]{flex:none;width:22px;height:22px;border-radius:50%;border:1px solid var(--line-strong)}
+.qty{display:flex;align-items:center;gap:12px}
+.btn{padding:8px 14px;border-radius:8px;border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);cursor:pointer;transition:background-color .12s}
+.btn:hover:not(:disabled){background:var(--surface-2)}
+.btn:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.btn:disabled{cursor:not-allowed;background:var(--btn-dis-bg);color:var(--btn-dis-ink);border-color:var(--line)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
+.btn.primary:hover:not(:disabled){background:var(--accent)}
+.btn.primary:disabled{background:var(--btn-dis-bg);color:var(--btn-dis-ink);border-color:var(--line)}
+.btn.small{padding:4px 10px;font-size:14px}
+.step{width:42px;height:42px;padding:0;font-size:20px;font-weight:600}
+.qty [data-testid="qty-value"]{min-width:2ch;text-align:center;font-size:20px;font-weight:700;color:var(--ink)}
+.summary{display:flex;flex-direction:column;gap:14px;min-width:0}
+.summary h2{margin:0;font-size:17px}
+.preview{width:100%;height:auto;display:block;background:var(--surface-2);border-radius:10px}
+.hist{display:flex;gap:8px}
+.lines{display:flex;flex-direction:column;border-top:1px solid var(--line)}
+.line{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px solid var(--line);font-size:14px}
+.line [data-role="label"]{color:var(--ink-2)}
+.line [data-role="value"]{color:var(--ink);font-variant-numeric:tabular-nums;text-align:right}
+.line.strong{font-size:16px;font-weight:700}
+.line.strong [data-role="label"]{color:var(--ink)}
+.promo-row{display:flex;gap:8px;flex-wrap:wrap}
+.promo-row .text-input{flex:1 1 140px;max-width:none}
+.saved{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.saved li{border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--surface-2);color:var(--ink)}
+.saved .item-head{display:flex;justify-content:space-between;gap:8px;font-weight:700}
+.saved [data-role="description"],.saved [data-role="accessories"]{font-size:13.5px;color:var(--ink-2)}
+.saved [data-role="quantity"]{font-size:13.5px;color:var(--ink)}
+.saved .actions{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.saved-empty{color:var(--ink-2) !important}
+.order-box{display:flex;flex-direction:column;gap:6px}
+.order-box .btn{width:100%;padding:12px 14px;font-size:16px}
+.confirmation{max-width:620px;margin:32px auto;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:24px}
+.confirmation h2{margin:0 0 12px;font-size:24px;color:var(--ink)}
+.confirmation h2:focus{outline:3px solid var(--focus);outline-offset:4px}
+.confirmation dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:0 0 18px}
+.confirmation dt{color:var(--ink-2)}
+.confirmation dd{margin:0;font-weight:600;color:var(--ink)}
+@media (prefers-reduced-motion: reduce){ *{transition:none !important} }
+</style>
+</head>
+<body>
+<header class="app-header" data-testid="app-header"><div class="wrap"><h1>Claude Opus 5.5</h1></div></header>
+<div class="live" role="status" aria-live="polite"><p class="notice" data-testid="notice" hidden></p></div>
+<div class="wrap">
+<main id="main">
+  <div class="configurator" data-testid="configurator">
+    <section class="panel" data-testid="section-rider">
+      <h2>1. Rider</h2>
+      <label class="field-label" for="height-input">Your height (cm)</label>
+      <input class="text-input" id="height-input" data-testid="height-input" type="text" inputmode="numeric" autocomplete="off">
+      <p class="msg err" id="height-error" data-testid="height-error" hidden>Enter a height between 150 and 200 cm.</p>
+      <p class="msg ok" data-testid="height-recommendation" hidden></p>
+    </section>
+    <section class="panel" data-testid="section-frame">
+      <h2>2. Frame</h2>
+      <p class="msg warn" data-testid="frame-warning" hidden style="margin:0 0 10px"></p>
+      <div class="grid" id="g-frame"></div>
+    </section>
+    <section class="panel" data-testid="section-wheels"><h2>3. Wheels</h2><div class="grid" id="g-wheels"></div></section>
+    <section class="panel" data-testid="section-drivetrain"><h2>4. Drivetrain</h2><div class="grid" id="g-drivetrain"></div></section>
+    <section class="panel" data-testid="section-color"><h2>5. Color</h2><div class="grid" id="g-color"></div></section>
+    <section class="panel" data-testid="section-accessories"><h2>6. Accessories</h2><div class="grid" id="g-accessory"></div></section>
+    <section class="panel" data-testid="section-quantity">
+      <h2>7. Quantity</h2>
+      <div class="qty">
+        <button type="button" class="btn step" data-testid="qty-decrease" aria-label="Decrease quantity">−</button>
+        <span data-testid="qty-value">1</span>
+        <button type="button" class="btn step" data-testid="qty-increase" aria-label="Increase quantity">+</button>
+      </div>
+    </section>
+  </div>
+  <aside class="summary panel" data-testid="summary">
+    <h2>Your bike</h2>
+    <svg class="preview" data-testid="bike-preview" viewBox="0 0 600 370" role="img" aria-label="Bike preview"></svg>
+    <div class="hist">
+      <button type="button" class="btn" data-testid="undo-button">Undo</button>
+      <button type="button" class="btn" data-testid="redo-button">Redo</button>
+    </div>
+    <div class="lines" id="lines"></div>
+    <div>
+      <label class="field-label" for="promo-input">Promo code</label>
+      <div class="promo-row">
+        <input class="text-input" id="promo-input" data-testid="promo-input" type="text" autocomplete="off">
+        <button type="button" class="btn" data-testid="promo-apply">Apply</button>
+      </div>
+      <p class="msg err" id="promo-error" data-testid="promo-error" hidden>This code is not valid.</p>
+      <p class="msg ok" data-testid="promo-status" hidden></p>
+      <button type="button" class="btn small" data-testid="promo-remove" hidden style="margin-top:6px">Remove code</button>
+    </div>
+    <div>
+      <button type="button" class="btn" data-testid="save-button">Save this bike</button>
+      <p class="msg ok" data-testid="save-status" hidden></p>
+      <p class="msg info" data-testid="save-hint" hidden></p>
+    </div>
+    <ul class="saved" data-testid="saved-list"></ul>
+    <div class="order-box">
+      <button type="button" class="btn primary" data-testid="order-button">Order 1 bike</button>
+      <p class="msg info" data-testid="order-hint" hidden>Enter your height to continue.</p>
+    </div>
+  </aside>
+</main>
+<section class="confirmation" data-testid="confirmation" hidden>
+  <h2 data-testid="confirmation-title" tabindex="-1">Order confirmed</h2>
+  <dl>
+    <dt>Reference</dt><dd data-testid="confirmation-reference"></dd>
+    <dt>Total</dt><dd data-testid="confirmation-total"></dd>
+    <dt>Estimated delivery</dt><dd data-testid="confirmation-delivery"></dd>
+  </dl>
+  <button type="button" class="btn primary" data-testid="confirmation-new">Configure another bike</button>
+</section>
+</div>
+<script>
+(function(){
+'use strict';
+var FRAMES=[{id:'S',name:'Frame S',min:150,max:164,price:119000},{id:'M',name:'Frame M',min:165,max:174,price:119000},{id:'L',name:'Frame L',min:175,max:184,price:124000},{id:'XL',name:'Frame XL',min:185,max:200,price:129000}];
+var WHEELS=[{id:'275',name:'27.5" wheels',price:0,r:70},{id:'29',name:'29" wheels',price:12000,r:76}];
+var DRIVES=[{id:'essential',name:'Essential 1×10',price:0,lead:5},{id:'sport',name:'Sport 1×12',price:24000,lead:7},{id:'pro',name:'Pro Electronic 2×12',price:69000,lead:12}];
+var COLORS=[{id:'graphite',name:'Graphite',hex:'#3A3A3C',price:0},{id:'sand',name:'Sand',hex:'#D8C7A6',price:0},{id:'red',name:'Racing Red',hex:'#C8102E',price:6000},{id:'glacier',name:'Glacier',hex:'#A9D6E5',price:0}];
+var ACCS=[{id:'mudguards',name:'Mudguards',price:4500},{id:'rack',name:'Rear rack',price:6900},{id:'lights',name:'Lights',price:3990},{id:'kickstand',name:'Kickstand',price:2450}];
+var GROUPS={frame:FRAMES,wheels:WHEELS,drivetrain:DRIVES,color:COLORS,accessory:ACCS};
+var ORDER=['S','M','L','XL'];
+var CLOSED={'2026-12-24':1,'2026-12-25':1,'2026-12-31':1,'2027-01-01':1};
+var CODES=['SPRING10','WELCOME50','FREESHIP'];
+var KEY='atelier.saved';
+var LIMIT=20;
+var MSG={
+  m04:'Not available with frame S',m05:'Available with frames M and L only',
+  m06:'29" wheels were replaced by 27.5" wheels: not available with frame S.',
+  m07:'Pro Electronic 2×12 was replaced by Sport 1×12: not available with frame S.',
+  m08:'Glacier was replaced by Graphite: available with frames M and L only.',
+  m09:'29" wheels were selected: required by Pro Electronic 2×12.',
+  m10:'Pro Electronic 2×12 was replaced by Sport 1×12: it requires 29" wheels.',
+  m11:'Mudguards were added: required by the rear rack.',
+  m12:'Kickstand was removed: not compatible with the rear rack.',
+  m13:'Rear rack was removed: it requires mudguards.',
+  m14:'Rear rack was removed: not compatible with the kickstand.'
+};
+var WEEKDAYS=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+var MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+
+function find(list,id){for(var i=0;i<list.length;i++){if(list[i].id===id)return list[i];}return null;}
+function $(t){return document.querySelector('[data-testid="'+t+'"]');}
+
+/* ---------- state ---------- */
+function defaults(){return {frame:null,wheels:'275',drive:'essential',color:'graphite',acc:[],qty:1};}
+function clone(c){return {frame:c.frame,wheels:c.wheels,drive:c.drive,color:c.color,acc:c.acc.slice(),qty:c.qty};}
+function normAcc(list){return ACCS.map(function(a){return a.id;}).filter(function(id){return list.indexOf(id)>=0;});}
+function sameCfg(a,b){return a.frame===b.frame&&a.wheels===b.wheels&&a.drive===b.drive&&a.color===b.color&&a.qty===b.qty&&a.acc.join(',')===b.acc.join(',');}
+
+var cfg=defaults(), auto=true, undoStack=[], redoStack=[];
+var heightRaw='', heightNum=null;
+var promoCode=null, promoError=false;
+var notice=null, saveStatus=null;
+var saved=loadSaved(), savedDirty=true;
+var orderSeq=0, confirmed=null;
+
+/* ---------- rules ---------- */
+function recommend(h){for(var i=0;i<FRAMES.length;i++){if(h>=FRAMES[i].min&&h<=FRAMES[i].max)return FRAMES[i].id;}return null;}
+function unavailable(group,id,frame){
+  if(!frame)return null;
+  if((group==='wheels'&&id==='29')||(group==='drivetrain'&&id==='pro'))return frame==='S'?MSG.m04:null;
+  if(group==='color'&&id==='glacier')return (frame==='S'||frame==='XL')?MSG.m05:null;
+  return null;
+}
+function frameCascades(c,old,msgs){
+  if(c.frame===old)return;
+  if(c.frame==='S'){
+    if(c.wheels==='29'){c.wheels='275';msgs.push(MSG.m06);}
+    if(c.drive==='pro'){c.drive='sport';msgs.push(MSG.m07);}
+  }
+  if((c.frame==='S'||c.frame==='XL')&&c.color==='glacier'){c.color='graphite';msgs.push(MSG.m08);}
+}
+function has(c,id){return c.acc.indexOf(id)>=0;}
+function colorSurcharge(c){return (c.color==='red'&&c.drive==='pro')?0:find(COLORS,c.color).price;}
+function commuter(c){return has(c,'mudguards')&&has(c,'rack')&&has(c,'lights');}
+function unitPrice(c){
+  var u=find(FRAMES,c.frame).price+find(WHEELS,c.wheels).price+find(DRIVES,c.drive).price+colorSurcharge(c);
+  c.acc.forEach(function(id){u+=find(ACCS,id).price;});
+  return u-(commuter(c)?3000:0);
+}
+function codeActive(code,c,after){
+  if(code==='SPRING10')return !!c.frame&&after>=150000;
+  if(code==='WELCOME50')return c.qty<=2;
+  return code==='FREESHIP';
+}
+function afterQty(c){
+  if(!c.frame)return 0;
+  var sub=unitPrice(c)*c.qty;
+  var qd=c.qty>=3?Math.floor((sub*5+50)/100):0;
+  return sub-qd;
+}
+function prices(c,code){
+  if(!c.frame)return null;
+  var pack=commuter(c)?3000:0, unit=unitPrice(c), sub=unit*c.qty;
+  var qd=c.qty>=3?Math.floor((sub*5+50)/100):0, after=sub-qd;
+  var active=!!code&&codeActive(code,c,after), promo=0;
+  if(active&&code==='SPRING10')promo=Math.floor((after*10+50)/100);
+  else if(active&&code==='WELCOME50')promo=5000;
+  var merch=after-promo;
+  var ship=(code==='FREESHIP'||merch>=200000)?0:4900;
+  var total=merch+ship;
+  return {pack:pack,unit:unit,sub:sub,qd:qd,promo:promo,ship:ship,total:total,vat:Math.floor((total*20+60)/120)};
+}
+function isBusiness(d){
+  var w=d.getDay(); if(w===0||w===6)return false;
+  return !CLOSED[d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())];
+}
+function pad(n){return (n<10?'0':'')+n;}
+function deliveryDate(c){
+  var now=new Date();
+  var lead=find(DRIVES,c.drive).lead+(c.color==='red'?3:0)+(c.qty>=3?2:0)+(now.getHours()>=14?1:0);
+  var d=new Date(now.getFullYear(),now.getMonth(),now.getDate(),12), n=0;
+  while(n<lead){d=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1,12);if(isBusiness(d))n++;}
+  return d;
+}
+
+/* ---------- formats ---------- */
+function amt(c){var e=Math.floor(c/100),r=c%100;return '€'+String(e).replace(/\B(?=(\d{3})+(?!\d))/g,',')+'.'+(r<10?'0':'')+r;}
+function signed(c){return c===0?'Included':'+'+amt(c);}
+function disc(c){return '−'+amt(c);}
+function fmtDate(d){return WEEKDAYS[d.getDay()]+', '+d.getDate()+' '+MONTHS[d.getMonth()]+' '+d.getFullYear();}
+function describe(c){return [find(FRAMES,c.frame).name,find(WHEELS,c.wheels).name,find(DRIVES,c.drive).name,find(COLORS,c.color).name].join(' · ');}
+function accList(c){return c.acc.length?c.acc.map(function(id){return find(ACCS,id).name;}).join(', '):'No accessories';}
+
+/* ---------- storage ---------- */
+function validBike(b){
+  if(!b||typeof b!=='object'||Array.isArray(b))return false;
+  if(!find(FRAMES,b.frame)||!find(WHEELS,b.wheels)||!find(DRIVES,b.drive)||!find(COLORS,b.color))return false;
+  if(typeof b.qty!=='number'||b.qty%1!==0||b.qty<1||b.qty>5)return false;
+  if(!Array.isArray(b.acc))return false;
+  for(var i=0;i<b.acc.length;i++){if(typeof b.acc[i]!=='string'||!find(ACCS,b.acc[i])||b.acc.indexOf(b.acc[i])!==i)return false;}
+  var c={frame:b.frame,wheels:b.wheels,drive:b.drive,color:b.color,acc:b.acc,qty:b.qty};
+  if(c.frame==='S'&&(c.wheels==='29'||c.drive==='pro'))return false;
+  if(c.color==='glacier'&&(c.frame==='S'||c.frame==='XL'))return false;
+  if(c.drive==='pro'&&c.wheels!=='29')return false;
+  if(has(c,'rack')&&(!has(c,'mudguards')||has(c,'kickstand')))return false;
+  return true;
+}
+function loadSaved(){
+  try{
+    var raw=window.localStorage.getItem(KEY);
+    if(raw===null)return [];
+    var d=JSON.parse(raw);
+    if(!d||typeof d!=='object'||Array.isArray(d)||d.app!=='atelier'||d.v!==1||!Array.isArray(d.bikes)||d.bikes.length>3)return [];
+    var out=[];
+    for(var i=0;i<d.bikes.length;i++){
+      var b=d.bikes[i];
+      if(!validBike(b))return [];
+      var c={frame:b.frame,wheels:b.wheels,drive:b.drive,color:b.color,acc:normAcc(b.acc),qty:b.qty};
+      for(var j=0;j<out.length;j++){if(sameCfg(out[j],c))return [];}
+      out.push(c);
+    }
+    return out;
+  }catch(e){return [];}
+}
+function writeSaved(){
+  try{window.localStorage.setItem(KEY,JSON.stringify({app:'atelier',v:1,bikes:saved}));}catch(e){}
+}
+
+/* ---------- build cards ---------- */
+var cards={};
+function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
+Object.keys(GROUPS).forEach(function(group){
+  var box=document.getElementById('g-'+group);
+  GROUPS[group].forEach(function(opt){
+    var card=el('label','card'); card.setAttribute('data-testid','card-'+group+'-'+opt.id);
+    var inp=document.createElement('input');
+    inp.type=group==='accessory'?'checkbox':'radio';
+    if(group!=='accessory')inp.name='opt-'+group;
+    inp.value=opt.id; inp.setAttribute('aria-label',opt.name);
+    inp.dataset.group=group; inp.dataset.id=opt.id;
+    card.appendChild(inp);
+    var top=el('span','top'), nameRow=el('span','name-row');
+    if(group==='color'){var sw=el('span');sw.setAttribute('data-role','swatch');sw.style.background=opt.hex;sw.setAttribute('aria-hidden','true');nameRow.appendChild(sw);}
+    var nm=el('span',null,opt.name); nm.setAttribute('data-role','name'); nameRow.appendChild(nm);
+    var chk=el('span','invis','✓'); chk.setAttribute('data-role','check'); chk.setAttribute('aria-hidden','true');
+    top.appendChild(nameRow); top.appendChild(chk); card.appendChild(top);
+    var pr=el('span'); pr.setAttribute('data-role','price'); card.appendChild(pr);
+    var ref={card:card,input:inp,check:chk,price:pr,group:group,opt:opt};
+    if(group==='frame'){
+      card.appendChild(el('span','meta',opt.min+'–'+opt.max+' cm'));
+      var bd=el('span','invis','Recommended'); bd.setAttribute('data-role','badge'); card.appendChild(bd); ref.badge=bd;
+    }
+    var slot=el('span','slot');
+    var reasonText=(group==='wheels'&&opt.id==='29')||(group==='drivetrain'&&opt.id==='pro')?MSG.m04:(group==='color'&&opt.id==='glacier'?MSG.m05:null);
+    if(reasonText){var rs=el('span','invis',reasonText); rs.setAttribute('data-role','reason'); slot.appendChild(rs); ref.reason=rs;}
+    card.appendChild(slot);
+    box.appendChild(card);
+    cards[group+':'+opt.id]=ref;
+    inp.addEventListener('click',function(){ if(!inp.disabled)choose(group,opt.id); });
+    if(group!=='accessory')inp.addEventListener('keydown',function(e){onArrow(e,group,opt.id);});
+  });
+});
+
+/* ---------- actions ---------- */
+function pushCapped(arr,item){arr.push(item);while(arr.length>LIMIT)arr.shift();}
+function userAction(mutate){
+  var prevCfg=clone(cfg), prevAuto=auto, next=clone(cfg), ctx={auto:auto}, msgs=[];
+  mutate(next,msgs,ctx);
+  next.acc=normAcc(next.acc);
+  if(sameCfg(prevCfg,next)&&prevAuto===ctx.auto){render();return;}
+  pushCapped(undoStack,{cfg:prevCfg,auto:prevAuto}); redoStack=[];
+  var bikeChanged=!sameCfg(prevCfg,next);
+  cfg=next; auto=ctx.auto;
+  if(bikeChanged){notice=msgs.length?msgs:null;saveStatus=null;}
+  render();
+}
+function choose(group,id){
+  userAction(function(c,m,ctx){
+    if(group==='frame'){var old=c.frame;c.frame=id;ctx.auto=false;frameCascades(c,old,m);}
+    else if(group==='wheels'){c.wheels=id;if(id==='275'&&c.drive==='pro'){c.drive='sport';m.push(MSG.m10);}}
+    else if(group==='drivetrain'){c.drive=id;if(id==='pro'&&c.wheels==='275'){c.wheels='29';m.push(MSG.m09);}}
+    else if(group==='color'){c.color=id;}
+    else if(has(c,id)){
+      c.acc=c.acc.filter(function(a){return a!==id;});
+      if(id==='mudguards'&&has(c,'rack')){c.acc=c.acc.filter(function(a){return a!=='rack';});m.push(MSG.m13);}
+    } else {
+      c.acc.push(id);
+      if(id==='rack'){
+        if(!has(c,'mudguards')){c.acc.push('mudguards');m.push(MSG.m11);}
+        if(has(c,'kickstand')){c.acc=c.acc.filter(function(a){return a!=='kickstand';});m.push(MSG.m12);}
+      }
+      if(id==='kickstand'&&has(c,'rack')){c.acc=c.acc.filter(function(a){return a!=='rack';});m.push(MSG.m14);}
+    }
+  });
+}
+function onArrow(e,group,id){
+  var k=e.key, dir=0;
+  // Chromium fires no click for Space on an already checked radio: treat it as re-activation
+  if(k===' '&&!e.ctrlKey&&!e.altKey&&!e.metaKey){var cur=cards[group+':'+id].input;if(cur.checked&&!cur.disabled)choose(group,id);return;}
+  if(k==='ArrowRight'||k==='ArrowDown')dir=1; else if(k==='ArrowLeft'||k==='ArrowUp')dir=-1;
+  if(!dir||e.ctrlKey||e.altKey||e.metaKey)return;
+  e.preventDefault();
+  var list=GROUPS[group], i=list.indexOf(find(list,id));
+  for(var s=1;s<=list.length;s++){
+    var j=(i+dir*s+list.length*s)%list.length, ref=cards[group+':'+list[j].id];
+    if(!ref.input.disabled){
+      if(list[j].id===id)return;
+      ref.input.focus();
+      choose(group,list[j].id);
+      return;
+    }
+  }
+}
+function restore(s){
+  var bikeChanged=!sameCfg(cfg,s.cfg);
+  cfg=clone(s.cfg); auto=s.auto; notice=null;
+  if(bikeChanged)saveStatus=null;
+}
+function undo(){
+  if(!undoStack.length)return;
+  pushCapped(redoStack,{cfg:clone(cfg),auto:auto});
+  restore(undoStack.pop()); render();
+}
+function redo(){
+  if(!redoStack.length)return;
+  pushCapped(undoStack,{cfg:clone(cfg),auto:auto});
+  restore(redoStack.pop()); render();
+}
+
+var heightInput=$('height-input'), promoInput=$('promo-input');
+heightInput.addEventListener('input',function(){
+  var raw=heightInput.value, changed=raw!==heightRaw; heightRaw=raw;
+  var t=raw.trim(), num=null;
+  if(/^[0-9]+$/.test(t)){var v=parseInt(t,10);if(v>=150&&v<=200)num=v;}
+  var prev=heightNum; heightNum=num;
+  var msgs=[];
+  if(num!==null&&num!==prev&&auto){
+    var rec=recommend(num);
+    if(rec!==cfg.frame){var c=clone(cfg),old=c.frame;c.frame=rec;frameCascades(c,old,msgs);cfg=c;saveStatus=null;}
+  }
+  if(changed)notice=msgs.length?msgs:null;
+  render();
+});
+
+function applyPromo(){
+  var code=promoInput.value.trim().toUpperCase();
+  if(!code)return;
+  if(CODES.indexOf(code)>=0){promoCode=code;promoError=false;promoInput.value='';}
+  else promoError=true;
+  render();
+}
+promoInput.addEventListener('input',function(){promoError=false;render();});
+promoInput.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();if(!$('promo-apply').disabled)applyPromo();}});
+$('promo-apply').addEventListener('click',applyPromo);
+$('promo-remove').addEventListener('click',function(){promoCode=null;render();});
+
+$('qty-increase').addEventListener('click',function(){if(cfg.qty<5)userAction(function(c){c.qty++;});});
+$('qty-decrease').addEventListener('click',function(){if(cfg.qty>1)userAction(function(c){c.qty--;});});
+$('undo-button').addEventListener('click',undo);
+$('redo-button').addEventListener('click',redo);
+document.addEventListener('keydown',function(e){
+  if(!(e.ctrlKey||e.metaKey)||e.altKey)return;
+  var a=document.activeElement;
+  if(a===heightInput||a===promoInput)return;
+  if(confirmed)return;
+  var k=(e.key||'').toLowerCase();
+  if(k==='z'&&!e.shiftKey){e.preventDefault();undo();}
+  else if((k==='z'&&e.shiftKey)||(k==='y'&&!e.shiftKey)){e.preventDefault();redo();}
+});
+
+$('save-button').addEventListener('click',function(){
+  if(!cfg.frame||saved.length>=3)return;
+  for(var i=0;i<saved.length;i++){if(sameCfg(saved[i],cfg)){saveStatus='This bike is already saved as bike '+(i+1)+'.';render();return;}}
+  saved.push(clone(cfg)); writeSaved(); savedDirty=true;
+  saveStatus='Bike '+saved.length+' saved.';
+  render();
+});
+function openSaved(i){
+  var b=saved[i]; if(!b)return;
+  pushCapped(undoStack,{cfg:clone(cfg),auto:auto}); redoStack=[];
+  cfg=clone(b); auto=false; notice=null; saveStatus=null;
+  render();
+}
+function deleteSaved(i){
+  if(!saved[i])return;
+  saved.splice(i,1); writeSaved(); savedDirty=true; saveStatus=null;
+  render();
+}
+
+$('order-button').addEventListener('click',function(){
+  if(heightNum===null||!cfg.frame)return;
+  orderSeq++;
+  var now=new Date(), p=prices(cfg,promoCode);
+  var seq=String(orderSeq); while(seq.length<3)seq='0'+seq;
+  confirmed={ref:'BK-'+now.getFullYear()+pad(now.getMonth()+1)+pad(now.getDate())+'-'+seq,total:amt(p.total),delivery:fmtDate(deliveryDate(cfg))};
+  notice=null;
+  render();
+  $('confirmation-title').focus();
+});
+$('confirmation-new').addEventListener('click',function(){
+  confirmed=null; cfg=defaults(); auto=true; undoStack=[]; redoStack=[];
+  heightRaw=''; heightNum=null; heightInput.value='';
+  promoCode=null; promoError=false; promoInput.value='';
+  notice=null; saveStatus=null;
+  render();
+  heightInput.focus();
+});
+
+/* ---------- render ---------- */
+function show(node,on,text){if(text!=null&&node.textContent!==text)node.textContent=text;node.hidden=!on;}
+function setInvis(node,on){node.classList.toggle('invis',!on);}
+
+function render(){
+  var rec=heightNum!==null?recommend(heightNum):null;
+  var hErr=heightRaw.trim()!==''&&heightNum===null;
+  show($('height-error'),hErr);
+  if(hErr){heightInput.setAttribute('aria-invalid','true');heightInput.setAttribute('aria-describedby','height-error');}
+  else{heightInput.removeAttribute('aria-invalid');heightInput.removeAttribute('aria-describedby');}
+  show($('height-recommendation'),!!rec,rec?'Recommended frame: '+rec:null);
+  var warn=null;
+  if(rec&&cfg.frame){
+    var gap=ORDER.indexOf(cfg.frame)-ORDER.indexOf(rec);
+    if(Math.abs(gap)>=2)warn='Frame '+cfg.frame+' is '+Math.abs(gap)+' sizes '+(gap>0?'larger':'smaller')+' than recommended.';
+  }
+  show($('frame-warning'),!!warn,warn);
+
+  Object.keys(cards).forEach(function(k){
+    var r=cards[k], g=r.group, id=r.opt.id, sel;
+    if(g==='frame')sel=cfg.frame===id; else if(g==='wheels')sel=cfg.wheels===id; else if(g==='drivetrain')sel=cfg.drive===id; else if(g==='color')sel=cfg.color===id; else sel=has(cfg,id);
+    var why=unavailable(g,id,cfg.frame);
+    if(r.input.checked!==sel)r.input.checked=sel;
+    if(r.input.disabled!==!!why)r.input.disabled=!!why;
+    r.card.classList.toggle('sel',sel); r.card.classList.toggle('dis',!!why);
+    setInvis(r.check,sel);
+    if(r.reason)setInvis(r.reason,!!why);
+    if(r.badge)setInvis(r.badge,!!rec&&rec===id);
+    var pt;
+    if(g==='frame')pt=amt(r.opt.price);
+    else if(g==='color'&&id==='red'&&cfg.drive==='pro')pt='Included with Pro';
+    else pt=signed(r.opt.price);
+    if(r.price.textContent!==pt)r.price.textContent=pt;
+  });
+
+  $('qty-value').textContent=String(cfg.qty);
+  $('qty-decrease').disabled=cfg.qty<=1;
+  $('qty-increase').disabled=cfg.qty>=5;
+  $('undo-button').disabled=!undoStack.length;
+  $('redo-button').disabled=!redoStack.length;
+
+  renderLines();
+  renderPreview();
+
+  // promo
+  $('promo-apply').disabled=promoInput.value.trim()==='';
+  show($('promo-error'),promoError);
+  if(promoError){promoInput.setAttribute('aria-invalid','true');promoInput.setAttribute('aria-describedby','promo-error');}
+  else{promoInput.removeAttribute('aria-invalid');promoInput.removeAttribute('aria-describedby');}
+  var st=null;
+  if(promoCode){
+    if(codeActive(promoCode,cfg,afterQty(cfg)))st='Code '+promoCode+' applied.';
+    else if(promoCode==='SPRING10')st='SPRING10 requires €1,500.00 or more after the quantity discount.';
+    else st='WELCOME50 cannot be combined with the quantity discount.';
+  }
+  var ps=$('promo-status'); show(ps,!!st,st);
+  ps.className='msg '+(st&&st.indexOf('Code ')===0?'ok':'warn');
+  show($('promo-remove'),!!promoCode);
+
+  // save
+  var hint=!cfg.frame?'Choose a frame to save this bike.':(saved.length>=3?'You can keep 3 bikes. Delete one to save this bike.':null);
+  $('save-button').disabled=!!hint;
+  show($('save-hint'),!!hint,hint);
+  var ss=$('save-status'); show(ss,!!saveStatus,saveStatus);
+  if(saveStatus)ss.className='msg '+(saveStatus.indexOf('Bike ')===0?'ok':'info');
+  if(savedDirty){renderSaved();savedDirty=false;}
+
+  // order
+  var ob=$('order-button');
+  ob.textContent=cfg.qty===1?'Order 1 bike':'Order '+cfg.qty+' bikes';
+  ob.disabled=heightNum===null||!cfg.frame;
+  show($('order-hint'),heightNum===null);
+
+  // notice
+  show($('notice'),!!notice,notice?notice.join(' '):null);
+
+  // confirmation
+  document.getElementById('main').hidden=!!confirmed;
+  show($('confirmation'),!!confirmed);
+  if(confirmed){
+    $('confirmation-reference').textContent=confirmed.ref;
+    $('confirmation-total').textContent=confirmed.total;
+    $('confirmation-delivery').textContent=confirmed.delivery;
+  }
+}
+
+function line(key,label,value,cls){
+  var d=el('div','line'+(cls?' '+cls:'')); d.setAttribute('data-testid','summary-line-'+key);
+  var l=el('span',null,label); l.setAttribute('data-role','label');
+  var v=el('span',null,value); v.setAttribute('data-role','value');
+  d.appendChild(l); d.appendChild(v); return d;
+}
+function renderLines(){
+  var box=document.getElementById('lines'), f=document.createDocumentFragment(), c=cfg, p=prices(c,promoCode), D='—';
+  f.appendChild(c.frame?line('frame',find(FRAMES,c.frame).name,amt(find(FRAMES,c.frame).price)):line('frame','Frame',D));
+  f.appendChild(line('wheels',find(WHEELS,c.wheels).name,signed(find(WHEELS,c.wheels).price)));
+  f.appendChild(line('drivetrain',find(DRIVES,c.drive).name,signed(find(DRIVES,c.drive).price)));
+  f.appendChild(line('color',find(COLORS,c.color).name,signed(colorSurcharge(c))));
+  c.acc.forEach(function(id){var a=find(ACCS,id);f.appendChild(line('accessory-'+id,a.name,signed(a.price)));});
+  if(p&&p.pack)f.appendChild(line('pack','Commuter pack',disc(p.pack)));
+  f.appendChild(line('unit','Unit price',p?amt(p.unit):D));
+  f.appendChild(line('quantity','Quantity','× '+c.qty));
+  f.appendChild(line('subtotal','Subtotal',p?amt(p.sub):D));
+  if(p&&c.qty>=3)f.appendChild(line('qty-discount','Quantity discount (5%)',disc(p.qd)));
+  if(p&&p.promo>0)f.appendChild(line('promo','Code '+promoCode,disc(p.promo)));
+  f.appendChild(line('shipping','Shipping',p?(p.ship===0?'Free':amt(p.ship)):D));
+  f.appendChild(line('total','Total',p?amt(p.total):D,'strong'));
+  f.appendChild(line('vat','Including VAT (20%)',p?amt(p.vat):D));
+  f.appendChild(line('delivery','Estimated delivery',fmtDate(deliveryDate(c))));
+  box.replaceChildren(f);
+}
+
+function renderSaved(){
+  var list=$('saved-list'), f=document.createDocumentFragment();
+  if(!saved.length){var e=el('li','saved-empty','No saved bikes.');e.setAttribute('data-testid','saved-empty');f.appendChild(e);}
+  saved.forEach(function(b,i){
+    var n=i+1, li=el('li'); li.setAttribute('data-testid','saved-item-'+n);
+    var head=el('div','item-head');
+    var t=el('span',null,'Bike '+n); t.setAttribute('data-role','title');
+    var pr=el('span',null,amt(unitPrice(b)*b.qty)); pr.setAttribute('data-role','price');
+    head.appendChild(t); head.appendChild(pr); li.appendChild(head);
+    var d=el('div',null,describe(b)); d.setAttribute('data-role','description'); li.appendChild(d);
+    var a=el('div',null,accList(b)); a.setAttribute('data-role','accessories'); li.appendChild(a);
+    var q=el('div',null,'× '+b.qty); q.setAttribute('data-role','quantity'); li.appendChild(q);
+    var acts=el('div','actions');
+    var o=el('button','btn small','Open'); o.type='button'; o.setAttribute('data-role','open'); o.setAttribute('aria-label','Open bike '+n);
+    o.addEventListener('click',function(){openSaved(i);});
+    var x=el('button','btn small','Delete'); x.type='button'; x.setAttribute('data-role','delete'); x.setAttribute('aria-label','Delete bike '+n);
+    x.addEventListener('click',function(){deleteSaved(i);});
+    acts.appendChild(o); acts.appendChild(x); li.appendChild(acts);
+    f.appendChild(li);
+  });
+  list.replaceChildren(f);
+}
+
+/* ---------- preview ---------- */
+var SVGNS='http://www.w3.org/2000/svg';
+function sv(tag,attrs,part){var e=document.createElementNS(SVGNS,tag);for(var k in attrs)e.setAttribute(k,attrs[k]);if(part)e.setAttribute('data-part',part);return e;}
+function arc(cx,cy,R,a1,a2){
+  var r1=a1*Math.PI/180,r2=a2*Math.PI/180;
+  return 'M'+(cx+R*Math.cos(r1)).toFixed(1)+' '+(cy-R*Math.sin(r1)).toFixed(1)+' A'+R+' '+R+' 0 0 0 '+(cx+R*Math.cos(r2)).toFixed(1)+' '+(cy-R*Math.sin(r2)).toFixed(1);
+}
+function renderPreview(){
+  var svg=$('bike-preview'), c=cfg, r=find(WHEELS,c.wheels).r, hex=find(COLORS,c.color).hex;
+  var ink='var(--bike-ink)', soft='var(--bike-soft)';
+  var RW=[150,265], FW=[450,265], BB=[285,265], ST=[255,135], HT=[425,125], HB=[435,165];
+  var g=document.createDocumentFragment();
+  // ground shadow
+  g.appendChild(sv('ellipse',{cx:300,cy:352,rx:250,ry:7,fill:soft,opacity:'0.25'}));
+  // wheels
+  [RW,FW].forEach(function(w){
+    for(var s=0;s<12;s++){var a=s*Math.PI/6;g.appendChild(sv('line',{x1:w[0],y1:w[1],x2:(w[0]+(r-8)*Math.cos(a)).toFixed(1),y2:(w[1]+(r-8)*Math.sin(a)).toFixed(1),stroke:soft,'stroke-width':1.5}));}
+    g.appendChild(sv('circle',{cx:w[0],cy:w[1],r:r,fill:'none',stroke:ink,'stroke-width':9},'wheel'));
+    g.appendChild(sv('circle',{cx:w[0],cy:w[1],r:7,fill:ink}));
+  });
+  if(has(c,'mudguards')){
+    g.appendChild(sv('path',{d:arc(RW[0],RW[1],r+11,25,170),fill:'none',stroke:soft,'stroke-width':6,'stroke-linecap':'round'},'mudguard'));
+    g.appendChild(sv('path',{d:arc(FW[0],FW[1],r+11,10,155),fill:'none',stroke:soft,'stroke-width':6,'stroke-linecap':'round'},'mudguard'));
+  }
+  if(has(c,'rack')){
+    var y=RW[1]-r-26;
+    g.appendChild(sv('path',{d:'M'+(RW[0]-70)+' '+y+' H'+(RW[0]+80)+' M'+(RW[0]-40)+' '+y+' L'+RW[0]+' '+RW[1]+' M'+(RW[0]+80)+' '+y+' L'+(ST[0]-10)+' '+(ST[1]+20),fill:'none',stroke:ink,'stroke-width':5,'stroke-linecap':'round'},'rack'));
+  }
+  if(has(c,'kickstand')){
+    g.appendChild(sv('path',{d:'M'+(BB[0]-20)+' '+(BB[1]+2)+' L'+(BB[0]-60)+' 348',fill:'none',stroke:ink,'stroke-width':6,'stroke-linecap':'round'},'kickstand'));
+  }
+  // fork, bars, saddle, crank
+  g.appendChild(sv('path',{d:'M'+HB[0]+' '+HB[1]+' L'+FW[0]+' '+FW[1],stroke:ink,'stroke-width':7,'stroke-linecap':'round',fill:'none'}));
+  g.appendChild(sv('path',{d:'M'+HT[0]+' '+HT[1]+' L'+(HT[0]-8)+' '+(HT[1]-30)+' L'+(HT[0]+30)+' '+(HT[1]-36),stroke:ink,'stroke-width':6,'stroke-linecap':'round','stroke-linejoin':'round',fill:'none'}));
+  g.appendChild(sv('path',{d:'M'+ST[0]+' '+ST[1]+' L'+(ST[0]-8)+' '+(ST[1]-28)+' M'+(ST[0]-38)+' '+(ST[1]-30)+' H'+(ST[0]+22),stroke:ink,'stroke-width':7,'stroke-linecap':'round',fill:'none'}));
+  // frame underlay + frame
+  var tubes=[[BB,RW],[ST,RW],[BB,ST],[ST,HT],[BB,HB],[HT,HB]];
+  tubes.forEach(function(t){g.appendChild(sv('line',{x1:t[0][0],y1:t[0][1],x2:t[1][0],y2:t[1][1],stroke:ink,'stroke-width':13,'stroke-linecap':'round'}));});
+  tubes.forEach(function(t){g.appendChild(sv('line',{x1:t[0][0],y1:t[0][1],x2:t[1][0],y2:t[1][1],stroke:hex,'stroke-width':8,'stroke-linecap':'round'},'frame'));});
+  g.appendChild(sv('circle',{cx:BB[0],cy:BB[1],r:16,fill:'none',stroke:ink,'stroke-width':4}));
+  g.appendChild(sv('path',{d:'M'+BB[0]+' '+BB[1]+' L'+(BB[0]+18)+' '+(BB[1]+26),stroke:ink,'stroke-width':5,'stroke-linecap':'round'}));
+  if(has(c,'lights')){
+    var lg=sv('g',{},'light');
+    lg.appendChild(sv('path',{d:'M'+(HT[0]+16)+' '+(HT[1]+6)+' l60 -14 v40 z',fill:'#FFD23F',opacity:'0.45'}));
+    lg.appendChild(sv('rect',{x:HT[0]+2,y:HT[1]-2,width:18,height:14,rx:4,fill:'#FFD23F',stroke:ink,'stroke-width':2}));
+    g.appendChild(lg);
+  }
+  svg.replaceChildren(g);
+}
+
+render();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bike Configurator v2 — 08-fr-saved</title>
+<style>
+:root { --fond: #fbfbfa; --texte: #1d1d1b; --doux: #6b6b66; --bord: #deded8; --accent: #2f5bd3; --code: #f0f0ec; }
+@media (prefers-color-scheme: dark) {
+  :root { --fond: #151515; --texte: #e8e8e4; --doux: #9a9a94; --bord: #34342f; --accent: #8aa8ff; --code: #22221f; }
+}
+body { margin: 0; background: var(--fond); color: var(--texte); font: 16px/1.55 system-ui, sans-serif; }
+main { max-width: 900px; margin: 0 auto; padding: 24px 16px 64px; }
+nav { font-size: 14px; color: var(--doux); border-bottom: 1px solid var(--bord); padding-bottom: 12px; margin-bottom: 24px; }
+a { color: var(--accent); }
+table { border-collapse: collapse; display: block; overflow-x: auto; margin: 16px 0; }
+th, td { border: 1px solid var(--bord); padding: 6px 10px; text-align: left; vertical-align: top; }
+code { background: var(--code); padding: 1px 4px; border-radius: 4px; font-size: 0.9em; }
+pre { background: var(--code); padding: 12px; overflow-x: auto; border-radius: 6px; }
+pre code { padding: 0; }
+h3[id] { scroll-margin-top: 16px; }
+:target { background: color-mix(in srgb, var(--accent) 14%, transparent); }
+</style>
+</head>
+<body>
+<main>
+<nav><a href="../../#/epreuve/bike-configurator/v2">← Résultats</a> · <a href="README.html">README</a> · <a href="01-product-overview.html">01-product-overview</a> · <a href="02-catalog-and-rules.html">02-catalog-and-rules</a> · <a href="03-ui-contract.html">03-ui-contract</a> · <a href="04-fr-fit.html">04-fr-fit</a> · <a href="05-fr-options.html">05-fr-options</a> · <a href="06-fr-pricing.html">06-fr-pricing</a> · <a href="07-fr-history.html">07-fr-history</a> · <strong>08-fr-saved</strong> · <a href="09-fr-order.html">09-fr-order</a> · <a href="10-dr-rendering.html">10-dr-rendering</a> · <a href="11-non-functional.html">11-non-functional</a></nav>
+<h1 id="8-functional-requirements--saved-bikes">8. Functional requirements — Saved bikes</h1>
+<p>A <strong>saved bike</strong> is a copy of a bike configuration with a frame selected: frame, wheels, drivetrain, color, accessories and quantity. Two bike configurations are <strong>identical</strong> when these six parts are equal, the accessories being compared as sets. The saved bikes form a list of at most three, numbered from 1 in the order they were saved.</p>
+<h3 id="FR-SAV-01">FR-SAV-01 Saving a bike</h3>
+<ul>
+<li><strong>Statement:</strong> When the user activates the enabled <code>save-button</code>, and no saved bike is identical to the current bike configuration, the system shall add a copy of the current bike configuration at the end of the saved list, write the list to <code>localStorage</code> under the key <code>atelier.saved</code>, and show <code>save-status</code> with MSG-24. <code>save-status</code> shall keep its text until the next change of the bike configuration (whatever its cause), the next activation of <code>save-button</code>, or the next opening or deletion of a saved bike; then it shall be hidden, or replaced by the status of the new save. Saving shall not change the bike configuration, the histories or the notice.</li>
+<li><strong>Rationale:</strong> The customer keeps a bike to compare it with others or to order it later.</li>
+<li><strong>Verification:</strong> Test</li>
+<li><strong>Acceptance criteria:</strong></li>
+</ul>
+<pre><code class="language-gherkin">Scenario: First save
+  Given the configuration of example P3
+  When the user activates save-button
+  Then save-status shows &quot;Bike 1 saved.&quot;
+  And saved-item-1 is visible
+  When the user checks &quot;Lights&quot;
+  Then save-status is not visible
+</code></pre>
+<h3 id="FR-SAV-02">FR-SAV-02 Duplicate bike</h3>
+<ul>
+<li><strong>Statement:</strong> If the user activates the enabled <code>save-button</code> while a saved bike is identical to the current bike configuration, then the system shall add nothing and show <code>save-status</code> with MSG-25 naming that saved bike.</li>
+<li><strong>Rationale:</strong> The list never holds the same bike twice.</li>
+<li><strong>Verification:</strong> Test</li>
+<li><strong>Acceptance criteria:</strong></li>
+</ul>
+<pre><code class="language-gherkin">Scenario: Same bike, accessories checked in another order
+  Given the user selected card-frame-M, checked &quot;Lights&quot; then &quot;Kickstand&quot;, and activated save-button
+  When the user unchecks &quot;Lights&quot; and &quot;Kickstand&quot;, checks &quot;Kickstand&quot; then &quot;Lights&quot;
+  And the user activates save-button
+  Then save-status shows &quot;This bike is already saved as bike 1.&quot;
+  And saved-item-2 is not visible
+</code></pre>
+<h3 id="FR-SAV-03">FR-SAV-03 Saved bikes limit</h3>
+<ul>
+<li><strong>Statement:</strong> While no frame is selected, the system shall disable <code>save-button</code> and show <code>save-hint</code> with MSG-27. While a frame is selected and three bikes are saved, the system shall disable <code>save-button</code> and show <code>save-hint</code> with MSG-26. In every other state <code>save-button</code> shall be enabled and <code>save-hint</code> not visible.</li>
+<li><strong>Rationale:</strong> A bike without frame has nothing to keep, and the list stays short enough to compare at a glance.</li>
+<li><strong>Verification:</strong> Test</li>
+<li><strong>Acceptance criteria:</strong></li>
+</ul>
+<pre><code class="language-gherkin">Scenario: Fourth bike
+  Given three different bikes are saved
+  When the user selects card-frame-XL
+  Then save-button is disabled
+  And save-hint shows &quot;You can keep 3 bikes. Delete one to save this bike.&quot;
+</code></pre>
+<h3 id="FR-SAV-04">FR-SAV-04 Saved bike list</h3>
+<ul>
+<li><strong>Statement:</strong> The system shall show in <code>saved-list</code> one <code>saved-item-&lt;n&gt;</code> per saved bike, in the order of the list, <code>&lt;n&gt;</code> being its number, with the content of 03-ui-contract, section 3.2. While no bike is saved, the system shall show <code>saved-empty</code> and no <code>saved-item-&lt;n&gt;</code>.</li>
+<li><strong>Rationale:</strong> The customer recognizes each saved bike and its price without opening it.</li>
+<li><strong>Verification:</strong> Test</li>
+<li><strong>Acceptance criteria:</strong></li>
+</ul>
+<pre><code class="language-gherkin">Scenario: Content of a saved bike
+  Given the configuration of example P1
+  When the user activates save-button
+  Then the title of saved-item-1 reads &quot;Bike 1&quot;
+  And its description reads &quot;Frame L · 29\&quot; wheels · Sport 1×12 · Racing Red&quot;
+  And its accessories read &quot;Mudguards, Rear rack&quot;
+  And its quantity reads &quot;× 3&quot;
+  And its price reads &quot;€5,322.00&quot;
+</code></pre>
+<h3 id="FR-SAV-05">FR-SAV-05 Opening a saved bike</h3>
+<ul>
+<li><strong>Statement:</strong> When the user activates the <code>[data-role=&quot;open&quot;]</code> button of a saved bike, the system shall record the current configuration state in the undo history (FR-HIS-01), set the bike configuration to that saved bike exactly, end automatic frame mode, apply no cascade, and hide <code>notice</code>. The height field, the applied promo code and the saved list shall stay unchanged.</li>
+<li><strong>Rationale:</strong> The customer goes back to a kept bike in one step, and can undo it.</li>
+<li><strong>Verification:</strong> Test</li>
+<li><strong>Acceptance criteria:</strong></li>
+</ul>
+<pre><code class="language-gherkin">Scenario: Open, then undo
+  Given bike 1 is saved with the configuration of example P3
+  And the page is reloaded
+  And the user filled height-input with &quot;190&quot;
+  And the radio &quot;Frame XL&quot; is checked
+  When the user activates the open button of saved-item-1
+  Then the radio &quot;Frame S&quot; and the checkbox &quot;Kickstand&quot; are checked
+  When the user fills height-input with &quot;180&quot;
+  Then the radio &quot;Frame S&quot; is still checked
+  When the user activates undo-button
+  Then the radio &quot;Frame XL&quot; is checked
+</code></pre>
+<h3 id="FR-SAV-06">FR-SAV-06 Deleting a saved bike</h3>
+<ul>
+<li><strong>Statement:</strong> When the user activates the <code>[data-role=&quot;delete&quot;]</code> button of a saved bike, the system shall remove it from the list, number the following saved bikes again from its number, and write the list to <code>localStorage</code>. Deleting shall not change the bike configuration, the histories or the notice.</li>
+<li><strong>Rationale:</strong> The customer makes room for another bike.</li>
+<li><strong>Verification:</strong> Test</li>
+<li><strong>Acceptance criteria:</strong></li>
+</ul>
+<pre><code class="language-gherkin">Scenario: Numbers follow the list
+  Given three different bikes are saved
+  When the user activates the delete button of saved-item-1
+  Then saved-item-3 is not visible
+  And the title of saved-item-1 reads &quot;Bike 1&quot;
+  And the description of saved-item-1 is the description of the bike that was bike 2
+</code></pre>
+<h3 id="FR-SAV-07">FR-SAV-07 Kept across reloads</h3>
+<ul>
+<li><strong>Statement:</strong> When the page loads, the system shall read the saved list from <code>localStorage</code> under the key <code>atelier.saved</code> and show it. The saved list shall be kept by FR-ORD-03 and FR-ORD-05. Everything else (height, configuration, promo code, histories, order counter) starts again from its load-time state.</li>
+<li><strong>Rationale:</strong> The kept bikes are still there when the customer comes back.</li>
+<li><strong>Verification:</strong> Test</li>
+<li><strong>Acceptance criteria:</strong></li>
+</ul>
+<pre><code class="language-gherkin">Scenario: Reload
+  Given two different bikes are saved
+  When the page is reloaded
+  Then saved-item-1 and saved-item-2 are visible with the same content as before
+  And no frame radio is checked
+  And undo-button is disabled
+</code></pre>
+<h3 id="FR-SAV-08">FR-SAV-08 Unreadable storage</h3>
+<ul>
+<li><strong>Statement:</strong> If, when the page loads, the key <code>atelier.saved</code> is absent or holds a value that the page itself did not write, then the system shall start with an empty saved list, show <code>saved-empty</code>, raise no script error, and keep working; the next save shall replace that value.</li>
+<li><strong>Rationale:</strong> A damaged or foreign value never breaks the configurator.</li>
+<li><strong>Verification:</strong> Test</li>
+<li><strong>Acceptance criteria:</strong></li>
+</ul>
+<pre><code class="language-gherkin">Scenario Outline: Foreign values
+  Given localStorage holds &quot;&lt;value&gt;&quot; under the key &quot;atelier.saved&quot;
+  When the page loads
+  Then saved-empty is visible
+  And no script error is reported
+  When the user selects card-frame-M and activates save-button
+  Then save-status shows &quot;Bike 1 saved.&quot;
+
+  Examples:
+    | value   |
+    | {       |
+    | null    |
+    | 42      |
+    | [1,2,3] |
+</code></pre>
+
+</main>
+</body>
+</html>

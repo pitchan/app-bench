@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude Sonnet 5.6</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#0d0b09}
+canvas.gl{display:block;touch-action:none}
+body{color:#efe4cd;font:13px/1.35 system-ui,Segoe UI,sans-serif;font-variant-numeric:tabular-nums}
+h1{position:fixed;left:16px;top:10px;margin:0;font:600 22px Georgia,serif;letter-spacing:.04em;text-shadow:0 1px 6px #000;pointer-events:none}
+.card{position:fixed;background:rgba(20,16,12,.76);border:1px solid rgba(214,176,100,.32);border-radius:10px;backdrop-filter:blur(8px);box-sizing:border-box}
+#readout{left:12px;top:48px;width:270px;padding:10px 12px;max-height:calc(100% - 150px);overflow:auto}
+#panel{right:12px;top:12px;width:270px;padding:6px 12px 10px;max-height:calc(100% - 114px);overflow:auto}
+#bar{left:50%;bottom:12px;transform:translateX(-50%);display:flex;flex-wrap:wrap;justify-content:center;gap:6px 12px;padding:8px 10px;width:max-content;max-width:calc(100% - 24px)}
+.grp{display:flex;gap:3px}
+button{font:inherit;color:inherit;background:#2b231a;border:1px solid #5d4c31;border-radius:6px;padding:4px 9px;cursor:pointer}
+button:hover{border-color:#c9a45c}
+button:disabled{opacity:.4;cursor:default}
+button.on{background:#c9a45c;border-color:#e9c97f;color:#1b140a}
+.row{display:flex;justify-content:space-between;gap:8px;padding:2px 0}
+.row span:first-child{color:#b8a888}
+.row span:last-child{text-align:right}
+.ctl{margin-top:8px}
+.ctl label{display:flex;justify-content:space-between;align-items:center;color:#b8a888}
+input[type=number]{width:84px;font:inherit;color:#efe4cd;background:#171310;border:1px solid #5d4c31;border-radius:5px;padding:1px 4px;text-align:right}
+input[type=range]{width:100%;margin:4px 0;accent-color:#c9a45c}
+.ctl .grp{flex-wrap:wrap}
+.ctl .grp button{padding:2px 7px;font-size:12px}
+.en{display:grid;grid-template-columns:66px 1fr 72px;align-items:center;gap:6px;padding:2px 0;color:#b8a888}
+.en i{display:block;height:7px;background:#000a;border-radius:4px;overflow:hidden}
+.en b{display:block;height:100%;width:0}
+.en span:last-child{text-align:right;color:#efe4cd}
+.sep{border-top:1px solid #5d4c3166;margin:6px 0}
+.hide{display:none}
+@media (max-width:760px){
+#readout{width:200px;font-size:11px;max-height:45%}
+#panel{width:200px;font-size:11px;max-height:45%;top:48px}
+.en{grid-template-columns:52px 1fr 58px}
+input[type=number]{width:64px}
+h1{font-size:17px}
+}
+</style>
+</head>
+<body>
+<h1>Claude Sonnet 5.6</h1>
+<div id="readout" class="card">
+  <div class="row"><span>State</span><span id="r-phase"></span></div>
+  <div class="row"><span>Time since release</span><span id="r-time"></span></div>
+  <div class="row"><span>Swings</span><span id="r-count"></span></div>
+  <div class="row"><span>Last period</span><span id="r-period"></span></div>
+  <div class="sep"></div>
+  <div class="row"><span>Plane azimuth</span><span id="r-az"></span></div>
+  <div class="row"><span>Precession (+ clockwise)</span><span id="r-rate"></span></div>
+  <div class="row"><span>Full turn</span><span id="r-turn"></span></div>
+  <div class="sep"></div>
+  <div class="row"><span>Amplitude</span><span id="r-amp"></span></div>
+  <div class="row"><span>Closest last pass</span><span id="r-miss"></span></div>
+  <div class="row"><span>Pins fallen</span><span id="r-pins"></span></div>
+  <div class="sep"></div>
+  <div class="en"><span>Kinetic</span><i><b id="b-k" style="background:#e8a33c"></b></i><span id="e-k"></span></div>
+  <div class="en"><span>Potential</span><i><b id="b-p" style="background:#5b9bd5"></b></i><span id="e-p"></span></div>
+  <div class="en"><span>Drag loss</span><i><b id="b-d" style="background:#c0503f"></b></i><span id="e-d"></span></div>
+  <div class="en"><span>Sum</span><i><b id="b-s" style="background:#9dbb6a"></b></i><span id="e-s"></span></div>
+</div>
+<div id="panel" class="card">
+  <div class="ctl" data-key="latitude" data-min="-90" data-max="90" data-step="0.0001" data-label="Latitude (° N)">
+    <div class="grp"><button data-val="48.8462">Paris</button><button data-val="90">North Pole</button><button data-val="0">Equator</button><button data-val="-33.87">Sydney</button></div>
+  </div>
+  <div class="ctl" data-key="wireLength" data-min="10" data-max="100" data-step="0.5" data-label="Wire length (m)"></div>
+  <div class="ctl" data-key="bobMass" data-min="5" data-max="50" data-step="0.5" data-label="Bob mass (kg)"></div>
+  <div class="ctl" data-key="releaseDistance" data-min="0.5" data-max="5" data-step="0.05" data-label="Release distance (m)"></div>
+  <div class="ctl"><label>Earth rotation</label>
+    <div class="grp" id="mult"><button data-val="1">×1</button><button data-val="10">×10</button><button data-val="100">×100</button><button data-val="1000">×1000</button></div>
+  </div>
+  <div class="ctl"><label>Air drag <input type="checkbox" id="drag"></label></div>
+  <div class="ctl" data-key="gravity" data-min="0.5" data-max="25" data-step="0.01" data-label="Gravity (m/s²)">
+    <div class="grp"><button data-val="9.81">Earth</button><button data-val="3.71">Mars</button><button data-val="1.62">Moon</button></div>
+  </div>
+</div>
+<div id="bar" class="card">
+  <div class="grp"><button id="release" title="L">Release</button><button id="reset" title="R">Reset</button><button id="pause" title="Space">Pause</button></div>
+  <div class="grp"><button data-speed="0.25">0.25×</button><button data-speed="1" class="on">1×</button><button data-speed="60">60×</button><button data-speed="600">600×</button><button data-speed="3600">3600×</button></div>
+  <div class="grp"><button data-view="hall">Hall</button><button data-view="overhead">Overhead</button><button data-view="orbit">Orbit</button></div>
+  <div class="grp"><button id="tracebtn" class="on">Floor trace</button><button id="panels">Panels</button></div>
+</div>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+//#physics-begin
+const OMEGA_EARTH = 7.2921e-5, H = 0.01, BOB_R = 0.19, CLEAR = 0.06, PIN_R = 0.012;
+const DEFAULTS = { latitude: 48.8462, gravity: 9.81, wireLength: 67, bobMass: 28, releaseDistance: 3, rotationMultiplier: 1, airDrag: false };
+
+// State is the bob relative to the pivot in the floor frame: x east, y north, z up.
+function createSim(s) {
+  const L = s.wireLength, g = s.gravity, m = s.bobMass;
+  const lat = s.latitude * Math.PI / 180, W = OMEGA_EARTH * s.rotationMultiplier;
+  const cy = H * W * Math.cos(lat), cz = H * W * Math.sin(lat); // h * Omega
+  const den = 1 + cy * cy + cz * cz;
+  const k = s.airDrag ? 0.5 * 1.225 * 0.47 * Math.PI * BOB_R * BOB_R / m : 0;
+  const sim = {
+    L, x: 0, y: s.releaseDistance, z: -Math.sqrt(L * L - s.releaseDistance ** 2),
+    vx: 0, vy: 0, vz: 0, steps: 0, dissipated: 0,
+    get t() { return this.steps * H; },
+    height() { return (this.x * this.x + this.y * this.y) / (L - this.z); },
+    energy() {
+      const kinetic = 0.5 * m * (this.vx ** 2 + this.vy ** 2 + this.vz ** 2);
+      return { kinetic, potential: m * g * this.height(), dissipated: this.dissipated };
+    }
+  };
+
+  // Solves u + (h Omega) x u = w, the implicit midpoint form of the Coriolis term.
+  const solve = (wx, wy, wz, out) => {
+    const cw = cy * wy + cz * wz;
+    out[0] = (wx - (cy * wz - cz * wy)) / den;
+    out[1] = (wy - cz * wx + cw * cy) / den;
+    out[2] = (wz + cy * wx + cw * cz) / den;
+  };
+  const A = [0, 0, 0], B = [0, 0, 0];
+
+  function drag() {
+    if (!k) return;
+    const v2 = sim.vx * sim.vx + sim.vy * sim.vy + sim.vz * sim.vz;
+    const f = 1 / (1 + k * Math.sqrt(v2) * H / 2);
+    sim.vx *= f; sim.vy *= f; sim.vz *= f;
+    sim.dissipated += 0.5 * m * v2 * (1 - f * f);
+  }
+
+  // ----- pins: 36 thin posts on a ring, knocked over by contact with the sphere -----
+  const ringR = 0.9 * s.releaseDistance, reach = BOB_R + PIN_R;
+  sim.ringR = ringR;
+  sim.pinHeight = CLEAR + (L - Math.sqrt(L * L - ringR * ringR)) + 0.14;
+  sim.pins = Array.from({ length: 36 }, (_, i) => {
+    const a = i * Math.PI / 18;
+    return { e: ringR * Math.sin(a), n: ringR * Math.cos(a), fallen: false, de: 0, dn: 0 };
+  });
+  function touchPins() {
+    const r2 = sim.x * sim.x + sim.y * sim.y, lo = Math.max(0, ringR - reach), hi = ringR + reach;
+    if (r2 < lo * lo || r2 > hi * hi) return;
+    const dz = Math.max(0, CLEAR + BOB_R + sim.height() - sim.pinHeight);
+    for (const p of sim.pins) {
+      if (p.fallen) continue;
+      const de = p.e - sim.x, dn = p.n - sim.y;
+      if (de * de + dn * dn + dz * dz >= reach * reach) continue;
+      p.fallen = true;
+      const v = Math.hypot(sim.vx, sim.vy);
+      p.de = v > 1e-6 ? sim.vx / v : p.e / ringR;
+      p.dn = v > 1e-6 ? sim.vy / v : p.n / ringR;
+    }
+  }
+
+  // ----- measurements, all taken from the integrated motion -----
+  // The radial velocity changes sign at each turning point (max) and closest pass (min).
+  const meas = sim.meas = { extremes: 0, count: 0, period: null, azimuth: 0, amplitude: s.releaseDistance, miss: null, rate: null };
+  const times = [0];
+  let seekMin = true, prevS = 0, lastDir = 0, unwrapped = 0;
+  const fit = { n: 1, t: 0, a: 0, tt: 0, ta: 0 };
+  function measure(px, py) {
+    const S = sim.x * sim.vx + sim.y * sim.vy;
+    if (seekMin ? (prevS < 0 && S >= 0) : (prevS > 0 && S <= 0)) {
+      const f = prevS / (prevS - S), e = px + f * (sim.x - px), n = py + f * (sim.y - py);
+      if (seekMin) meas.miss = Math.hypot(e, n);
+      else {
+        const t = (sim.steps - 1 + f) * H, k = ++meas.extremes;
+        times.push(t);
+        meas.amplitude = Math.hypot(e, n);
+        if (k % 2 === 0) { meas.count = k / 2; meas.period = t - times[k - 2]; }
+        const dir = Math.atan2(e, n) * 180 / Math.PI;
+        // successive turning points are opposite each other, plus the precession
+        let delta = (dir - lastDir - 180) % 360;
+        if (delta > 180) delta -= 360; else if (delta <= -180) delta += 360;
+        lastDir = dir; unwrapped += delta;
+        meas.azimuth = ((dir % 180) + 180) % 180;
+        const h = t / 3600;
+        fit.n++; fit.t += h; fit.a += unwrapped; fit.tt += h * h; fit.ta += h * unwrapped;
+        if (fit.n >= 3) meas.rate = (fit.n * fit.ta - fit.t * fit.a) / (fit.n * fit.tt - fit.t * fit.t);
+      }
+      seekMin = !seekMin;
+    }
+    prevS = S;
+  }
+
+  // Constrained (RATTLE) step: gravity, Coriolis and wire tension, with drag split around it.
+  sim.step = function () {
+    drag();
+    const px = sim.x, py = sim.y, pz = sim.z;
+    solve(sim.vx, sim.vy, sim.vz - g * H / 2, A);
+    solve(px * H / 2, py * H / 2, pz * H / 2, B);
+    const qx = px + H * A[0], qy = py + H * A[1], qz = pz + H * A[2];
+    const sx = H * B[0], sy = H * B[1], sz = H * B[2];
+    const qs = qx * sx + qy * sy + qz * sz, ss = sx * sx + sy * sy + sz * sz;
+    const c = qx * qx + qy * qy + qz * qz - L * L;
+    const lambda = c / (qs + Math.sqrt(qs * qs - ss * c)); // wire tension multiplier
+    let x = qx - lambda * sx, y = qy - lambda * sy, z = qz - lambda * sz;
+    const n = L / Math.sqrt(x * x + y * y + z * z);
+    x *= n; y *= n; z *= n;
+    const hx = A[0] - lambda * B[0], hy = A[1] - lambda * B[1], hz = A[2] - lambda * B[2];
+    let vx = hx - (cy * hz - cz * hy), vy = hy - cz * hx, vz = hz + cy * hx - g * H / 2;
+    const radial = (vx * x + vy * y + vz * z) / (L * L);
+    sim.x = x; sim.y = y; sim.z = z;
+    sim.vx = vx - radial * x; sim.vy = vy - radial * y; sim.vz = vz - radial * z;
+    drag();
+    sim.steps++;
+    measure(px, py);
+    touchPins();
+  };
+  return sim;
+}
+//#physics-end
+
+const settings = { ...DEFAULTS };
+let sim = createSim(settings), held = true, holdClock = 0, acc = 0, last = null;
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.domElement.className = 'gl';
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x0d0b09);
+scene.fog = new THREE.FogExp2(0x2a241d, 0.0035);
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.45;
+const camera = new THREE.PerspectiveCamera(70, innerWidth / innerHeight, 0.08, 600);
+const HALL_R = 26;
+
+// ---------- canvas textures (seeded, so the hall looks the same every time) ----------
+function rng(seed) { return () => (seed = (seed * 16807) % 2147483647) / 2147483647; }
+function canvasTex(w, h, draw) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  draw(c.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  return t;
+}
+function speckle(g, w, h, r, n, a) {
+  for (let i = 0; i < n; i++) {
+    g.fillStyle = r() < 0.5 ? `rgba(40,30,20,${a * r()})` : `rgba(255,245,225,${a * r()})`;
+    g.fillRect(r() * w, r() * h, 1 + r() * 2.5, 1 + r() * 2.5);
+  }
+}
+function stoneCanvas(cols, rows, base, offset) {
+  return (g, w, h) => {
+    const r = rng(cols * 977 + rows);
+    const bw = w / cols, bh = h / rows;
+    for (let j = 0; j < rows; j++) for (let i = -1; i < cols; i++) {
+      const x = i * bw + (offset && j % 2 ? bw / 2 : 0), l = base[2] + (r() - 0.5) * 9;
+      g.fillStyle = `hsl(${base[0]},${base[1]}%,${l}%)`;
+      g.fillRect(x, j * bh, bw, bh);
+      g.strokeStyle = 'rgba(45,35,25,0.55)'; g.lineWidth = 2.5;
+      g.strokeRect(x, j * bh, bw, bh);
+    }
+    speckle(g, w, h, r, 9000, 0.22);
+  };
+}
+const wallTex = canvasTex(512, 512, stoneCanvas(4, 8, [36, 24, 62], true));
+const floorTex = canvasTex(512, 512, stoneCanvas(4, 4, [30, 12, 40], false));
+floorTex.repeat.set(10, 10);
+const domeTex = canvasTex(1024, 512, (g, w, h) => {
+  g.fillStyle = '#a89878'; g.fillRect(0, 0, w, h);
+  const cols = 32, rows = 6, cw = w / cols, rh = h / rows;
+  for (let j = 0; j < rows - 1; j++) for (let i = 0; i < cols; i++) {
+    for (let s = 0; s < 3; s++) {
+      g.fillStyle = ['#8d7d62', '#73644e', '#5f5241'][s];
+      const p = 5 + s * 4;
+      g.fillRect(i * cw + p, (j + 0.6) * rh + p, cw - 2 * p, rh - 2 * p);
+    }
+    g.fillStyle = '#c9a65a';
+    g.beginPath(); g.arc((i + 0.5) * cw, (j + 1.1) * rh, 3, 0, 7); g.fill();
+  }
+  speckle(g, w, h, rng(5), 12000, 0.18);
+});
+
+// ---------- materials ----------
+const std = o => new THREE.MeshStandardMaterial(o);
+const mat = {
+  brass: new THREE.MeshPhysicalMaterial({ color: 0xe0b25a, metalness: 1, roughness: 0.2, clearcoat: 0.3, clearcoatRoughness: 0.2, envMapIntensity: 1.8 }),
+  darkBrass: std({ color: 0x8a6a34, metalness: 1, roughness: 0.42 }),
+  steel: std({ color: 0xc4cad0, metalness: 1, roughness: 0.34, envMapIntensity: 1.6 }),
+  column: std({ color: 0xc7b595, roughness: 0.78, map: canvasTex(256, 512, (g, w, h) => { g.fillStyle = '#e8ddc6'; g.fillRect(0, 0, w, h); speckle(g, w, h, rng(3), 6000, 0.25); }) }),
+  trim: std({ color: 0x8f7c5c, roughness: 0.72 }),
+  floor: std({ map: floorTex, roughness: 0.6, metalness: 0.05 }),
+  window: new THREE.MeshBasicMaterial({ color: new THREE.Color(1.5, 1.2, 0.8), fog: false }),
+  sky: new THREE.MeshBasicMaterial({ color: new THREE.Color(1.3, 1.6, 2.1), fog: false, side: THREE.DoubleSide }),
+  thread: std({ color: 0xd9c7a0, roughness: 0.9 }),
+  pin: std({ color: 0xf0e6cf, roughness: 0.35 }),
+  pinHead: std({ color: 0xa3261c, roughness: 0.3 })
+};
+
+// ---------- hall ----------
+const floor = new THREE.Mesh(new THREE.CircleGeometry(HALL_R, 96), mat.floor);
+floor.rotation.x = -Math.PI / 2; floor.position.y = -0.004; floor.receiveShadow = true;
+scene.add(floor);
+
+let hall = null;
+function disposeGroup(g) {
+  if (!g) return;
+  scene.remove(g);
+  g.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.isInstancedMesh) o.dispose(); if (o.userData.ownMaterial) { o.material.map?.dispose(); o.material.dispose(); } });
+}
+function buildHall(pivotY) {
+  disposeGroup(hall);
+  hall = new THREE.Group();
+  const apex = pivotY + 2.2, domeH = Math.min(14, 0.45 * apex + 1), spring = apex - domeH;
+  const add = (geo, material, x = 0, y = 0, z = 0) => { const m = new THREE.Mesh(geo, material); m.position.set(x, y, z); hall.add(m); return m; };
+
+  const wt = wallTex.clone(); wt.repeat.set(36, spring / 4); wt.needsUpdate = true;
+  add(new THREE.CylinderGeometry(HALL_R, HALL_R, spring, 96, 1, true), std({ map: wt, roughness: 0.85, side: THREE.BackSide }), 0, spring / 2).userData.ownMaterial = true;
+
+  const tiers = Math.max(1, Math.round(spring / 13)), th = spring / tiers, N = 20;
+  const inst = (geo, material, count, place) => {
+    const m = new THREE.InstancedMesh(geo, material, count), o = new THREE.Object3D();
+    for (let i = 0; i < count; i++) { place(o, i); o.updateMatrix(); m.setMatrixAt(i, o.matrix); }
+    hall.add(m);
+  };
+  const around = (o, i, radius, y, shift) => {
+    const a = ((i % N) + shift) / N * Math.PI * 2;
+    o.position.set(radius * Math.sin(a), y, radius * Math.cos(a)); o.rotation.set(0, a + Math.PI, 0);
+  };
+  const tierY = i => Math.floor(i / N) * th;
+  const colR = Math.min(0.7, 0.3 + th * 0.035);
+  inst(new THREE.CylinderGeometry(colR * 0.84, colR, th - 1.2, 20), mat.column, N * tiers, (o, i) => around(o, i, HALL_R - 0.9, tierY(i) + th / 2 - 0.05, 0));
+  inst(new THREE.BoxGeometry(colR * 2.7, 0.55, colR * 2.7), mat.trim, N * tiers, (o, i) => around(o, i, HALL_R - 0.9, tierY(i) + 0.27, 0));
+  inst(new THREE.BoxGeometry(colR * 2.6, 0.6, colR * 2.6), mat.trim, N * tiers, (o, i) => around(o, i, HALL_R - 0.9, tierY(i) + th - 0.85, 0));
+
+  const ww = 2.4, wh = Math.max(1.6, th * 0.55);
+  const arch = (w, h) => {
+    const s = new THREE.Shape();
+    s.moveTo(-w / 2, 0); s.lineTo(w / 2, 0); s.lineTo(w / 2, h - w / 2);
+    s.absarc(0, h - w / 2, w / 2, 0, Math.PI, false); s.lineTo(-w / 2, 0);
+    return new THREE.ShapeGeometry(s, 16);
+  };
+  const sill = th * 0.18;
+  inst(arch(ww + 0.7, wh + 0.45), mat.trim, N * tiers, (o, i) => around(o, i, HALL_R - 0.14, tierY(i) + sill - 0.1, 0.5));
+  // Only the upper tiers are glazed; the ground tier holds dark doorways.
+  inst(arch(ww, wh), std({ color: 0x1d1712, roughness: 1 }), N, (o, i) => around(o, i, HALL_R - 0.2, sill, 0.5));
+  if (tiers > 1) inst(arch(ww, wh), mat.window, N * (tiers - 1), (o, i) => around(o, i, HALL_R - 0.2, th + tierY(i) + sill, 0.5));
+  else inst(arch(1.1, 1.6), mat.window, N, (o, i) => around(o, i, HALL_R - 0.24, sill + wh * 0.3, 0.5));
+
+  for (let j = 1; j <= tiers; j++) {
+    const ring = add(new THREE.TorusGeometry(HALL_R - 0.6, 0.42, 8, 128), mat.trim, 0, j * th - 0.3);
+    ring.rotation.x = Math.PI / 2;
+  }
+
+  const t0 = 0.11;
+  const dome = add(new THREE.SphereGeometry(HALL_R, 96, 32, 0, Math.PI * 2, t0, Math.PI / 2 - t0), std({ map: domeTex, roughness: 0.9, side: THREE.BackSide, emissive: 0x2a2116, emissiveMap: domeTex }), 0, spring);
+  dome.scale.y = domeH / HALL_R; dome.userData.ownMaterial = false;
+  const eyeR = HALL_R * Math.sin(t0), eyeY = spring + domeH * Math.cos(t0);
+  add(new THREE.CircleGeometry(eyeR, 48), mat.sky, 0, eyeY + 0.35).rotation.x = Math.PI / 2;
+  add(new THREE.TorusGeometry(eyeR, 0.22, 10, 64), mat.darkBrass, 0, eyeY).rotation.x = Math.PI / 2;
+  // pivot mount: cross beams in the oculus, a stem and a brass clamp
+  add(new THREE.BoxGeometry(eyeR * 2, 0.18, 0.18), mat.darkBrass, 0, eyeY);
+  add(new THREE.BoxGeometry(0.18, 0.18, eyeR * 2), mat.darkBrass, 0, eyeY);
+  const stem = eyeY - pivotY;
+  if (stem > 0) add(new THREE.CylinderGeometry(0.07, 0.07, stem, 12), mat.darkBrass, 0, pivotY + stem / 2);
+  add(new THREE.CylinderGeometry(0.22, 0.12, 0.25, 24), mat.brass, 0, pivotY + 0.1);
+  scene.add(hall);
+}
+
+// ---------- lights ----------
+scene.add(new THREE.HemisphereLight(0xbfd0ff, 0x4a3826, 0.75));
+const sun = new THREE.DirectionalLight(0xffe6bd, 2.6);
+sun.castShadow = true;
+sun.shadow.mapSize.set(4096, 4096);
+sun.shadow.bias = -0.0002; sun.shadow.normalBias = 0.008;
+scene.add(sun, sun.target);
+const sunDir = new THREE.Vector3(0.38, 1, 0.3).normalize();
+const lamps = [];
+for (let i = 0; i < 4; i++) {
+  const lamp = new THREE.PointLight(0xffb866, 150, 0, 2), a = (i + 0.5) * Math.PI / 2;
+  lamp.position.set(19 * Math.sin(a), 6, 19 * Math.cos(a));
+  scene.add(lamp); lamps.push(lamp);
+}
+const crown = new THREE.PointLight(0xd8e4ff, 700, 0, 2);
+scene.add(crown);
+function fitLights(L, dialR) {
+  const half = dialR * 1.35 + 0.5, dist = L + 40, c = sun.shadow.camera;
+  sun.position.copy(sunDir).multiplyScalar(dist);
+  c.left = c.bottom = -half; c.right = c.top = half; c.near = 1; c.far = dist + 30;
+  c.updateProjectionMatrix();
+  crown.position.set(3, Math.max(4, L - 4), 3);
+}
+
+// ---------- bob, wire, release thread ----------
+const bob = new THREE.Group();
+const ball = new THREE.Mesh(new THREE.SphereGeometry(BOB_R, 64, 48), mat.brass);
+const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.055, 0.06, 24), mat.darkBrass);
+collar.position.y = BOB_R + 0.02;
+const band = new THREE.Mesh(new THREE.TorusGeometry(BOB_R - 0.002, 0.005, 8, 72), mat.darkBrass);
+band.rotation.x = Math.PI / 2;
+bob.add(ball, collar, band);
+bob.children.forEach(m => { m.castShadow = true; });
+ball.receiveShadow = true;
+const unitRod = new THREE.CylinderGeometry(1, 1, 1, 8, 1, true);
+const wire = new THREE.Mesh(unitRod, mat.steel);
+wire.castShadow = true; wire.frustumCulled = false;
+scene.add(bob, wire);
+
+const UP = new THREE.Vector3(0, 1, 0), tmpA = new THREE.Vector3(), tmpB = new THREE.Vector3();
+function placeRod(mesh, a, b, radius) {
+  tmpA.subVectors(b, a);
+  const len = tmpA.length();
+  mesh.position.copy(a).addScaledVector(tmpA, 0.5);
+  mesh.scale.set(radius, len || 1e-6, radius);
+  mesh.quaternion.setFromUnitVectors(UP, tmpA.normalize());
+}
+
+const tether = new THREE.Group(); scene.add(tether);
+const post = new THREE.Group();
+const postShaft = new THREE.Mesh(unitRod, mat.darkBrass), postFoot = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.14, 0.04, 24), mat.darkBrass), postKnob = new THREE.Mesh(new THREE.SphereGeometry(0.035, 16, 12), mat.brass);
+post.add(postShaft, postFoot, postKnob);
+const threadA = new THREE.Mesh(unitRod, mat.thread), threadB = new THREE.Mesh(unitRod, mat.thread);
+const flame = new THREE.Mesh(new THREE.SphereGeometry(1, 12, 10), new THREE.MeshBasicMaterial({ color: new THREE.Color(5, 2.2, 0.5), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
+const flameLight = new THREE.PointLight(0xff8a30, 0, 4, 2);
+tether.add(post, threadA, threadB, flame, flameLight);
+const threadStart = new THREE.Vector3(), threadEnd = new THREE.Vector3(), threadMid = new THREE.Vector3();
+let burnAge = -1; // seconds since the thread broke; negative while intact
+
+function fitTether() {
+  const d = settings.releaseDistance, y = sim.L + sim.z + CLEAR + BOB_R, postD = d + BOB_R + 0.4;
+  threadStart.set(0, y, -(d + BOB_R * 0.98));
+  threadEnd.set(0, y, -postD);
+  threadMid.addVectors(threadStart, threadEnd).multiplyScalar(0.5);
+  postShaft.position.set(0, y / 2, -postD); postShaft.scale.set(0.022, y, 0.022);
+  postFoot.position.set(0, 0.02, -postD); postKnob.position.copy(threadEnd);
+  post.children.forEach(m => { m.castShadow = true; });
+}
+function drawTether(flameLevel, dt) {
+  if (burnAge >= 0) burnAge += dt;
+  const b = Math.max(0, burnAge), droop = Math.min(1, b * b * 5), visible = burnAge < 2.5;
+  tmpB.copy(threadMid).lerp(threadStart, droop * 0.9); tmpB.y -= droop * 0.12;
+  // the half tied to the bob vanishes quickly; the other droops from its post
+  threadA.visible = visible && burnAge < 0.25;
+  placeRod(threadA, threadStart, tmpB, 0.006);
+  tmpB.copy(threadMid).lerp(threadEnd, droop); tmpB.y = threadEnd.y - droop * Math.min(0.35, threadEnd.y - 0.02);
+  threadB.visible = visible;
+  placeRod(threadB, tmpB, threadEnd, 0.006);
+  const level = burnAge < 0 ? flameLevel : Math.max(0, 1 - burnAge * 2.5);
+  flame.visible = level > 0.01;
+  flame.position.copy(threadMid); flame.position.y += 0.025 * level;
+  const flick = 1 + 0.18 * Math.sin(performance.now() * 0.04);
+  flame.scale.set(0.022 * level, 0.055 * level * flick, 0.022 * level);
+  flameLight.position.copy(flame.position); flameLight.intensity = 3 * level * flick;
+}
+
+// ---------- dial ----------
+const dialRadius = d => Math.max(1.4, 1.3 * d);
+let dial = null;
+function buildDial(R) {
+  disposeGroup(dial);
+  dial = new THREE.Group();
+  const S = 2048, half = S / 2, px = half / (1.2 * R); // canvas covers ±1.2 R
+  const tex = canvasTex(S, S, g => {
+    const r = rng(11), u = R * px;
+    const circle = (rad, fill) => { g.beginPath(); g.arc(half, half, rad, 0, Math.PI * 2); g.fillStyle = fill; g.fill(); };
+    const line = (a, r0, r1, w, col) => {
+      g.strokeStyle = col; g.lineWidth = w; g.beginPath();
+      g.moveTo(half + r0 * Math.sin(a), half - r0 * Math.cos(a)); g.lineTo(half + r1 * Math.sin(a), half - r1 * Math.cos(a)); g.stroke();
+    };
+    const ring = (rad, w, col) => { g.beginPath(); g.arc(half, half, rad, 0, Math.PI * 2); g.strokeStyle = col; g.lineWidth = w; g.stroke(); };
+    circle(half, '#6d5c45'); circle(1.19 * u, '#3a332c'); circle(u, '#24211f'); circle(0.8 * u, '#cdb48a');
+    for (let i = 0; i < 42000; i++) {
+      const a = r() * 7, q = Math.sqrt(r()) * 0.795 * u;
+      g.fillStyle = r() < 0.5 ? 'rgba(110,80,45,.28)' : 'rgba(255,238,200,.35)';
+      g.fillRect(half + q * Math.cos(a), half + q * Math.sin(a), 2.5, 2.5);
+    }
+    for (let i = 0; i < 36; i++) line(i * Math.PI / 18, 0.05 * u, 0.8 * u, i % 9 ? 1.5 : 4, i % 9 ? 'rgba(80,58,32,.22)' : 'rgba(80,58,32,.55)');
+    ring(0.03 * u, 4, '#6b4e28');
+    ring(0.8 * u, 9, '#d8ae58'); ring(u, 9, '#d8ae58'); ring(1.19 * u, 6, '#b08c48'); ring(0.985 * u, 2, '#d8ae58');
+    for (let i = 0; i < 360; i++) {
+      const long = i % 10 === 0 ? 0.075 : i % 5 === 0 ? 0.055 : 0.035;
+      line(i * Math.PI / 180, (0.985 - long) * u, 0.985 * u, i % 10 === 0 ? 5 : i % 5 === 0 ? 3.5 : 2, '#f0cf82');
+    }
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    const text = (str, deg, rad, size, col) => {
+      const a = deg * Math.PI / 180;
+      g.save(); g.translate(half + rad * Math.sin(a), half - rad * Math.cos(a)); g.rotate(a);
+      g.font = `600 ${size}px Georgia, serif`; g.fillStyle = col; g.fillText(str, 0, 0); g.restore();
+    };
+    for (let deg = 0; deg < 360; deg += 10) text(deg + '°', deg, 0.858 * u, u * 0.042, '#f3dca4');
+    ['N', 'E', 'S', 'W'].forEach((c, i) => {
+      const a = i * Math.PI / 2;
+      line(a, 1.0 * u, 1.035 * u, 14, '#e9c374');
+      g.font = `700 ${u * 0.12}px Georgia, serif`; g.fillStyle = i ? '#f0d596' : '#ff9d6c';
+      g.fillText(c, half + 1.11 * u * Math.sin(a), half - 1.11 * u * Math.cos(a));
+    });
+  });
+  const disc = new THREE.Mesh(new THREE.CircleGeometry(1.2 * R, 128), std({ map: tex, roughness: 0.68, metalness: 0.1 }));
+  disc.rotation.x = -Math.PI / 2; disc.receiveShadow = true; disc.userData.ownMaterial = true;
+  const rim = new THREE.Mesh(new THREE.TorusGeometry(1.2 * R, 0.03, 10, 160), mat.darkBrass);
+  rim.rotation.x = Math.PI / 2;
+  dial.add(disc, rim);
+  scene.add(dial);
+}
+
+// ---------- pins ----------
+let pinGroup = null, pinMeshes = [];
+const pinHeadGeo = new THREE.SphereGeometry(0.022, 14, 10);
+function buildPins() {
+  if (pinGroup) { scene.remove(pinGroup); pinMeshes[0].children[0].geometry.dispose(); }
+  pinGroup = new THREE.Group();
+  const h = sim.pinHeight, shaft = new THREE.CylinderGeometry(PIN_R, PIN_R, h, 12);
+  shaft.translate(0, h / 2, 0);
+  pinMeshes = sim.pins.map(p => {
+    const g = new THREE.Group(), a = new THREE.Mesh(shaft, mat.pin), b = new THREE.Mesh(pinHeadGeo, mat.pinHead);
+    b.position.y = h - 0.012;
+    a.castShadow = b.castShadow = a.receiveShadow = true;
+    g.add(a, b); g.position.set(p.e, 0, -p.n);
+    g.userData.angle = 0;
+    pinGroup.add(g);
+    return g;
+  });
+  scene.add(pinGroup);
+}
+function animatePins(dt) {
+  const flat = Math.PI / 2 - Math.asin(Math.min(0.5, 0.02 / sim.pinHeight));
+  sim.pins.forEach((p, i) => {
+    const g = pinMeshes[i], u = g.userData;
+    if (!p.fallen || u.angle >= flat) return;
+    u.speed = (u.speed || 2) + 14 * dt;
+    u.angle = Math.min(flat, u.angle + u.speed * dt);
+    tmpA.set(p.de, 0, -p.dn);
+    g.quaternion.setFromAxisAngle(tmpB.crossVectors(UP, tmpA).normalize(), u.angle);
+  });
+}
+
+// ---------- floor trace ----------
+const TRACE_EVERY = 12, TRACE_LIFE = 3600; // steps between samples; fade time in simulated seconds
+const traceCanvas = document.createElement('canvas');
+traceCanvas.width = traceCanvas.height = 2048;
+const tg = traceCanvas.getContext('2d');
+const traceTex = new THREE.CanvasTexture(traceCanvas);
+traceTex.colorSpace = THREE.SRGBColorSpace;
+traceTex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+const trace = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), std({ map: traceTex, transparent: true, depthWrite: false, roughness: 0.9 }));
+trace.rotation.x = -Math.PI / 2; trace.position.y = 0.004; trace.receiveShadow = true;
+scene.add(trace);
+let traceHalf = 3, tracePts = [], traceLast = null, traceFade = 0, traceDirty = false, traceUpload = 0;
+function clearTrace() {
+  traceHalf = settings.releaseDistance * 1.05 + 0.05;
+  trace.scale.set(2 * traceHalf, 2 * traceHalf, 1);
+  tg.clearRect(0, 0, 2048, 2048);
+  tracePts = []; traceLast = [sim.x, sim.y]; traceFade = 0; traceDirty = true;
+}
+function drawTrace(simDt, dt) {
+  traceFade += simDt;
+  const keep = Math.exp(-traceFade / TRACE_LIFE);
+  if (keep < 0.95) {
+    tg.globalCompositeOperation = 'destination-out';
+    tg.fillStyle = `rgba(0,0,0,${1 - keep})`; tg.fillRect(0, 0, 2048, 2048);
+    tg.globalCompositeOperation = 'source-over';
+    traceFade = 0; traceDirty = true;
+  }
+  if (tracePts.length) {
+    const k = 1024 / traceHalf, w = Math.max(2.5, 0.016 * k);
+    const stroke = (off, width, col) => {
+      tg.beginPath(); tg.moveTo(1024 + traceLast[0] * k + off, 1024 - traceLast[1] * k + off);
+      for (const p of tracePts) tg.lineTo(1024 + p[0] * k + off, 1024 - p[1] * k + off);
+      tg.strokeStyle = col; tg.lineWidth = width; tg.stroke();
+    };
+    tg.lineJoin = 'round';
+    stroke(w * 0.6, w * 0.7, 'rgba(255,240,205,.45)');
+    stroke(0, w, 'rgba(84,52,24,.8)');
+    traceLast = tracePts[tracePts.length - 1];
+    tracePts = []; traceDirty = true;
+  }
+  traceUpload += dt;
+  if (traceDirty && traceUpload > 0.033) { traceTex.needsUpdate = true; traceDirty = false; traceUpload = 0; }
+}
+
+// ---------- cameras ----------
+let view = 'hall';
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true; controls.enablePan = false;
+controls.minDistance = 1.2; controls.maxDistance = 23;
+function setView(name) {
+  view = name;
+  const pivotY = sim.L + CLEAR + BOB_R, R = dialRadius(settings.releaseDistance), aspect = camera.aspect, deg = 180 / Math.PI;
+  const az = 112 / deg;
+  controls.enabled = name === 'orbit';
+  camera.up.set(0, 1, 0);
+  camera.near = 0.08;
+  if (name === 'hall') {
+    const D = Math.min(20, Math.max(14, 0.12 * sim.L + 11)), eye = 2.6;
+    const top = Math.atan((pivotY + 0.9 - eye) / D), bot = Math.atan(-eye / Math.max(4, D - 1.2 * R)) - 0.11;
+    const wide = 2 * Math.atan(1.25 * R / D / aspect);
+    camera.fov = Math.min(108, Math.max(38, (top - bot) * deg + 3, wide * deg));
+    camera.position.set(D * Math.sin(az), eye, -D * Math.cos(az));
+    const pitch = (top + bot) / 2;
+    camera.lookAt(0, eye + D * Math.tan(pitch), 0);
+  } else if (name === 'overhead') {
+    const half = 1.25 * R, h = Math.min(half / Math.tan(22 / deg), pivotY - 0.8);
+    camera.fov = 2 * Math.atan(half * 1.1 / h / Math.min(1, aspect)) * deg;
+    camera.position.set(0, h, 0);
+    camera.up.set(0, 0, -1);
+    camera.lookAt(0, 0, 0);
+    camera.near = h * 0.55; // keeps the wire from filling the lens as it passes
+  } else {
+    const ty = Math.min(pivotY * 0.3, 5), D = Math.max(9, 2.4 * R);
+    camera.fov = aspect < 1 ? 75 : 55;
+    camera.position.set(D * Math.sin(az), ty * 0.6 + 2.5, -D * Math.cos(az));
+    controls.target.set(0, ty, 0);
+    controls.update();
+  }
+  camera.updateProjectionMatrix();
+  document.querySelectorAll('[data-view]').forEach(b => b.classList.toggle('on', b.dataset.view === name));
+}
+
+// ---------- experiment state ----------
+let paused = false, speed = 1, autoRelease = true, builtL = null, builtD = null;
+function reset() {
+  sim = createSim(settings);
+  held = true; autoRelease = false; acc = 0; burnAge = -1; holdClock = 0;
+  const L = settings.wireLength, d = settings.releaseDistance, moved = L !== builtL || d !== builtD;
+  if (L !== builtL) buildHall(L + CLEAR + BOB_R);
+  if (d !== builtD) buildDial(dialRadius(d));
+  builtL = L; builtD = d;
+  buildPins(); fitTether(); clearTrace();
+  fitLights(L, dialRadius(d));
+  if (moved) setView(view);
+  updateHud();
+}
+function release() {
+  if (!held) return;
+  held = false; burnAge = 0; acc = 0;
+}
+
+const MAX_STEPS = 40000; // 3600x needs 6000 per frame at 60 fps
+let prev = { x: 0, y: 0, z: 0 }, hudClock = 0;
+const pivot = new THREE.Vector3(), bobTop = new THREE.Vector3();
+
+function advance(dt) {
+  acc += dt * speed;
+  let n = Math.floor(acc / H);
+  if (n > MAX_STEPS) { n = MAX_STEPS; acc = n * H; }
+  if (n) acc = Math.max(0, acc - n * H);
+  for (let i = 0; i < n; i++) {
+    if (i === n - 1) prev = { x: sim.x, y: sim.y, z: sim.z };
+    sim.step();
+    if (sim.steps % TRACE_EVERY === 0) tracePts.push([sim.x, sim.y]);
+  }
+  return n * H;
+}
+
+function frame(now) {
+  requestAnimationFrame(frame);
+  const elapsed = last === null ? 0 : Math.max(0, (now - last) / 1000);
+  last = now;
+  const dt = Math.min(elapsed, 0.1);
+  let simDt = 0;
+  if (held) {
+    if (autoRelease && !paused) { holdClock += elapsed; if (holdClock >= 1) release(); }
+  } else if (!paused) simDt = advance(dt);
+
+  // draw between the last two physics states so that 1x and 0.25x stay smooth
+  let { x, y, z } = sim;
+  if (!held && sim.steps) {
+    const a = Math.min(1, acc / H);
+    x = prev.x + (x - prev.x) * a; y = prev.y + (y - prev.y) * a; z = prev.z + (z - prev.z) * a;
+  }
+  const n = sim.L / Math.hypot(x, y, z);
+  x *= n; y *= n; z *= n;
+  pivot.set(0, sim.L + CLEAR + BOB_R, 0);
+  bob.position.set(x, pivot.y + z, -y);
+  bobTop.subVectors(pivot, bob.position).normalize();
+  bob.quaternion.setFromUnitVectors(UP, bobTop);
+  placeRod(wire, pivot, bob.position, 0.011);
+  const flameLevel = held && autoRelease ? Math.min(1, Math.max(0, (holdClock - 0.4) / 0.5)) : 0;
+  drawTether(flameLevel, paused ? 0 : dt);
+  animatePins(paused ? 0 : dt * Math.min(speed, 1));
+  drawTrace(simDt, dt);
+  if (controls.enabled) {
+    controls.update();
+    if (camera.position.y < 0.25) camera.position.y = 0.25;
+  }
+  renderer.render(scene, camera);
+  hudClock += dt;
+  if (hudClock > 0.08) { hudClock = 0; updateHud(); }
+}
+
+addEventListener('resize', () => {
+  renderer.setSize(innerWidth, innerHeight);
+  camera.aspect = innerWidth / innerHeight;
+  setView(view);
+});
+
+// ---------- controls ----------
+const $ = id => document.getElementById(id);
+const all = q => document.querySelectorAll(q);
+const syncers = [];
+
+function change(key, value) {
+  settings[key] = value;
+  syncers.forEach(f => f());
+  reset();
+}
+all('.ctl[data-key]').forEach(box => {
+  const { key, min, max, step, label } = box.dataset;
+  const head = document.createElement('label');
+  head.textContent = label;
+  const num = Object.assign(document.createElement('input'), { type: 'number', min, max, step: 'any' });
+  const range = Object.assign(document.createElement('input'), { type: 'range', min, max, step });
+  num.setAttribute('aria-label', label); range.setAttribute('aria-label', label);
+  head.appendChild(num);
+  box.prepend(head, range);
+  const clamp = v => Math.min(+max, Math.max(+min, v));
+  range.addEventListener('input', () => change(key, +range.value));
+  num.addEventListener('change', () => {
+    const v = parseFloat(num.value);
+    if (Number.isFinite(v)) change(key, clamp(v)); else num.value = settings[key];
+  });
+  box.querySelectorAll('[data-val]').forEach(b => b.addEventListener('click', () => change(key, +b.dataset.val)));
+  syncers.push(() => {
+    num.value = settings[key]; range.value = settings[key];
+    box.querySelectorAll('[data-val]').forEach(b => b.classList.toggle('on', +b.dataset.val === settings[key]));
+  });
+});
+all('#mult button').forEach(b => b.addEventListener('click', () => change('rotationMultiplier', +b.dataset.val)));
+$('drag').addEventListener('change', e => change('airDrag', e.target.checked));
+syncers.push(() => {
+  all('#mult button').forEach(b => b.classList.toggle('on', +b.dataset.val === settings.rotationMultiplier));
+  $('drag').checked = settings.airDrag;
+});
+syncers.forEach(f => f());
+
+function setPaused(p) {
+  paused = p;
+  $('pause').textContent = p ? 'Play' : 'Pause';
+  $('pause').classList.toggle('on', p);
+  updateHud();
+}
+$('release').addEventListener('click', release);
+$('reset').addEventListener('click', reset);
+$('pause').addEventListener('click', () => setPaused(!paused));
+all('[data-speed]').forEach(b => b.addEventListener('click', () => {
+  speed = +b.dataset.speed;
+  all('[data-speed]').forEach(o => o.classList.toggle('on', o === b));
+}));
+all('[data-view]').forEach(b => b.addEventListener('click', () => setView(b.dataset.view)));
+$('tracebtn').addEventListener('click', () => {
+  trace.visible = !trace.visible;
+  $('tracebtn').classList.toggle('on', trace.visible);
+});
+const showPanels = on => { $('readout').classList.toggle('hide', !on); $('panel').classList.toggle('hide', !on); $('panels').classList.toggle('on', on); };
+$('panels').addEventListener('click', () => showPanels($('panel').classList.contains('hide')));
+showPanels(innerWidth > 520);
+
+const typing = () => {
+  const el = document.activeElement;
+  return el && (el.tagName === 'SELECT' || el.tagName === 'TEXTAREA' || (el.tagName === 'INPUT'));
+};
+addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.code === 'Space') {
+    if (typing()) return;
+    e.preventDefault();
+    if (!e.repeat) setPaused(!paused);
+  } else if (!(document.activeElement?.type === 'number') && !e.repeat) {
+    if (e.code === 'KeyL') release();
+    else if (e.code === 'KeyR') reset();
+  }
+});
+addEventListener('keyup', e => { if (e.code === 'Space' && !typing()) e.preventDefault(); });
+// Drop focus after a pointer click so that Space keeps meaning pause.
+addEventListener('pointerup', () => setTimeout(() => {
+  const el = document.activeElement;
+  if (el && (el.tagName === 'BUTTON' || el.type === 'range' || el.type === 'checkbox')) el.blur();
+}, 0));
+
+// ---------- readout and inspection ----------
+const phase = () => held ? 'held' : paused ? 'paused' : 'swinging';
+function measurements() {
+  const m = sim.meas, rate = held ? null : m.rate;
+  return {
+    count: m.count, period: m.period,
+    azimuth: held ? null : m.azimuth,
+    precessionRate: rate,
+    fullTurnHours: rate !== null && Math.abs(rate) >= 0.001 ? 360 / Math.abs(rate) : null,
+    amplitude: held ? null : m.amplitude,
+    missDistance: m.miss
+  };
+}
+const fallenCount = () => sim.pins.filter(p => p.fallen).length;
+const fmt = (v, digits, unit) => v === null ? '—' : v.toFixed(digits) + unit;
+const dist = v => v === null ? '—' : v < 0.01 ? (v * 1000).toFixed(2) + ' mm' : v.toFixed(3) + ' m';
+const joules = v => v >= 10000 ? (v / 1000).toFixed(2) + ' kJ' : v.toFixed(2) + ' J';
+function updateHud() {
+  const m = measurements(), en = sim.energy(), t = sim.t, fallen = fallenCount();
+  const hh = Math.floor(t / 3600), mm = Math.floor(t / 60) % 60, ss = (t % 60).toFixed(1);
+  $('r-phase').textContent = phase() + (held && paused ? ' (paused)' : '');
+  $('r-time').textContent = `${hh} h ${String(mm).padStart(2, '0')} min ${ss.padStart(4, '0')} s`;
+  $('r-count').textContent = m.count;
+  $('r-period').textContent = fmt(m.period, 3, ' s');
+  $('r-az').textContent = fmt(m.azimuth, 2, '°');
+  $('r-rate').textContent = fmt(m.precessionRate, Math.abs(m.precessionRate) >= 1000 ? 0 : 3, ' °/h');
+  const turn = m.fullTurnHours;
+  $('r-turn').textContent = turn === null ? (m.precessionRate === null ? '—' : 'does not turn') : turn >= 1 ? turn.toFixed(2) + ' h' : (turn * 60).toFixed(2) + ' min';
+  $('r-amp').textContent = dist(m.amplitude);
+  $('r-miss').textContent = dist(m.missDistance);
+  $('r-pins').textContent = `${fallen} of 36`;
+  const total = en.kinetic + en.potential + en.dissipated;
+  const scale = settings.bobMass * settings.gravity * (settings.wireLength - Math.sqrt(settings.wireLength ** 2 - settings.releaseDistance ** 2));
+  [['k', en.kinetic], ['p', en.potential], ['d', en.dissipated], ['s', total]].forEach(([id, v]) => {
+    $('e-' + id).textContent = joules(v);
+    $('b-' + id).style.width = Math.min(100, 100 * v / scale) + '%';
+  });
+  $('release').disabled = !held;
+}
+
+window.pendulumState = () => {
+  const fallen = fallenCount();
+  return {
+    bob: { phase: phase(), east: sim.x, north: sim.y, up: sim.height(), speed: Math.hypot(sim.vx, sim.vy, sim.vz) },
+    swing: measurements(),
+    time: { simulated: sim.t },
+    energy: sim.energy(),
+    pins: { standing: 36 - fallen, fallen },
+    settings: { ...settings, speed, paused, camera: view, floorTrace: trace.visible }
+  };
+};
+
+reset();
+autoRelease = true;
+setView('hall');
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

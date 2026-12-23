@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Claude Sonnet 5.6</title>
+<link rel="icon" href="data:,">
+<style>
+:root {
+  --color-bg: #F6F4F0;
+  --color-surface: #FFFFFF;
+  --color-text: #1B1A18;
+  --color-muted: #67625B;
+  --color-border: #DCD6CC;
+  --color-accent: #0E6B58;
+  --color-accent-contrast: #FFFFFF;
+  --color-danger: #B42318;
+  --color-disabled-bg: #ECE8E1;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --radius-control: 8px;
+  --radius-card: 12px;
+  --radius-pill: 999px;
+  --text-sm: 14px;
+  --text-md: 16px;
+  --text-lg: 20px;
+  --text-xl: 28px;
+  --duration-fast: 150ms;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-bg: #121110;
+    --color-surface: #1D1B19;
+    --color-text: #F3F0EA;
+    --color-muted: #A59F96;
+    --color-border: #38342F;
+    --color-accent: #3BC4A5;
+    --color-accent-contrast: #0B0A09;
+    --color-danger: #F97066;
+    --color-disabled-bg: #2A2724;
+  }
+}
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  margin: 0;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-size: var(--text-md);
+  line-height: 24px;
+}
+
+.app-header { max-width: 1200px; margin: 0 auto; padding: var(--space-5); }
+.app-header h1 { margin: 0; font-size: var(--text-xl); line-height: 36px; letter-spacing: -0.01em; }
+
+main {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 var(--space-5) 96px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  column-gap: var(--space-6);
+  align-items: start;
+}
+.configurator { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; }
+.panel, .summary {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  padding: var(--space-5);
+}
+h2 { margin: 0 0 var(--space-4); font-size: var(--text-lg); font-weight: 600; line-height: 28px; }
+.summary { position: sticky; top: var(--space-5); min-width: 0; }
+
+.grid { display: grid; gap: var(--space-3); }
+.grid-frame, .grid-color { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.grid-wheels, .grid-accessory { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.grid-drivetrain { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  padding: var(--space-4);
+  cursor: pointer;
+  overflow-wrap: break-word;
+  -webkit-tap-highlight-color: transparent;
+}
+.card, button {
+  transition-property: border-color, background-color, color;
+  transition-duration: var(--duration-fast);
+}
+.card input { position: absolute; left: 50%; bottom: 0; width: 1px; height: 1px; margin: 0; opacity: 0; }
+.card [data-role="name"] { font-size: var(--text-md); font-weight: 600; color: var(--color-text); }
+.card [data-role="price"] { font-size: var(--text-sm); line-height: 20px; color: var(--color-muted); font-variant-numeric: tabular-nums; }
+.card [data-role="reason"] { font-size: var(--text-sm); line-height: 20px; color: var(--color-text); visibility: hidden; }
+.card[data-testid="card-color-red"] [data-role="price"] { min-height: 40px; }
+.card [data-role="swatch"] { width: 32px; height: 32px; flex: none; border-radius: 50%; border: 1px solid var(--color-border); margin-bottom: var(--space-1); }
+.card [data-role="check"] {
+  position: absolute; right: 3px; bottom: 3px; width: 14px; height: 14px;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 50%; background: var(--color-accent); color: var(--color-accent-contrast);
+  visibility: hidden;
+}
+.card [data-role="badge"] {
+  position: absolute; top: -1px; left: 50%; transform: translate(-50%, -50%);
+  background: var(--color-accent); color: var(--color-accent-contrast);
+  border-radius: var(--radius-pill); padding: 2px 8px;
+  font-size: var(--text-sm); line-height: 20px; font-weight: 600; white-space: nowrap;
+}
+.card:hover:not(:has(input:checked)):not(:has(input:disabled)) { border-color: var(--color-muted); }
+/* 2px border with 1px less padding keeps the card size stable */
+.card:has(input:checked) { border: 2px solid var(--color-accent); padding: 15px; }
+.card:has(input:checked) [data-role="check"] { visibility: visible; right: 2px; bottom: 2px; }
+.card:has(input:checked) [data-role="badge"] { top: -2px; }
+.card:has(input:disabled) { opacity: 0.45; cursor: not-allowed; }
+.card:has(input:disabled) [data-role="reason"] { visibility: visible; }
+.card:has(input:focus-visible), button:focus-visible, .text-input:focus-visible, #confirmation-title:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+label.field { display: block; font-weight: 600; margin-bottom: var(--space-2); }
+.text-input {
+  height: 40px; min-width: 0; padding: 0 var(--space-3);
+  font: inherit; color: var(--color-text); background: var(--color-surface);
+  border: 1px solid var(--color-border); border-radius: var(--radius-control);
+}
+#height-input { width: 160px; max-width: 100%; }
+.text-input[aria-invalid="true"] { border-color: var(--color-danger); }
+.error { margin: var(--space-2) 0 0; color: var(--color-danger); font-size: var(--text-sm); }
+.info { margin: var(--space-2) 0 0; }
+.warning { margin: var(--space-4) 0 0; padding-left: var(--space-3); border-left: 4px solid var(--color-danger); font-size: var(--text-sm); }
+
+button { font-family: inherit; font-size: var(--text-md); line-height: 24px; cursor: pointer; border-radius: var(--radius-control); }
+.secondary { height: 40px; padding: 0 var(--space-4); background: transparent; border: 1px solid var(--color-border); color: var(--color-text); }
+.secondary:disabled { opacity: 0.45; cursor: not-allowed; }
+.step { width: 40px; padding: 0; }
+.stepper { display: flex; align-items: center; gap: var(--space-3); }
+.stepper span { min-width: 32px; text-align: center; font-size: var(--text-lg); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+#bike-preview { display: block; width: 100%; height: 200px; color: var(--color-text); }
+.lines { margin: var(--space-4) 0; }
+.line { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-2); font-size: var(--text-sm); white-space: nowrap; }
+.line [data-role="label"] { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.line [data-role="value"] { flex: none; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.line[data-testid="summary-line-unit"] { border-top: 1px solid var(--color-border); margin-top: var(--space-2); padding-top: var(--space-2); }
+.line[data-testid="summary-line-total"] { border-top: 1px solid var(--color-border); margin-top: var(--space-2); padding-top: var(--space-2); line-height: 36px; }
+.line[data-testid="summary-line-total"] [data-role="label"],
+.line[data-testid="summary-line-total"] [data-role="value"] { font-size: var(--text-xl); font-weight: 700; }
+.line[data-testid="summary-line-delivery"] { margin-top: var(--space-2); gap: var(--space-1); font-size: 13px; }
+@media (max-width: 400px) { .line[data-testid="summary-line-delivery"] { font-size: 12px; } }
+.line[data-testid="summary-line-qty-discount"] [data-role="value"],
+.line[data-testid="summary-line-promo"] [data-role="value"] { color: var(--color-accent); }
+
+.promo { margin-bottom: var(--space-4); }
+.promo-row { display: flex; gap: var(--space-2); }
+.promo-row input { flex: 1; width: 0; }
+#promo-status { margin: var(--space-2) 0; font-size: var(--text-sm); color: var(--color-muted); }
+#promo-status.active { color: var(--color-accent); }
+
+.primary {
+  display: block; width: 100%; height: 48px; border: 0; font-weight: 600;
+  background: var(--color-accent); color: var(--color-accent-contrast);
+}
+.primary:disabled { background: var(--color-disabled-bg); color: var(--color-muted); cursor: not-allowed; }
+.hint { margin: var(--space-2) 0 0; font-size: var(--text-sm); color: var(--color-muted); text-align: center; }
+
+#notice {
+  position: fixed; bottom: 24px; left: 0; right: 0; margin: 0 auto;
+  width: fit-content; max-width: min(480px, calc(100% - 32px));
+  background: var(--color-surface); color: var(--color-text);
+  border-left: 4px solid var(--color-accent); border-radius: var(--radius-control);
+  padding: 12px 16px; box-shadow: 0 8px 28px rgba(0, 0, 0, 0.22);
+  pointer-events: none; z-index: 10;
+}
+
+.confirmation { max-width: 520px; margin: var(--space-6) auto; text-align: center; }
+.confirmation-wrap { padding: 0 var(--space-4); }
+.confirmation dl { display: grid; gap: var(--space-3); margin: var(--space-5) 0; }
+.confirmation dt { font-size: var(--text-sm); color: var(--color-muted); }
+.confirmation dd { margin: 0; font-size: var(--text-lg); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+@media (max-width: 1023.98px) {
+  main { display: flex; flex-direction: column; align-items: stretch; gap: var(--space-6); padding-left: var(--space-4); padding-right: var(--space-4); }
+  .summary { position: static; }
+  .app-header { padding: var(--space-4); }
+  .grid-frame, .grid-color { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .grid-drivetrain { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0s !important; animation-duration: 0s !important; }
+}
+</style>
+</head>
+<body>
+<header class="app-header" data-testid="app-header"><h1>Claude Sonnet 5.6</h1></header>
+
+<main id="main">
+  <div class="configurator" data-testid="configurator">
+    <section class="panel" data-testid="section-rider">
+      <h2>1. Rider</h2>
+      <label class="field" for="height-input">Your height (cm)</label>
+      <input class="text-input" id="height-input" data-testid="height-input" type="text" inputmode="numeric" autocomplete="off">
+      <p class="error" id="height-error" data-testid="height-error" hidden>Enter a height between 150 and 200 cm.</p>
+      <p class="info" data-testid="height-recommendation" id="height-recommendation" hidden></p>
+    </section>
+    <section class="panel" data-testid="section-frame">
+      <h2 id="h-frame">2. Frame</h2>
+      <div class="grid grid-frame" role="radiogroup" aria-labelledby="h-frame" id="grid-frame"></div>
+      <p class="warning" data-testid="frame-warning" id="frame-warning" hidden></p>
+    </section>
+    <section class="panel" data-testid="section-wheels">
+      <h2 id="h-wheels">3. Wheels</h2>
+      <div class="grid grid-wheels" role="radiogroup" aria-labelledby="h-wheels" id="grid-wheels"></div>
+    </section>
+    <section class="panel" data-testid="section-drivetrain">
+      <h2 id="h-drivetrain">4. Drivetrain</h2>
+      <div class="grid grid-drivetrain" role="radiogroup" aria-labelledby="h-drivetrain" id="grid-drivetrain"></div>
+    </section>
+    <section class="panel" data-testid="section-color">
+      <h2 id="h-color">5. Color</h2>
+      <div class="grid grid-color" role="radiogroup" aria-labelledby="h-color" id="grid-color"></div>
+    </section>
+    <section class="panel" data-testid="section-accessories">
+      <h2 id="h-accessory">6. Accessories</h2>
+      <div class="grid grid-accessory" role="group" aria-labelledby="h-accessory" id="grid-accessory"></div>
+    </section>
+    <section class="panel" data-testid="section-quantity">
+      <h2>7. Quantity</h2>
+      <div class="stepper">
+        <button type="button" class="secondary step" data-testid="qty-decrease" id="qty-decrease" aria-label="Decrease quantity">−</button>
+        <span data-testid="qty-value" id="qty-value" aria-live="polite">1</span>
+        <button type="button" class="secondary step" data-testid="qty-increase" id="qty-increase" aria-label="Increase quantity">+</button>
+      </div>
+    </section>
+  </div>
+
+  <aside class="summary" data-testid="summary" aria-label="Summary">
+    <svg id="bike-preview" data-testid="bike-preview" viewBox="0 0 400 230" role="img" aria-label="Preview of your bike"></svg>
+    <div class="lines" id="lines"></div>
+    <div class="promo">
+      <label class="field" for="promo-input">Promo code</label>
+      <div class="promo-row">
+        <input class="text-input" id="promo-input" data-testid="promo-input" type="text" autocomplete="off" spellcheck="false">
+        <button type="button" class="secondary" id="promo-apply" data-testid="promo-apply" disabled>Apply</button>
+      </div>
+      <p class="error" id="promo-error" data-testid="promo-error" hidden>This code is not valid.</p>
+      <p id="promo-status" data-testid="promo-status" hidden></p>
+      <button type="button" class="secondary" id="promo-remove" data-testid="promo-remove" hidden>Remove code</button>
+    </div>
+    <button type="button" class="primary" id="order-button" data-testid="order-button" disabled>Order 1 bike</button>
+    <p class="hint" id="order-hint" data-testid="order-hint">Enter your height to continue.</p>
+  </aside>
+</main>
+
+<div role="status"><div id="notice" data-testid="notice" hidden></div></div>
+
+<div class="confirmation-wrap">
+  <section class="panel confirmation" id="confirmation" data-testid="confirmation" aria-labelledby="confirmation-title" hidden>
+    <h2 id="confirmation-title" data-testid="confirmation-title" tabindex="-1">Order confirmed</h2>
+    <dl>
+      <div><dt>Order reference</dt><dd data-testid="confirmation-reference" id="confirmation-reference"></dd></div>
+      <div><dt>Total</dt><dd data-testid="confirmation-total" id="confirmation-total"></dd></div>
+      <div><dt>Estimated delivery</dt><dd data-testid="confirmation-delivery" id="confirmation-delivery"></dd></div>
+    </dl>
+    <button type="button" class="secondary" id="confirmation-new" data-testid="confirmation-new">Configure another bike</button>
+  </section>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var CATALOG = {
+    frame: [
+      { id: "S", name: "Frame S", price: 119000, min: 150, max: 164 },
+      { id: "M", name: "Frame M", price: 119000, min: 165, max: 174 },
+      { id: "L", name: "Frame L", price: 124000, min: 175, max: 184 },
+      { id: "XL", name: "Frame XL", price: 129000, min: 185, max: 200 }
+    ],
+    wheels: [
+      { id: "275", name: '27.5" wheels', price: 0, radius: 70 },
+      { id: "29", name: '29" wheels', price: 12000, radius: 76, reason: "Not available with frame S" }
+    ],
+    drivetrain: [
+      { id: "essential", name: "Essential 1×10", price: 0, days: 5 },
+      { id: "sport", name: "Sport 1×12", price: 24000, days: 7 },
+      { id: "pro", name: "Pro Electronic 2×12", price: 69000, days: 12 }
+    ],
+    color: [
+      { id: "graphite", name: "Graphite", price: 0, hex: "#3A3A3C" },
+      { id: "sand", name: "Sand", price: 0, hex: "#D8C7A6" },
+      { id: "red", name: "Racing Red", price: 6000, hex: "#C8102E" },
+      { id: "glacier", name: "Glacier", price: 0, hex: "#A9D6E5", reason: "Out of stock", soldOut: true }
+    ],
+    accessory: [
+      { id: "mudguards", name: "Mudguards", price: 4500 },
+      { id: "rack", name: "Rear rack", price: 6900 },
+      { id: "lights", name: "Lights", price: 3990 },
+      { id: "kickstand", name: "Kickstand", price: 2450 }
+    ]
+  };
+  var CODES = ["SPRING10", "WELCOME50", "FREESHIP"];
+  var CLOSED = ["2026-12-24", "2026-12-25", "2026-12-31", "2027-01-01"];
+  var WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+  var MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+  var LINE_KEYS = ["frame", "wheels", "drivetrain", "color"]
+    .concat(CATALOG.accessory.map(function (a) { return "accessory-" + a.id; }))
+    .concat(["unit", "quantity", "subtotal", "qty-discount", "promo", "shipping", "total", "vat", "delivery"]);
+
+  var state;
+  var orderCount = 0;
+  var $ = function (id) { return document.getElementById(id); };
+
+  function initialState() {
+    return { heightRaw: "", auto: true, frame: null, wheels: "275", drivetrain: "essential", color: "graphite", acc: {}, qty: 1, code: null };
+  }
+  function find(group, id) {
+    return CATALOG[group].filter(function (o) { return o.id === id; })[0] || null;
+  }
+
+  /* ---------- formats ---------- */
+  function amount(cents) {
+    var euros = String(Math.floor(cents / 100)).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+    return "€" + euros + "." + String(cents % 100).padStart(2, "0");
+  }
+  function signed(cents) { return cents === 0 ? "Included" : "+" + amount(cents); }
+  function discount(cents) { return "−" + amount(cents); }
+  function pad(n) { return String(n).padStart(2, "0"); }
+  function isoDate(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
+  function longDate(d) { return WEEKDAYS[d.getDay()] + ", " + d.getDate() + " " + MONTHS[d.getMonth()] + " " + d.getFullYear(); }
+
+  /* ---------- rules ---------- */
+  function validHeight() {
+    var t = state.heightRaw.trim();
+    if (!/^\d+$/.test(t)) return null;
+    var h = Number(t);
+    return h >= 150 && h <= 200 ? h : null;
+  }
+  function recommended() {
+    var h = validHeight();
+    if (h === null) return null;
+    return CATALOG.frame.filter(function (f) { return h >= f.min && h <= f.max; })[0].id;
+  }
+  function roundHalfUp(num, den) { return Math.floor((2 * num + den) / (2 * den)); }
+  function colorSurcharge() {
+    return state.color === "red" && state.drivetrain === "pro" ? 0 : find("color", state.color).price;
+  }
+
+  function price() {
+    var p = { active: false, promo: 0 };
+    if (state.code === "WELCOME50") p.active = state.qty < 3;
+    if (state.code === "FREESHIP") p.active = true;
+    if (!state.frame) return p;
+    p.unit = find("frame", state.frame).price + find("wheels", state.wheels).price +
+      find("drivetrain", state.drivetrain).price + colorSurcharge() +
+      CATALOG.accessory.reduce(function (s, a) { return s + (state.acc[a.id] ? a.price : 0); }, 0);
+    p.subtotal = p.unit * state.qty;
+    p.qtyDiscount = state.qty >= 3 ? roundHalfUp(p.subtotal * 5, 100) : 0;
+    p.after = p.subtotal - p.qtyDiscount;
+    if (state.code === "SPRING10") {
+      p.active = p.after >= 150000;
+      if (p.active) p.promo = roundHalfUp(p.after * 10, 100);
+    }
+    if (state.code === "WELCOME50" && p.active) p.promo = 5000;
+    p.merch = p.after - p.promo;
+    p.shipping = state.code === "FREESHIP" || p.merch >= 200000 ? 0 : 4900;
+    p.total = p.merch + p.shipping;
+    p.vat = roundHalfUp(p.total * 20, 120);
+    return p;
+  }
+
+  function deliveryDate() {
+    var lead = find("drivetrain", state.drivetrain).days + (state.color === "red" ? 3 : 0) + (state.qty >= 3 ? 2 : 0);
+    var now = new Date();
+    var d = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 12);
+    var count = 0;
+    while (count < lead) {
+      d.setDate(d.getDate() + 1);
+      if (d.getDay() !== 0 && d.getDay() !== 6 && CLOSED.indexOf(isoDate(d)) === -1) count++;
+    }
+    return d;
+  }
+
+  /* ---------- notice ---------- */
+  function showNotice(text) {
+    $("notice").hidden = false;
+    $("notice").textContent = text;
+  }
+  function hideNotice() {
+    $("notice").hidden = true;
+    $("notice").textContent = "";
+  }
+  function wheelCascade() {
+    if (state.frame === "S" && state.wheels === "29") {
+      state.wheels = "275";
+      showNotice('29" wheels were replaced by 27.5" wheels: not available with frame S.');
+    }
+  }
+
+  /* ---------- build ---------- */
+  var CHECK = '<svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 5.2l2 2 4-4.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+  function build() {
+    Object.keys(CATALOG).forEach(function (group) {
+      $("grid-" + group).innerHTML = CATALOG[group].map(function (o) {
+        var key = group + "-" + o.id;
+        var type = group === "accessory" ? "checkbox" : "radio";
+        var name = o.name.replace(/"/g, "&quot;");
+        return '<label class="card" data-testid="card-' + key + '">' +
+          '<input type="' + type + '" name="' + group + '" value="' + o.id + '" aria-label="' + name + '" autocomplete="off"' + (o.soldOut ? " disabled" : "") + '>' +
+          (group === "color" ? '<span data-role="swatch" style="background-color:' + o.hex + '"></span>' : "") +
+          (group === "frame" ? '<span data-role="badge" id="badge-' + key + '" hidden>Recommended</span>' : "") +
+          '<span data-role="name">' + o.name + "</span>" +
+          '<span data-role="price" id="price-' + key + '"></span>' +
+          (o.reason ? '<span data-role="reason" id="reason-' + key + '">' + o.reason + "</span>" : "") +
+          '<span data-role="check">' + CHECK + "</span></label>";
+      }).join("");
+    });
+    $("lines").innerHTML = LINE_KEYS.map(function (k) {
+      return '<div class="line" data-testid="summary-line-' + k + '" id="line-' + k + '"><span data-role="label"></span><span data-role="value"></span></div>';
+    }).join("");
+  }
+
+  /* ---------- preview ---------- */
+  function drawBike() {
+    var r = find("wheels", state.wheels).radius;
+    var hex = find("color", state.color).hex;
+    var top = { S: 90, M: 82, L: 76, XL: 70 }[state.frame] || 82;
+    var frameD = "M95 140L180 148L160 " + top + "L95 140M160 " + top + "L272 " + (top + 2) + "L280 " + (top + 26) + "L180 148";
+    var forkD = "M280 " + (top + 26) + "Q290 118 305 140";
+    var ground = 140 + r;
+    function arc(cx, from, to) {
+      var R = r + 8;
+      function pt(deg) {
+        var a = deg * Math.PI / 180;
+        return (cx + R * Math.cos(a)).toFixed(1) + " " + (140 - R * Math.sin(a)).toFixed(1);
+      }
+      return "M" + pt(from) + "A" + R + " " + R + " 0 0 1 " + pt(to);
+    }
+    function line(d, width, extra) {
+      return '<path d="' + d + '" fill="none" stroke="currentColor" stroke-width="' + width + '" stroke-linecap="round" stroke-linejoin="round"' + (extra || "") + "/>";
+    }
+    var s = "";
+    [95, 305].forEach(function (cx) {
+      s += '<circle data-part="wheel" cx="' + cx + '" cy="140" r="' + r + '" fill="none" stroke="currentColor" stroke-width="5"/>';
+      s += line("M" + (cx - r + 5) + " 140H" + (cx + r - 5) + "M" + cx + " " + (140 - r + 5) + "V" + (ground - 5), 1, ' opacity="0.3"');
+    });
+    if (state.acc.mudguards) {
+      s += line(arc(95, 165, 25), 4, ' data-part="mudguard"');
+      s += line(arc(305, 140, 20), 4, ' data-part="mudguard"');
+    }
+    if (state.acc.rack) {
+      var y = 140 - r - 15;
+      s += line("M52 " + y + "H140M70 " + y + "L95 140L128 " + y, 4, ' data-part="rack"');
+    }
+    /* outline keeps dark paint readable on the dark theme */
+    s += line(frameD + forkD, 10, ' style="color:var(--color-muted)"');
+    [frameD, forkD].forEach(function (d) {
+      s += '<path data-part="frame" d="' + d + '" fill="none" stroke="' + hex + '" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>';
+    });
+    s += line("M160 " + top + "L156 " + (top - 14) + "M142 " + (top - 16) + "H172", 5);
+    s += line("M272 " + (top + 2) + "L268 " + (top - 14) + "H288q10 2 4 14", 5);
+    s += line("M180 148m-13 0a13 13 0 1 0 26 0a13 13 0 1 0 -26 0M180 148L191 165H201", 3);
+    if (state.acc.lights) {
+      s += '<path data-part="light" d="M287 ' + (top + 4) + "h11l7-5v18l-7-5h-11z\" fill=\"#F5B301\" stroke=\"currentColor\" stroke-width=\"1.5\"/>";
+    }
+    if (state.acc.kickstand) {
+      s += line("M160 147L136 " + ground, 4, ' data-part="kickstand"');
+    }
+    $("bike-preview").innerHTML = s;
+  }
+
+  /* ---------- render ---------- */
+  function setLine(key, label, value, visible) {
+    var row = $("line-" + key);
+    row.hidden = visible === false;
+    row.children[0].textContent = label;
+    row.children[1].textContent = value;
+    row.children[0].title = label;
+  }
+  function setError(input, errorEl, shown) {
+    errorEl.hidden = !shown;
+    if (shown) {
+      input.setAttribute("aria-invalid", "true");
+      input.setAttribute("aria-describedby", errorEl.id);
+    } else {
+      input.removeAttribute("aria-invalid");
+      input.removeAttribute("aria-describedby");
+    }
+  }
+
+  function render() {
+    var h = validHeight();
+    var rec = recommended();
+    var p = price();
+    var dash = "—";
+
+    setError($("height-input"), $("height-error"), h === null && state.heightRaw.trim() !== "");
+    $("height-recommendation").hidden = !rec;
+    $("height-recommendation").textContent = rec ? "Recommended frame: " + rec : "";
+
+    var warning = "";
+    if (rec && state.frame) {
+      var ids = CATALOG.frame.map(function (f) { return f.id; });
+      var gap = ids.indexOf(state.frame) - ids.indexOf(rec);
+      if (Math.abs(gap) >= 2) {
+        warning = "Frame " + state.frame + " is " + Math.abs(gap) + " sizes " + (gap > 0 ? "larger" : "smaller") + " than recommended.";
+      }
+    }
+    $("frame-warning").hidden = !warning;
+    $("frame-warning").textContent = warning;
+
+    Object.keys(CATALOG).forEach(function (group) {
+      var inputs = $("grid-" + group).querySelectorAll("input");
+      CATALOG[group].forEach(function (o, i) {
+        var input = inputs[i];
+        var key = group + "-" + o.id;
+        input.checked = group === "accessory" ? !!state.acc[o.id] : state[group] === o.id;
+        if (group === "wheels" && o.id === "29") input.disabled = state.frame === "S";
+        var text = group === "frame" ? amount(o.price) : signed(o.price);
+        if (key === "color-red" && state.drivetrain === "pro") text = "Included with Pro";
+        $("price-" + key).textContent = text;
+        var describedBy = "price-" + key;
+        if (group === "frame") {
+          $("badge-" + key).hidden = rec !== o.id;
+          if (rec === o.id) describedBy += " badge-" + key;
+        }
+        if (input.disabled) describedBy += " reason-" + key;
+        input.setAttribute("aria-describedby", describedBy);
+      });
+    });
+
+    $("qty-value").textContent = String(state.qty);
+    $("qty-decrease").disabled = state.qty <= 1;
+    $("qty-increase").disabled = state.qty >= 5;
+
+    var has = !!state.frame;
+    var date = longDate(deliveryDate());
+    setLine("frame", has ? "Frame " + state.frame : "Frame", has ? amount(find("frame", state.frame).price) : dash);
+    setLine("wheels", find("wheels", state.wheels).name, signed(find("wheels", state.wheels).price));
+    setLine("drivetrain", find("drivetrain", state.drivetrain).name, signed(find("drivetrain", state.drivetrain).price));
+    setLine("color", find("color", state.color).name, signed(colorSurcharge()));
+    CATALOG.accessory.forEach(function (a) {
+      setLine("accessory-" + a.id, a.name, signed(a.price), !!state.acc[a.id]);
+    });
+    setLine("unit", "Unit price", has ? amount(p.unit) : dash);
+    setLine("quantity", "Quantity", "× " + state.qty);
+    setLine("subtotal", "Subtotal", has ? amount(p.subtotal) : dash);
+    setLine("qty-discount", "Quantity discount (5%)", has ? discount(p.qtyDiscount) : "", has && state.qty >= 3);
+    var showPromo = has && p.active && p.promo > 0;
+    setLine("promo", state.code ? "Code " + state.code : "", showPromo ? discount(p.promo) : "", showPromo);
+    setLine("shipping", "Shipping", has ? (p.shipping === 0 ? "Free" : amount(p.shipping)) : dash);
+    setLine("total", "Total", has ? amount(p.total) : dash);
+    setLine("vat", "Including VAT (20%)", has ? amount(p.vat) : dash);
+    setLine("delivery", "Estimated delivery", date);
+
+    var status = "";
+    if (state.code) {
+      if (p.active) status = "Code " + state.code + " applied.";
+      else if (state.code === "SPRING10") status = "SPRING10 requires €1,500.00 or more after the quantity discount.";
+      else status = "WELCOME50 cannot be combined with the quantity discount.";
+    }
+    $("promo-status").hidden = !status;
+    $("promo-status").textContent = status;
+    $("promo-status").classList.toggle("active", p.active);
+    $("promo-remove").hidden = !state.code;
+    $("promo-apply").disabled = $("promo-input").value.trim() === "";
+
+    $("order-button").textContent = state.qty === 1 ? "Order 1 bike" : "Order " + state.qty + " bikes";
+    $("order-button").disabled = h === null || !has;
+    $("order-hint").hidden = h !== null;
+
+    drawBike();
+  }
+
+  /* ---------- events ---------- */
+  function bind() {
+    $("height-input").addEventListener("input", function (e) {
+      if (e.target.value === state.heightRaw) return;
+      state.heightRaw = e.target.value;
+      hideNotice();
+      var rec = recommended();
+      if (state.auto && rec) {
+        state.frame = rec;
+        wheelCascade();
+      }
+      render();
+    });
+
+    var frameGrid = $("grid-frame");
+    /* click also fires when the checked radio is activated again */
+    frameGrid.addEventListener("click", function (e) {
+      if (e.target.tagName === "INPUT") state.auto = false;
+    });
+    /* Chromium sends no click for Space on an already checked radio */
+    frameGrid.addEventListener("keyup", function (e) {
+      if (e.key === " " && e.target.checked) state.auto = false;
+    });
+
+    document.querySelector(".configurator").addEventListener("change", function (e) {
+      var input = e.target;
+      var group = input.name;
+      if (!CATALOG[group]) return;
+      var id = input.value;
+      if (group === "accessory") {
+        hideNotice();
+        state.acc[id] = input.checked;
+        if (id === "rack" && input.checked && !state.acc.mudguards) {
+          state.acc.mudguards = true;
+          showNotice("Mudguards were added: required by the rear rack.");
+        }
+        if (id === "mudguards" && !input.checked && state.acc.rack) {
+          state.acc.rack = false;
+          showNotice("Rear rack was removed: it requires mudguards.");
+        }
+      } else {
+        if (state[group] === id) return;
+        hideNotice();
+        state[group] = id;
+        if (group === "frame") {
+          state.auto = false;
+          wheelCascade();
+        }
+      }
+      render();
+    });
+
+    function step(delta) {
+      var next = state.qty + delta;
+      if (next < 1 || next > 5) return;
+      state.qty = next;
+      hideNotice();
+      render();
+    }
+    $("qty-decrease").addEventListener("click", function () { step(-1); });
+    $("qty-increase").addEventListener("click", function () { step(1); });
+
+    function applyCode() {
+      var input = $("promo-input");
+      var code = input.value.trim().toUpperCase();
+      if (!code) return;
+      if (CODES.indexOf(code) === -1) {
+        setError(input, $("promo-error"), true);
+        return;
+      }
+      state.code = code;
+      input.value = "";
+      setError(input, $("promo-error"), false);
+      render();
+    }
+    $("promo-input").addEventListener("input", function () {
+      setError($("promo-input"), $("promo-error"), false);
+      $("promo-apply").disabled = $("promo-input").value.trim() === "";
+    });
+    $("promo-input").addEventListener("keydown", function (e) {
+      if (e.key === "Enter" && !e.isComposing) {
+        e.preventDefault();
+        applyCode();
+      }
+    });
+    $("promo-apply").addEventListener("click", applyCode);
+    $("promo-remove").addEventListener("click", function () {
+      state.code = null;
+      render();
+    });
+
+    $("order-button").addEventListener("click", function () {
+      if (validHeight() === null || !state.frame) return;
+      orderCount++;
+      var now = new Date();
+      $("confirmation-reference").textContent = "BK-" + isoDate(now).replace(/-/g, "") + "-" + String(orderCount).padStart(3, "0");
+      $("confirmation-total").textContent = $("line-total").children[1].textContent;
+      $("confirmation-delivery").textContent = $("line-delivery").children[1].textContent;
+      hideNotice();
+      $("main").hidden = true;
+      $("confirmation").hidden = false;
+      window.scrollTo(0, 0);
+      $("confirmation-title").focus();
+    });
+
+    $("confirmation-new").addEventListener("click", function () {
+      $("confirmation").hidden = true;
+      $("main").hidden = false;
+      reset();
+      window.scrollTo(0, 0);
+      $("height-input").focus();
+    });
+  }
+
+  function reset() {
+    state = initialState();
+    $("height-input").value = "";
+    $("promo-input").value = "";
+    setError($("promo-input"), $("promo-error"), false);
+    hideNotice();
+    render();
+  }
+
+  build();
+  bind();
+  reset();
+})();
+</script>
+</body>
+</html>

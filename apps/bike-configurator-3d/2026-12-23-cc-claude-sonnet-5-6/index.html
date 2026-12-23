@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude Sonnet 5.6</title>
+<link rel="icon" href="data:,">
+<style>
+:root{
+  color-scheme:light dark;
+  --color-bg:#F6F4F0;--color-surface:#FFFFFF;--color-text:#1B1A18;--color-muted:#67625B;--color-border:#DCD6CC;
+  --color-accent:#0E6B58;--color-accent-contrast:#FFFFFF;--color-danger:#B42318;--color-disabled-bg:#ECE8E1;
+  --space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-5:24px;--space-6:32px;
+  --radius-control:8px;--radius-card:12px;--radius-pill:999px;
+  --text-sm:14px;--text-md:16px;--text-lg:20px;--text-xl:28px;
+  --duration-fast:150ms;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --color-bg:#121110;--color-surface:#1D1B19;--color-text:#F3F0EA;--color-muted:#A59F96;--color-border:#38342F;
+    --color-accent:#3BC4A5;--color-accent-contrast:#0B0A09;--color-danger:#F97066;--color-disabled-bg:#2A2724;
+  }
+}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--color-bg);color:var(--color-text);font-size:16px;line-height:24px;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{max-width:1200px;margin:0 auto;padding:var(--space-5) var(--space-5) 0}
+h1{margin:0;font-size:var(--text-xl);line-height:36px}
+h2{margin:0 0 var(--space-4);font-size:var(--text-lg);font-weight:600;line-height:28px}
+main{max-width:1200px;margin:0 auto;padding:var(--space-5);display:grid;grid-template-columns:minmax(0,1fr) 360px;column-gap:var(--space-6);row-gap:var(--space-6);align-items:start}
+.configurator{display:flex;flex-direction:column;gap:var(--space-4);min-width:0}
+section,aside{background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-card);padding:24px;min-width:0}
+aside{position:sticky;top:24px}
+.grid{display:grid;gap:var(--space-3);grid-template-columns:repeat(2,minmax(0,1fr))}
+.g-frame,.g-color{grid-template-columns:repeat(4,minmax(0,1fr))}
+.g-drivetrain{grid-template-columns:repeat(3,minmax(0,1fr))}
+
+.card{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-1);min-width:0;background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-card);padding:16px;cursor:pointer;overflow-wrap:anywhere}
+.card,button{transition-property:border-color,background-color,color;transition-duration:var(--duration-fast),var(--duration-fast),var(--duration-fast)}
+.card:hover:not(.selected):not(.disabled){border-color:var(--color-muted)}
+.card.selected{border:2px solid var(--color-accent);padding:15px}
+.card.disabled{opacity:.45;cursor:not-allowed}
+.card:has(input:focus-visible){outline:2px solid var(--color-accent);outline-offset:2px}
+.card input{position:absolute;top:0;left:0;width:1px;height:1px;margin:0;opacity:0;pointer-events:none}
+[data-role=name]{font-size:var(--text-md);font-weight:600;color:var(--color-text);padding-right:20px}
+[data-role=price]{font-size:var(--text-sm);line-height:20px;color:var(--color-muted);font-variant-numeric:tabular-nums}
+[data-role=reason]{font-size:var(--text-sm);line-height:20px;visibility:hidden}
+.disabled [data-role=reason]{visibility:visible}
+[data-role=check]{position:absolute;top:14px;right:8px;width:18px;height:18px;border-radius:50%;background:var(--color-accent);color:var(--color-accent-contrast);font-size:12px;line-height:18px;text-align:center;display:none}
+.selected [data-role=check]{display:block}
+[data-role=badge]{position:absolute;left:50%;top:-1px;transform:translate(-50%,-50%);background:var(--color-accent);color:var(--color-accent-contrast);border-radius:var(--radius-pill);font-size:14px;line-height:20px;font-weight:600;padding:2px 8px;white-space:nowrap;overflow-wrap:normal}
+.selected [data-role=badge]{top:-2px}
+[data-role=swatch]{width:32px;height:32px;flex:none;border-radius:50%;border:1px solid var(--color-border);margin-bottom:var(--space-1)}
+
+label.field{display:block;font-weight:600;margin-bottom:var(--space-2)}
+input[type=text]{height:40px;font:inherit;color:var(--color-text);background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-control);padding:0 var(--space-3);max-width:100%;min-width:0}
+input[type=text]:focus-visible,canvas:focus-visible,h2:focus-visible{outline:2px solid var(--color-accent);outline-offset:2px}
+input[aria-invalid=true]#height-input{border-color:var(--color-danger)}
+p{margin:var(--space-2) 0 0}
+.error{color:var(--color-danger);font-size:14px}
+.warning{margin-top:var(--space-3);border-left:4px solid var(--color-danger);padding-left:var(--space-3)}
+
+button{font:inherit;cursor:pointer;color:var(--color-text);background:transparent;border:1px solid var(--color-border);height:40px;border-radius:var(--radius-control);padding:0 var(--space-4)}
+button:disabled{opacity:.45;cursor:not-allowed}
+button:focus-visible{outline:2px solid var(--color-accent);outline-offset:2px}
+.step{width:40px;padding:0;font-size:var(--text-lg)}
+.stepper{display:flex;align-items:center;gap:var(--space-4)}
+.stepper span{min-width:2ch;text-align:center;font-size:var(--text-lg);font-weight:600;font-variant-numeric:tabular-nums}
+#order-button{display:block;width:100%;height:48px;border:0;font-size:16px;font-weight:600;background:var(--color-accent);color:var(--color-accent-contrast);margin-top:var(--space-4)}
+#order-button:disabled{opacity:1;background:var(--color-disabled-bg);color:var(--color-muted)}
+
+canvas{display:block;width:100%;height:260px;border:0;padding:0;margin:0 0 var(--space-4);touch-action:none;user-select:none;cursor:grab}
+canvas:active{cursor:grabbing}
+.line{display:flex;justify-content:space-between;align-items:baseline;gap:var(--space-2);font-size:var(--text-sm);white-space:nowrap}
+.line [data-role=label]{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.line [data-role=value]{flex:none;font-variant-numeric:tabular-nums;text-align:right}
+.line.total{font-size:28px;font-weight:700;line-height:36px;border-top:1px solid var(--color-border);margin-top:var(--space-2);padding-top:var(--space-2)}
+.line.discount [data-role=value]{color:var(--color-accent)}
+.promo{margin-top:var(--space-4)}
+.promo-row{display:flex;gap:var(--space-2)}
+.promo-row input{flex:1;width:0}
+#promo-status{color:var(--color-accent);font-size:var(--text-sm)}
+#promo-status.inactive{color:var(--color-muted)}
+#promo-remove{margin-top:var(--space-2)}
+#order-hint{color:var(--color-muted);font-size:var(--text-sm);text-align:center}
+
+#notice{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);width:max-content;max-width:min(480px,calc(100vw - 32px));z-index:10;background:var(--color-surface);border:0;border-left:4px solid var(--color-accent);padding:12px 16px;border-radius:var(--radius-control);box-shadow:0 4px 20px rgba(0,0,0,.25)}
+.confirmation{max-width:520px;margin:var(--space-6) auto;text-align:center}
+.confirmation-wrap{padding:0 var(--space-4)}
+.confirmation dl{margin:0 0 var(--space-5)}
+.confirmation dt{color:var(--color-muted);font-size:var(--text-sm);margin-top:var(--space-3)}
+.confirmation dd{margin:0;font-size:var(--text-lg);font-weight:600;font-variant-numeric:tabular-nums}
+
+@media (max-width:1023.98px){
+  header{padding:var(--space-4) var(--space-4) 0}
+  main{grid-template-columns:minmax(0,1fr);padding:var(--space-4)}
+  aside{position:static}
+  .g-frame,.g-color{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .g-drivetrain{grid-template-columns:minmax(0,1fr)}
+}
+/* "Included with Pro" may wrap in a narrow card: keep both lines reserved so the size never changes. */
+.g-color{container-type:inline-size}
+@media (min-width:1024px){@container (max-width:680px){.g-color [data-role=price]{min-height:40px}}}
+@media (max-width:1023.98px){@container (max-width:350px){.g-color [data-role=price]{min-height:40px}}}
+@media (max-width:480px){
+  .grid:not(.g-frame) [data-role=name]{padding-right:0}
+  .grid:not(.g-frame) [data-role=check]{top:3px;right:3px;width:14px;height:14px;line-height:14px;font-size:10px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition-duration:0s!important;animation-duration:0s!important}
+}
+</style>
+</head>
+<body>
+<header data-testid="app-header"><h1>Claude Sonnet 5.6</h1></header>
+
+<main id="main">
+  <div class="configurator" data-testid="configurator">
+    <section data-testid="section-rider">
+      <h2>1. Rider</h2>
+      <label class="field" for="height-input">Your height (cm)</label>
+      <input id="height-input" data-testid="height-input" type="text" inputmode="numeric" autocomplete="off">
+      <p class="error" id="height-error" data-testid="height-error" hidden></p>
+      <p id="height-recommendation" data-testid="height-recommendation" hidden></p>
+    </section>
+    <section data-testid="section-frame">
+      <h2>2. Frame</h2>
+      <div class="grid g-frame" id="g-frame" role="radiogroup" aria-label="Frame"></div>
+      <p class="warning" id="frame-warning" data-testid="frame-warning" hidden></p>
+    </section>
+    <section data-testid="section-wheels">
+      <h2>3. Wheels</h2>
+      <div class="grid g-wheels" id="g-wheels" role="radiogroup" aria-label="Wheels"></div>
+    </section>
+    <section data-testid="section-drivetrain">
+      <h2>4. Drivetrain</h2>
+      <div class="grid g-drivetrain" id="g-drivetrain" role="radiogroup" aria-label="Drivetrain"></div>
+    </section>
+    <section data-testid="section-color">
+      <h2>5. Color</h2>
+      <div class="grid g-color" id="g-color" role="radiogroup" aria-label="Color"></div>
+    </section>
+    <section data-testid="section-accessories">
+      <h2>6. Accessories</h2>
+      <div class="grid g-accessory" id="g-accessory" role="group" aria-label="Accessories"></div>
+    </section>
+    <section data-testid="section-quantity">
+      <h2>7. Quantity</h2>
+      <div class="stepper">
+        <button type="button" class="step" id="qty-decrease" data-testid="qty-decrease" aria-label="Decrease quantity">−</button>
+        <span id="qty-value" data-testid="qty-value">1</span>
+        <button type="button" class="step" id="qty-increase" data-testid="qty-increase" aria-label="Increase quantity">+</button>
+      </div>
+    </section>
+  </div>
+
+  <aside data-testid="summary" aria-label="Summary">
+    <canvas id="bike" data-testid="bike-preview" tabindex="0" role="img" aria-label="Bike preview"></canvas>
+    <div id="lines"></div>
+    <div class="promo">
+      <label class="field" for="promo-input">Promo code</label>
+      <div class="promo-row">
+        <input id="promo-input" data-testid="promo-input" type="text" autocomplete="off" spellcheck="false">
+        <button type="button" id="promo-apply" data-testid="promo-apply" disabled>Apply</button>
+      </div>
+      <p class="error" id="promo-error" data-testid="promo-error" hidden></p>
+      <p id="promo-status" data-testid="promo-status" hidden></p>
+      <button type="button" id="promo-remove" data-testid="promo-remove" hidden>Remove code</button>
+    </div>
+    <button type="button" id="order-button" data-testid="order-button" disabled>Order 1 bike</button>
+    <p id="order-hint" data-testid="order-hint"></p>
+  </aside>
+</main>
+
+<div role="status"><div id="notice" data-testid="notice" hidden></div></div>
+
+<div class="confirmation-wrap" id="confirmation-wrap" hidden>
+  <section class="confirmation" data-testid="confirmation">
+    <h2 id="confirmation-title" data-testid="confirmation-title" tabindex="-1">Order confirmed</h2>
+    <dl>
+      <dt>Reference</dt><dd id="confirmation-reference" data-testid="confirmation-reference"></dd>
+      <dt>Total</dt><dd id="confirmation-total" data-testid="confirmation-total"></dd>
+      <dt>Estimated delivery</dt><dd id="confirmation-delivery" data-testid="confirmation-delivery"></dd>
+    </dl>
+    <button type="button" id="confirmation-new" data-testid="confirmation-new">Configure another bike</button>
+  </section>
+</div>
+
+<script>
+(function(){
+"use strict";
+const $ = id => document.getElementById(id);
+
+/* ---------- catalog ---------- */
+const FRAMES = [
+  {id:'S',name:'Frame S',price:119000,min:150,max:164,L:430},
+  {id:'M',name:'Frame M',price:119000,min:165,max:174,L:470},
+  {id:'L',name:'Frame L',price:124000,min:175,max:184,L:510},
+  {id:'XL',name:'Frame XL',price:129000,min:185,max:200,L:550}
+];
+const WHEELS = [{id:'275',name:'27.5" wheels',price:0,R:350},{id:'29',name:'29" wheels',price:12000,R:375}];
+const DRIVES = [
+  {id:'essential',name:'Essential 1×10',price:0,lead:5},
+  {id:'sport',name:'Sport 1×12',price:24000,lead:7},
+  {id:'pro',name:'Pro Electronic 2×12',price:69000,lead:12}
+];
+const COLORS = [
+  {id:'graphite',name:'Graphite',hex:'#3A3A3C',price:0},
+  {id:'sand',name:'Sand',hex:'#D8C7A6',price:0},
+  {id:'red',name:'Racing Red',hex:'#C8102E',price:6000},
+  {id:'glacier',name:'Glacier',hex:'#A9D6E5',price:0}
+];
+const ACCESSORIES = [
+  {id:'mudguards',name:'Mudguards',price:4500},
+  {id:'rack',name:'Rear rack',price:6900},
+  {id:'lights',name:'Lights',price:3990},
+  {id:'kickstand',name:'Kickstand',price:2450}
+];
+const CODES = ['SPRING10','WELCOME50','FREESHIP'];
+const CLOSED = ['2026-12-24','2026-12-25','2026-12-31','2027-01-01'];
+const byId = (list,id) => list.find(o => o.id === id);
+
+/* ---------- state ---------- */
+let S, orderCount = 0;
+function initialState(){
+  return {heightRaw:'',auto:true,frame:null,wheels:'275',drivetrain:'essential',color:'graphite',acc:new Set(),qty:1,code:null,notice:''};
+}
+S = initialState();
+
+function height(){
+  const t = S.heightRaw.trim();
+  if(!/^[0-9]+$/.test(t)) return null;
+  const v = Number(t);
+  return v >= 150 && v <= 200 ? v : null;
+}
+const recommended = () => { const h = height(); return h === null ? null : FRAMES.find(f => h >= f.min && h <= f.max).id; };
+
+/* ---------- money, formats ---------- */
+function money(c){
+  return '€' + String(Math.floor(c/100)).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + '.' + String(c%100).padStart(2,'0');
+}
+const signed = c => c ? '+' + money(c) : 'Included';
+const colorPrice = () => S.color === 'red' && S.drivetrain === 'pro' ? 0 : byId(COLORS,S.color).price;
+const roundDiv = (num,den) => Math.floor((2*num + den) / (2*den));
+
+function price(){
+  const frame = S.frame && byId(FRAMES,S.frame);
+  const p = {frame};
+  const welcome = S.qty < 3;
+  if(frame){
+    p.unit = frame.price + byId(WHEELS,S.wheels).price + byId(DRIVES,S.drivetrain).price + colorPrice()
+      + ACCESSORIES.filter(a => S.acc.has(a.id)).reduce((s,a) => s + a.price, 0);
+    p.subtotal = p.unit * S.qty;
+    p.qtyDiscount = S.qty >= 3 ? roundDiv(p.subtotal*5, 100) : 0;
+    p.after = p.subtotal - p.qtyDiscount;
+  }
+  p.active = S.code === 'SPRING10' ? !!frame && p.after >= 150000 : S.code === 'WELCOME50' ? welcome : S.code === 'FREESHIP';
+  if(frame){
+    p.promo = !p.active ? 0 : S.code === 'SPRING10' ? roundDiv(p.after*10, 100) : S.code === 'WELCOME50' ? 5000 : 0;
+    const merch = p.after - p.promo;
+    p.shipping = S.code === 'FREESHIP' || merch >= 200000 ? 0 : 4900;
+    p.total = merch + p.shipping;
+    p.vat = roundDiv(p.total*20, 120);
+  }
+  return p;
+}
+
+const pad = n => String(n).padStart(2,'0');
+const iso = d => d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate());
+function deliveryDate(){
+  let lead = byId(DRIVES,S.drivetrain).lead + (S.color === 'red' ? 3 : 0) + (S.qty >= 3 ? 2 : 0);
+  const d = new Date();
+  d.setHours(12,0,0,0);
+  while(lead > 0){
+    d.setDate(d.getDate()+1);
+    if(d.getDay() !== 0 && d.getDay() !== 6 && !CLOSED.includes(iso(d))) lead--;
+  }
+  const days = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  return days[d.getDay()] + ', ' + d.getDate() + ' ' + months[d.getMonth()] + ' ' + d.getFullYear();
+}
+
+/* ---------- DOM build ---------- */
+function el(tag, attrs, text){
+  const e = document.createElement(tag);
+  for(const k in attrs) e.setAttribute(k, attrs[k]);
+  if(text !== undefined) e.textContent = text;
+  return e;
+}
+const cards = [];
+function buildGroup(group, list){
+  for(const o of list){
+    const card = el('label', {class:'card','data-testid':'card-'+group+'-'+o.id});
+    const input = el('input', {type: group === 'accessory' ? 'checkbox' : 'radio', name:group, value:o.id, 'aria-label':o.name, autocomplete:'off'});
+    card.append(input);
+    if(group === 'color'){
+      const sw = el('span', {'data-role':'swatch','aria-hidden':'true'});
+      sw.style.backgroundColor = o.hex;
+      card.append(sw);
+    }
+    const priceEl = el('span', {'data-role':'price'});
+    card.append(el('span', {'data-role':'name'}, o.name), priceEl);
+    let reason = null;
+    if(group === 'wheels' && o.id === '29') reason = 'Not available with frame S';
+    if(group === 'color' && o.id === 'glacier') reason = 'Out of stock';
+    if(reason) card.append(el('span', {'data-role':'reason'}, reason));
+    card.append(el('span', {'data-role':'check','aria-hidden':'true'}, '✓'));
+    let badge = null;
+    if(group === 'frame'){ badge = el('span', {'data-role':'badge'}, 'Recommended'); badge.hidden = true; card.append(badge); }
+    $('g-'+group).append(card);
+    cards.push({group, o, card, input, priceEl, badge});
+    input.addEventListener('change', () => onOption(group, o.id, input.checked));
+  }
+}
+buildGroup('frame', FRAMES);
+buildGroup('wheels', WHEELS);
+buildGroup('drivetrain', DRIVES);
+buildGroup('color', COLORS);
+buildGroup('accessory', ACCESSORIES);
+
+/* Re-activating the selected frame fires no change event. */
+for(const c of cards.filter(c => c.group === 'frame')){
+  const manual = () => { S.auto = false; };
+  c.input.addEventListener('click', manual);
+  c.input.addEventListener('keyup', e => { if(e.key === ' ') manual(); });
+}
+
+const lines = {};
+for(const key of ['frame','wheels','drivetrain','color', ...ACCESSORIES.map(a => 'accessory-'+a.id),'unit','quantity','subtotal','qty-discount','promo','shipping','total','vat','delivery']){
+  const row = el('div', {class:'line' + (key === 'total' ? ' total' : '') + (key === 'qty-discount' || key === 'promo' ? ' discount' : ''), 'data-testid':'summary-line-'+key});
+  const label = el('span', {'data-role':'label'}), value = el('span', {'data-role':'value'});
+  row.append(label, value);
+  $('lines').append(row);
+  lines[key] = {row,label,value};
+}
+function line(key, label, value, show = true){
+  const l = lines[key];
+  l.row.hidden = !show;
+  l.label.textContent = label;
+  l.label.title = label;
+  l.value.textContent = value;
+}
+
+/* ---------- changes ---------- */
+function selectFrame(id){
+  S.frame = id;
+  if(id === 'S' && S.wheels === '29'){
+    S.wheels = '275';
+    S.notice = '29" wheels were replaced by 27.5" wheels: not available with frame S.';
+  }
+}
+function onOption(group, id, checked){
+  S.notice = '';
+  if(group === 'frame'){ S.auto = false; selectFrame(id); }
+  else if(group === 'accessory'){
+    if(checked){
+      S.acc.add(id);
+      if(id === 'rack' && !S.acc.has('mudguards')){ S.acc.add('mudguards'); S.notice = 'Mudguards were added: required by the rear rack.'; }
+    } else {
+      S.acc.delete(id);
+      if(id === 'mudguards' && S.acc.has('rack')){ S.acc.delete('rack'); S.notice = 'Rear rack was removed: it requires mudguards.'; }
+    }
+  } else S[group] = id;
+  render();
+}
+
+$('height-input').addEventListener('input', e => {
+  if(e.target.value === S.heightRaw) return;
+  const before = height();
+  S.heightRaw = e.target.value;
+  S.notice = '';
+  const now = height();
+  if(S.auto && now !== null && now !== before) selectFrame(recommended());
+  render();
+});
+function step(d){
+  const q = Math.min(5, Math.max(1, S.qty + d));
+  if(q === S.qty) return;
+  S.qty = q; S.notice = '';
+  render();
+}
+$('qty-decrease').addEventListener('click', () => step(-1));
+$('qty-increase').addEventListener('click', () => step(1));
+
+function setPromoError(on){
+  const err = $('promo-error'), input = $('promo-input');
+  err.hidden = !on;
+  err.textContent = on ? 'This code is not valid.' : '';
+  if(on){ input.setAttribute('aria-invalid','true'); input.setAttribute('aria-describedby','promo-error'); }
+  else { input.removeAttribute('aria-invalid'); input.removeAttribute('aria-describedby'); }
+}
+const syncApply = () => { $('promo-apply').disabled = !$('promo-input').value.trim(); };
+function applyCode(){
+  const code = $('promo-input').value.trim().toUpperCase();
+  if(!code) return;
+  if(!CODES.includes(code)){ setPromoError(true); return; }
+  S.code = code;
+  $('promo-input').value = '';
+  setPromoError(false);
+  syncApply();
+  render();
+}
+$('promo-input').addEventListener('input', () => { setPromoError(false); syncApply(); });
+$('promo-input').addEventListener('keydown', e => { if(e.key === 'Enter' && !e.isComposing){ e.preventDefault(); applyCode(); } });
+$('promo-apply').addEventListener('click', applyCode);
+$('promo-remove').addEventListener('click', () => { S.code = null; render(); });
+
+$('order-button').addEventListener('click', () => {
+  if(height() === null || !S.frame) return;
+  orderCount++;
+  const d = new Date();
+  $('confirmation-reference').textContent = 'BK-' + iso(d).replace(/-/g,'') + '-' + String(orderCount).padStart(3,'0');
+  $('confirmation-total').textContent = money(price().total);
+  $('confirmation-delivery').textContent = lines.delivery.value.textContent;
+  S.notice = '';
+  $('notice').hidden = true;
+  $('notice').textContent = '';
+  $('main').hidden = true;
+  $('confirmation-wrap').hidden = false;
+  window.scrollTo(0,0);
+  $('confirmation-title').focus();
+});
+$('confirmation-new').addEventListener('click', () => {
+  S = initialState();
+  $('height-input').value = '';
+  $('promo-input').value = '';
+  setPromoError(false);
+  syncApply();
+  $('confirmation-wrap').hidden = true;
+  $('main').hidden = false;
+  render();
+  $('height-input').focus();
+});
+
+/* ---------- render ---------- */
+function render(){
+  const h = height(), rec = recommended(), p = price();
+
+  const heightBad = h === null && S.heightRaw.trim() !== '';
+  const input = $('height-input'), err = $('height-error');
+  err.hidden = !heightBad;
+  err.textContent = heightBad ? 'Enter a height between 150 and 200 cm.' : '';
+  if(heightBad){ input.setAttribute('aria-invalid','true'); input.setAttribute('aria-describedby','height-error'); }
+  else { input.removeAttribute('aria-invalid'); input.removeAttribute('aria-describedby'); }
+
+  $('height-recommendation').hidden = !rec;
+  $('height-recommendation').textContent = rec ? 'Recommended frame: ' + rec : '';
+
+  let warning = '';
+  if(rec && S.frame){
+    const diff = FRAMES.findIndex(f => f.id === S.frame) - FRAMES.findIndex(f => f.id === rec);
+    if(Math.abs(diff) >= 2) warning = 'Frame ' + S.frame + ' is ' + Math.abs(diff) + ' sizes ' + (diff > 0 ? 'larger' : 'smaller') + ' than recommended.';
+  }
+  $('frame-warning').hidden = !warning;
+  $('frame-warning').textContent = warning;
+
+  for(const c of cards){
+    const {group,o} = c;
+    const selected = group === 'accessory' ? S.acc.has(o.id) : S[group] === o.id;
+    const disabled = (group === 'wheels' && o.id === '29' && S.frame === 'S') || (group === 'color' && o.id === 'glacier');
+    c.input.checked = selected;
+    c.input.disabled = disabled;
+    c.card.classList.toggle('selected', selected);
+    c.card.classList.toggle('disabled', disabled);
+    c.priceEl.textContent = group === 'frame' ? money(o.price)
+      : group === 'color' && o.id === 'red' && S.drivetrain === 'pro' ? 'Included with Pro' : signed(o.price);
+    if(c.badge) c.badge.hidden = o.id !== rec;
+  }
+
+  $('qty-value').textContent = S.qty;
+  $('qty-decrease').disabled = S.qty <= 1;
+  $('qty-increase').disabled = S.qty >= 5;
+
+  const f = p.frame, amount = v => f ? money(v) : '—';
+  const w = byId(WHEELS,S.wheels), d = byId(DRIVES,S.drivetrain), col = byId(COLORS,S.color);
+  line('frame', f ? 'Frame ' + f.id : 'Frame', amount(f && f.price));
+  line('wheels', w.name, signed(w.price));
+  line('drivetrain', d.name, signed(d.price));
+  line('color', col.name, signed(colorPrice()));
+  for(const a of ACCESSORIES) line('accessory-'+a.id, a.name, signed(a.price), S.acc.has(a.id));
+  line('unit', 'Unit price', amount(p.unit));
+  line('quantity', 'Quantity', '× ' + S.qty);
+  line('subtotal', 'Subtotal', amount(p.subtotal));
+  const qd = !!f && S.qty >= 3;
+  line('qty-discount', 'Quantity discount (5%)', qd ? '−' + money(p.qtyDiscount) : '', qd);
+  const pr = !!f && p.promo > 0;
+  line('promo', S.code ? 'Code ' + S.code : '', pr ? '−' + money(p.promo) : '', pr);
+  line('shipping', 'Shipping', f && p.shipping === 0 ? 'Free' : amount(p.shipping));
+  line('total', 'Total', amount(p.total));
+  line('vat', 'Including VAT (20%)', amount(p.vat));
+  line('delivery', 'Estimated delivery', deliveryDate());
+
+  const status = $('promo-status');
+  status.hidden = $('promo-remove').hidden = !S.code;
+  status.textContent = !S.code ? '' : p.active ? 'Code ' + S.code + ' applied.'
+    : S.code === 'SPRING10' ? 'SPRING10 requires €1,500.00 or more after the quantity discount.'
+    : 'WELCOME50 cannot be combined with the quantity discount.';
+  status.classList.toggle('inactive', !p.active);
+
+  $('order-button').textContent = S.qty === 1 ? 'Order 1 bike' : 'Order ' + S.qty + ' bikes';
+  $('order-button').disabled = h === null || !S.frame;
+  $('order-hint').hidden = h !== null;
+  $('order-hint').textContent = h === null ? 'Enter your height to continue.' : '';
+
+  const notice = $('notice');
+  if(notice.textContent !== S.notice) notice.textContent = S.notice;
+  notice.hidden = !S.notice;
+
+  draw();
+}
+
+/* ---------- 3D model ---------- */
+let yaw = 0, pitch = 10;
+const rad = a => a * Math.PI / 180;
+const add = (a,b) => [a[0]+b[0], a[1]+b[1], a[2]+b[2]];
+const sub = (a,b) => [a[0]-b[0], a[1]-b[1], a[2]-b[2]];
+const dot = (a,b) => a[0]*b[0] + a[1]*b[1] + a[2]*b[2];
+const cross = (a,b) => [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]];
+const norm = a => { const l = Math.hypot(a[0],a[1],a[2]); return [a[0]/l, a[1]/l, a[2]/l]; };
+const cap = (P,Q,r) => ({P,Q,r,min:[0,1,2].map(i => Math.min(P[i],Q[i])-r), max:[0,1,2].map(i => Math.max(P[i],Q[i])+r)});
+const box = (min,max) => ({box:true,min,max});
+
+function model(){
+  const R = byId(WHEELS,S.wheels).R;
+  const L = S.frame ? byId(FRAMES,S.frame).L : 470;
+  const C = byId(COLORS,S.color).hex;
+  const RA = [0,R,0], FA = [1080,R,0], BB = [420,300,0], ST = [420-0.25*L,300+L,0], HT = [1000,340+L,0], HB = [1020,220+L,0];
+  const SP = add(ST,[-15,60,0]), HS = add(HT,[-60,60,0]);
+  const arc = (O,rr,start,n,r) => {
+    const pt = k => add(O, [rr*Math.cos(rad(start+10*k)), rr*Math.sin(rad(start+10*k)), 0]);
+    return Array.from({length:n}, (_,k) => cap(pt(k), pt(n === 36 ? (k+1)%36 : k+1), r));
+  };
+  const wheel = O => [...arc(O,R,0,36,22), cap(add(O,[0,0,-50]), add(O,[0,0,50]), 15)];
+  const parts = [];
+  const part = (name,color,prims) => parts.push({name, rgb:[1,3,5].map(i => parseInt(color.substr(i,2),16)), prims});
+  part('frame', C, [cap(BB,ST,18), cap(ST,HT,18), cap(BB,HB,20), cap(HB,HT,20), cap(ST,RA,16), cap(BB,RA,16), cap(HB,FA,16), cap(ST,SP,13), cap(HT,HS,15), cap(add(HS,[0,0,-260]), add(HS,[0,0,260]), 16)]);
+  part('saddle', '#1C1C1E', [cap(add(SP,[-90,0,0]), add(SP,[80,0,0]), 24)]);
+  part('wheel-rear', '#1C1C1E', wheel(RA));
+  part('wheel-front', '#1C1C1E', wheel(FA));
+  if(S.acc.has('mudguards')){
+    part('mudguard-rear', '#2C2C2E', arc(RA,R+45,30,12,25));
+    part('mudguard-front', '#2C2C2E', arc(FA,R+45,30,12,25));
+  }
+  if(S.acc.has('rack')) part('rack', '#48484A', [box([-120,2*R+80,-90],[260,2*R+92,90]), cap([-100,2*R+86,0],RA,14)]);
+  if(S.acc.has('lights')) part('light', '#FFD60A', [box(add(HT,[20,-60,-25]), add(HT,[70,-20,25]))]);
+  if(S.acc.has('kickstand')) part('kickstand', '#8E8E93', [cap([380,300,60],[300,0,160],20)]);
+  return parts;
+}
+
+function camera(){
+  const t = rad(yaw), p = rad(pitch), T = [540,450,0], D = 3600;
+  const E = add(T, [D*Math.sin(t)*Math.cos(p), D*Math.sin(p), D*Math.cos(t)*Math.cos(p)]);
+  const f = norm(sub(T,E)), r = norm(cross(f,[0,1,0])), u = cross(r,f);
+  return {E,f,r,u};
+}
+
+function sphere(o,d,c,r){
+  const x = o[0]-c[0], y = o[1]-c[1], z = o[2]-c[2];
+  const b = d[0]*x + d[1]*y + d[2]*z, h = b*b - (x*x+y*y+z*z - r*r);
+  return h < 0 ? Infinity : -b - Math.sqrt(h);
+}
+/* Distance along the unit ray (o,d) to the first contact with a primitive. */
+function hit(pr,o,d){
+  if(pr.box){
+    let near = -Infinity, far = Infinity;
+    for(let i = 0; i < 3; i++){
+      if(d[i] === 0){ if(o[i] < pr.min[i] || o[i] > pr.max[i]) return Infinity; continue; }
+      let a = (pr.min[i]-o[i])/d[i], b = (pr.max[i]-o[i])/d[i];
+      if(a > b){ const s = a; a = b; b = s; }
+      if(a > near) near = a;
+      if(b < far) far = b;
+    }
+    return near <= far && near > 0 ? near : Infinity;
+  }
+  const P = pr.P, Q = pr.Q, r = pr.r;
+  const bx = Q[0]-P[0], by = Q[1]-P[1], bz = Q[2]-P[2];
+  const ox = o[0]-P[0], oy = o[1]-P[1], oz = o[2]-P[2];
+  const baba = bx*bx+by*by+bz*bz, bard = bx*d[0]+by*d[1]+bz*d[2], baoa = bx*ox+by*oy+bz*oz;
+  const rdoa = d[0]*ox+d[1]*oy+d[2]*oz, oaoa = ox*ox+oy*oy+oz*oz;
+  const a = baba - bard*bard;
+  if(a <= 1e-10*baba) return Math.min(sphere(o,d,P,r), sphere(o,d,Q,r));
+  const b = baba*rdoa - baoa*bard, c = baba*oaoa - baoa*baoa - r*r*baba;
+  const h = b*b - a*c;
+  if(h < 0) return Infinity;
+  const t = (-b - Math.sqrt(h))/a, y = baoa + t*bard;
+  if(y > 0 && y < baba) return t;
+  return sphere(o,d,y <= 0 ? P : Q,r);
+}
+function normal(pr,q){
+  if(pr.box){
+    let best = Infinity, n = [0,1,0];
+    for(let i = 0; i < 3; i++) for(const [v,s] of [[pr.min[i],-1],[pr.max[i],1]]){
+      const dist = Math.abs(q[i]-v);
+      if(dist < best){ best = dist; n = [0,0,0]; n[i] = s; }
+    }
+    return n;
+  }
+  const ba = sub(pr.Q,pr.P), pa = sub(q,pr.P);
+  const k = Math.min(1, Math.max(0, dot(pa,ba)/dot(ba,ba)));
+  return norm([pa[0]-k*ba[0], pa[1]-k*ba[1], pa[2]-k*ba[2]]);
+}
+
+/* ---------- drawing ---------- */
+const canvas = $('bike'), ctx = canvas.getContext('2d');
+let W = 310, H = 260;
+function measure(){
+  const b = canvas.getBoundingClientRect();
+  if(b.width > 0 && b.height > 0){ W = b.width; H = b.height; return true; }
+  return false;
+}
+function rayDir(cam,F,px,py){
+  const a = (px - W/2)/F, b = (py - H/2)/F, {f,r,u} = cam;
+  return norm([f[0]+a*r[0]-b*u[0], f[1]+a*r[1]-b*u[1], f[2]+a*r[2]-b*u[2]]);
+}
+const focal = () => (H/2) / Math.tan(rad(15));
+
+function draw(){
+  if(!measure()) return;
+  const dpr = window.devicePixelRatio || 1;
+  const cw = Math.round(W*dpr), ch = Math.round(H*dpr);
+  if(canvas.width !== cw || canvas.height !== ch){ canvas.width = cw; canvas.height = ch; }
+  const cam = camera(), F = focal(), {E,f,r,u} = cam;
+  const img = ctx.createImageData(cw,ch), data = img.data;
+  for(let i = 0; i < data.length; i += 4){ data[i] = 0xED; data[i+1] = 0xED; data[i+2] = 0xF2; data[i+3] = 255; }
+  const depth = new Float64Array(cw*ch).fill(Infinity);
+  const dirs = new Array(cw*ch);
+  const light = norm([0,1,2].map(i => -0.8*f[i] + 0.55*u[i] - 0.35*r[i]));
+  for(const part of model()) for(const pr of part.prims){
+    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+    for(let k = 0; k < 8; k++){
+      const d = sub([(k&1 ? pr.max : pr.min)[0], (k&2 ? pr.max : pr.min)[1], (k&4 ? pr.max : pr.min)[2]], E);
+      const z = dot(d,f), x = W/2 + F*dot(d,r)/z, y = H/2 - F*dot(d,u)/z;
+      x0 = Math.min(x0,x); x1 = Math.max(x1,x); y0 = Math.min(y0,y); y1 = Math.max(y1,y);
+    }
+    const i0 = Math.max(0, Math.floor(x0*dpr)-1), i1 = Math.min(cw-1, Math.ceil(x1*dpr)+1);
+    const j0 = Math.max(0, Math.floor(y0*dpr)-1), j1 = Math.min(ch-1, Math.ceil(y1*dpr)+1);
+    for(let j = j0; j <= j1; j++) for(let i = i0; i <= i1; i++){
+      const n = j*cw + i;
+      const d = dirs[n] || (dirs[n] = rayDir(cam,F,(i+0.5)/dpr,(j+0.5)/dpr));
+      const t = hit(pr,E,d);
+      if(t >= depth[n]) continue;
+      depth[n] = t;
+      const nv = normal(pr, [E[0]+t*d[0], E[1]+t*d[1], E[2]+t*d[2]]);
+      const s = 0.5 + 0.5*Math.max(0, dot(nv,light));
+      data[4*n] = Math.round(s*part.rgb[0]);
+      data[4*n+1] = Math.round(s*part.rgb[1]);
+      data[4*n+2] = Math.round(s*part.rgb[2]);
+    }
+  }
+  ctx.putImageData(img,0,0);
+}
+
+window.bikePreviewState = () => ({yaw, pitch, parts: model().map(p => p.name)});
+window.bikePickAt = (px,py) => {
+  measure();
+  const cam = camera(), d = rayDir(cam,focal(),px,py);
+  let best = Infinity, name = null;
+  for(const part of model()) for(const pr of part.prims){
+    const t = hit(pr,cam.E,d);
+    if(t < best){ best = t; name = part.name; }
+  }
+  return name;
+};
+
+/* ---------- turning ---------- */
+function setView(y,p){
+  y = ((y % 360) + 360) % 360;
+  if(y > 360 - 1e-9) y = 0;
+  p = Math.min(60, Math.max(-20, p));
+  if(y === yaw && p === pitch) return;
+  yaw = y; pitch = p;
+  draw();
+}
+let drag = null;
+canvas.addEventListener('pointerdown', e => {
+  if(!e.isPrimary || e.button !== 0) return;
+  e.preventDefault();
+  canvas.focus({preventScroll:true, focusVisible:false});
+  canvas.setPointerCapture(e.pointerId);
+  drag = {id:e.pointerId, x:e.clientX, y:e.clientY};
+});
+canvas.addEventListener('pointermove', e => {
+  if(!drag || e.pointerId !== drag.id) return;
+  if(!(e.buttons & 1)){ drag = null; return; }
+  const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+  drag.x = e.clientX; drag.y = e.clientY;
+  setView(yaw + 0.9*dx, pitch + 0.5*dy);
+});
+for(const type of ['pointerup','pointercancel','lostpointercapture']) canvas.addEventListener(type, e => { if(drag && e.pointerId === drag.id) drag = null; });
+canvas.addEventListener('keydown', e => {
+  const moves = {ArrowRight:[15,0], ArrowLeft:[-15,0], ArrowUp:[0,5], ArrowDown:[0,-5]};
+  if(moves[e.key]){ e.preventDefault(); setView(yaw + moves[e.key][0], pitch + moves[e.key][1]); }
+  else if(e.key === 'Home'){ e.preventDefault(); setView(0,10); }
+});
+
+new ResizeObserver(draw).observe(canvas);
+render();
+})();
+</script>
+</body>
+</html>

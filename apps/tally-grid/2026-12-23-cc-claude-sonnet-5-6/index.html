@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude Sonnet 5.6</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{color-scheme:light}
+body{margin:0;background:#f3f4f7;color:#16181d;font:14px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}
+header,main{max-width:940px;margin:0 auto;padding:0 12px}
+h1{font-size:20px;margin:16px 0 12px}
+.toolbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:10px}
+.group{display:flex;flex-wrap:wrap;gap:4px;margin-right:6px}
+button,select,input{font:inherit;color:#16181d;background:#fff;border:1px solid #8a90a0;border-radius:6px;min-height:34px;padding:4px 10px;max-width:100%}
+button{cursor:pointer}
+button:hover:enabled{background:#e8ecf8}
+button:disabled,select:disabled{color:#8b8f99;background:#eceef2;border-color:#c6c9d1;cursor:default}
+:focus-visible{outline:3px solid #1d4ed8;outline-offset:1px}
+.fmt{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:10px}
+#name{min-width:74px;text-align:center;font-weight:600;background:#fff;border:1px solid #c6c9d1;border-radius:6px;padding:6px 8px}
+#input{flex:1 1 180px;min-width:0;font-family:ui-monospace,Consolas,monospace}
+#input[data-editing="true"]{border-color:#b45309;background:#fffbeb}
+#grid{overflow-x:auto;background:#fff;border:1px solid #8a90a0;border-radius:6px;scroll-padding-left:42px;user-select:none;width:fit-content;max-width:100%}
+.row{display:flex;width:max-content}
+.row>div{flex:none;width:106px;height:32px;border-right:1px solid #d5d8e0;border-bottom:1px solid #d5d8e0;padding:0 6px;line-height:31px;overflow:hidden;white-space:pre;text-overflow:ellipsis;color:#16181d;background:#fff}
+.row>.rh,.row>.corner{width:42px;position:sticky;left:0;z-index:1;text-align:center}
+.row>.ch,.row>.rh,.row>.corner{background:#e6e8ee;font-weight:600;text-align:center}
+.row>.cell{cursor:cell}
+.row>.cell[data-kind="number"]{text-align:right;font-variant-numeric:tabular-nums}
+.row>.cell[data-kind="logical"]{text-align:center}
+.row>.cell[data-kind="error"]{text-align:center;color:#9f1239;font-weight:600}
+.row>.cell[data-in-selection="true"]{background:#dbe7ff}
+.row>.cell[aria-selected="true"]{background:#fff;box-shadow:inset 0 0 0 2px #1d4ed8}
+#grid:focus-visible .cell[aria-selected="true"]{box-shadow:inset 0 0 0 3px #1d4ed8}
+#summary{margin:10px 0;font-weight:600;overflow-wrap:anywhere}
+main{padding-bottom:16px}
+</style>
+</head>
+<body>
+<header data-testid="app-header"><h1>Claude Sonnet 5.6</h1></header>
+<main>
+<div class="toolbar" data-testid="toolbar">
+  <div class="group">
+    <button type="button" data-testid="undo-button">Undo</button>
+    <button type="button" data-testid="redo-button">Redo</button>
+  </div>
+  <div class="group">
+    <button type="button" data-testid="copy-button">Copy</button>
+    <button type="button" data-testid="cut-button">Cut</button>
+    <button type="button" data-testid="paste-button">Paste</button>
+    <button type="button" data-testid="clear-button">Clear</button>
+  </div>
+  <div class="group">
+    <button type="button" data-testid="insert-row">Insert row</button>
+    <button type="button" data-testid="delete-row">Delete row</button>
+    <button type="button" data-testid="insert-col">Insert column</button>
+    <button type="button" data-testid="delete-col">Delete column</button>
+  </div>
+  <div class="fmt">
+    <label for="format">Number format</label>
+    <select id="format" data-testid="format-select" autocomplete="off">
+      <option value="general">General</option>
+      <option value="fixed2">1,234.50</option>
+      <option value="percent1">12.5%</option>
+    </select>
+  </div>
+</div>
+<div class="bar">
+  <div id="name" data-testid="name-box"></div>
+  <label for="input">Cell content</label>
+  <input id="input" type="text" data-testid="formula-input" data-editing="false" autocomplete="off" spellcheck="false" autocapitalize="off">
+</div>
+<div id="grid" data-testid="grid" role="grid" aria-label="Sheet" tabindex="0"></div>
+<div id="summary" data-testid="selection-summary" hidden></div>
+</main>
+<script>
+"use strict";
+(function () {
+const COLS = 8, ROWS = 12, LETTERS = "ABCDEFGH";
+
+/* ---------- numbers ---------- */
+function norm(x) { const n = Number(x.toPrecision(12)); return n === 0 ? 0 : n; }
+class Err { constructor(code) { this.code = code; } }
+const E = {
+  syntax: new Err("#SYNTAX!"), name: new Err("#NAME?"), args: new Err("#ARGS!"), ref: new Err("#REF!"),
+  value: new Err("#VALUE!"), div: new Err("#DIV/0!"), num: new Err("#NUM!"), cycle: new Err("#CYCLE!")
+};
+const isErr = v => v instanceof Err;
+function num(x) {
+  if (!Number.isFinite(x)) return E.num;
+  const n = norm(x);
+  return Math.abs(n) >= 1e15 ? E.num : n;
+}
+// Rounds on the 12 significant digits of x, ties away from zero.
+function decimal(x, d) {
+  const m = /^(-?)(\d)\.(\d+)e([+-]\d+)$/.exec(x.toExponential(11));
+  const digits = m[2] + m[3], keep = Number(m[4]) + 1 + d;
+  let k = 0n;
+  if (keep >= 12) k = BigInt(digits) * 10n ** BigInt(keep - 12);
+  else if (keep >= 0) k = BigInt(digits.slice(0, keep) || "0") + (digits[keep] >= "5" ? 1n : 0n);
+  let int, frac = "";
+  if (d > 0) {
+    const s = k.toString().padStart(d + 1, "0");
+    int = s.slice(0, -d); frac = s.slice(-d);
+  } else int = k === 0n ? "0" : k.toString() + "0".repeat(-d);
+  return { sign: m[1] && k !== 0n ? "-" : "", int, frac };
+}
+function general(x) {
+  const r = decimal(x, 6), f = r.frac.replace(/0+$/, "");
+  return r.sign + r.int + (f ? "." + f : "");
+}
+function formatNumber(x, fmt) {
+  if (fmt === "fixed2") {
+    const r = decimal(x, 2);
+    return r.sign + r.int.replace(/\B(?=(\d{3})+(?!\d))/g, ",") + "." + r.frac;
+  }
+  if (fmt === "percent1") {
+    const r = decimal(norm(x * 100), 1);
+    return r.sign + r.int + "." + r.frac + "%";
+  }
+  return general(x);
+}
+function entryNumber(s) {
+  if (!/^[+-]?(\d+(\.\d+)?|\.\d+)%?$/.test(s)) return null;
+  const pct = s.endsWith("%");
+  let v = Number(pct ? s.slice(0, -1) : s);
+  if (pct) v /= 100;
+  if (!Number.isFinite(v)) return null;
+  v = norm(v);
+  return Math.abs(v) < 1e15 ? v : null;
+}
+
+/* ---------- tokens and parser ---------- */
+const TOKEN = /( +)|(\d+(?:\.\d+)?|\.\d+)|("(?:[^"]|"")*")|([A-Za-z$][A-Za-z0-9$]*)|(#[Rr][Ee][Ff]!)|(<>|<=|>=|[+\-*\/^&%=<>])|([(),:])/y;
+function tokenize(src) {
+  const out = [];
+  TOKEN.lastIndex = 1;
+  while (TOKEN.lastIndex < src.length) {
+    const m = TOKEN.exec(src);
+    if (!m) return null;
+    if (m[1]) continue;
+    if (m[2]) out.push({ t: "num", s: m[2] });
+    else if (m[3]) out.push({ t: "str", s: m[3] });
+    else if (m[4]) {
+      const w = m[4];
+      if (/^(true|false)$/i.test(w)) out.push({ t: "bool", s: w.toUpperCase() });
+      else if (/^\$?[A-Za-z]+\$?[0-9]+$/.test(w)) {
+        const p = /^(\$?)([A-Za-z]+)(\$?)([0-9]+)$/.exec(w);
+        out.push({ t: "ref", ca: p[1], col: p[2].toUpperCase(), ra: p[3], row: p[4].replace(/^0+(?=\d)/, "") });
+      } else if (/^[A-Za-z0-9]+$/.test(w)) out.push({ t: "name", s: w.toUpperCase() });
+      else return null;
+    } else if (m[5]) out.push({ t: "referr", s: "#REF!" });
+    else if (m[6]) out.push({ t: "op", s: m[6] });
+    else out.push({ t: "p", s: m[7] });
+  }
+  return out;
+}
+const order = (a, b) => a.length - b.length || (a < b ? -1 : a > b ? 1 : 0);
+function normalizeRange(a, b) {
+  const x = { ...a }, y = { ...b };
+  if (order(a.col, b.col) > 0) { x.col = b.col; x.ca = b.ca; y.col = a.col; y.ca = a.ca; }
+  if (order(a.row, b.row) > 0) { x.row = b.row; x.ra = b.ra; y.row = a.row; y.ra = a.ra; }
+  return [x, y];
+}
+const colIndex = c => c.length === 1 ? LETTERS.indexOf(c) : -1;
+const inside = r => colIndex(r.col) >= 0 && Number(r.row) >= 1 && Number(r.row) <= ROWS;
+const cellIndex = r => (Number(r.row) - 1) * COLS + colIndex(r.col);
+const refText = r => r.ca + r.col + r.ra + r.row;
+function serialize(tokens) {
+  let out = "=";
+  for (let i = 0; i < tokens.length; i++) {
+    const t = tokens[i];
+    if (t.t === "ref") {
+      if (tokens[i + 1] && tokens[i + 1].s === ":") {
+        const [a, b] = normalizeRange(t, tokens[i + 2]);
+        out += refText(a) + ":" + refText(b);
+        i += 2;
+      } else out += refText(t);
+    } else out += t.s;
+  }
+  return out;
+}
+function parse(tokens) {
+  let i = 0;
+  const fail = () => { throw new SyntaxError("formula"); };
+  const peek = s => tokens[i] && (tokens[i].t === "op" || tokens[i].t === "p") && tokens[i].s === s;
+  const eat = s => peek(s) ? (i++, true) : false;
+  function level(next, ops) {
+    return function () {
+      const first = next(), rest = [];
+      while (tokens[i] && tokens[i].t === "op" && ops.includes(tokens[i].s)) {
+        const op = tokens[i++].s;
+        rest.push([op, next()]);
+      }
+      return rest.length ? { t: "chain", first, rest } : first;
+    };
+  }
+  const product = level(() => signed(), ["*", "/"]);
+  const sum = level(product, ["+", "-"]);
+  const concat = level(sum, ["&"]);
+  const expression = level(concat, ["=", "<>", "<", "<=", ">", ">="]);
+  function signed() {
+    const signs = [];
+    while (peek("+") || peek("-")) signs.push(tokens[i++].s);
+    const e = power();
+    return signs.length ? { t: "signs", signs, e } : e;
+  }
+  function power() {
+    let e = primary(), n = 0;
+    while (eat("%")) n++;
+    if (n) e = { t: "pct", n, e };
+    if (eat("^")) e = { t: "chain", first: e, rest: [["^", signed()]] };
+    return e;
+  }
+  function primary() {
+    const t = tokens[i++];
+    if (!t) fail();
+    switch (t.t) {
+      case "num": return { t: "lit", v: num(Number(t.s)) };
+      case "str": return { t: "lit", v: t.s.slice(1, -1).replace(/""/g, '"') };
+      case "bool": return { t: "lit", v: t.s === "TRUE" };
+      case "referr": return { t: "referr" };
+      case "ref":
+        if (eat(":")) {
+          const u = tokens[i++];
+          if (!u || u.t !== "ref") fail();
+          const [a, b] = normalizeRange(t, u);
+          return { t: "range", a, b };
+        }
+        return { t: "ref", a: t };
+      case "name": {
+        if (!eat("(")) return { t: "lit", v: E.name };
+        const args = [];
+        if (!eat(")")) {
+          do args.push(expression()); while (eat(","));
+          if (!eat(")")) fail();
+        }
+        return { t: "call", name: t.s, args };
+      }
+      default:
+        if (t.s !== "(") fail();
+        const e = expression();
+        if (!eat(")")) fail();
+        return { t: "paren", e };
+    }
+  }
+  const tree = expression();
+  if (i !== tokens.length) fail();
+  return tree;
+}
+function analyze(raw) {
+  try {
+    const tokens = tokenize(raw);
+    if (!tokens) return null;
+    return { tokens, tree: parse(tokens) };
+  } catch (e) { return null; }
+}
+
+/* ---------- conversions ---------- */
+const toNum = v => isErr(v) ? v : typeof v === "number" ? v : typeof v === "boolean" ? (v ? 1 : 0) : v === null ? 0 : E.value;
+const toText = v => isErr(v) ? v : typeof v === "number" ? general(v) : typeof v === "boolean" ? (v ? "TRUE" : "FALSE") : v === null ? "" : v;
+const toBool = v => isErr(v) ? v : typeof v === "number" ? v !== 0 : typeof v === "boolean" ? v : v === null ? false : E.value;
+const toInt = v => { const n = toNum(v); return isErr(n) ? n : Math.trunc(n); };
+const rank = v => typeof v === "number" ? 0 : typeof v === "string" ? 1 : 2;
+function compare(a, b) {
+  const blank = o => typeof o === "string" ? "" : typeof o === "boolean" ? false : 0;
+  if (a === null) a = blank(b);
+  if (b === null) b = blank(a);
+  if (rank(a) !== rank(b)) return rank(a) - rank(b);
+  if (typeof a === "string") { a = a.toUpperCase(); b = b.toUpperCase(); }
+  return a < b ? -1 : a > b ? 1 : 0;
+}
+const test = (op, c) => op === "=" ? c === 0 : op === "<>" ? c !== 0 : op === "<" ? c < 0 : op === "<=" ? c <= 0 : op === ">" ? c > 0 : c >= 0;
+
+/* ---------- evaluation ---------- */
+let values = [];
+function binary(op, a, b) {
+  if (isErr(a)) return a;
+  if (isErr(b)) return b;
+  if (op === "&") return toText(a) + toText(b);
+  if (op === "+" || op === "-" || op === "*" || op === "/" || op === "^") {
+    const x = toNum(a); if (isErr(x)) return x;
+    const y = toNum(b); if (isErr(y)) return y;
+    if (op === "+") return num(x + y);
+    if (op === "-") return num(x - y);
+    if (op === "*") return num(x * y);
+    if (op === "/") return y === 0 ? E.div : num(x / y);
+    if (x === 0 && y === 0) return E.num;
+    if (x === 0 && y < 0) return E.div;
+    if (x < 0 && !Number.isInteger(y)) return E.num;
+    return num(Math.pow(x, y));
+  }
+  return test(op, compare(a, b));
+}
+function evaluate(n) {
+  switch (n.t) {
+    case "lit": return n.v;
+    case "referr": return E.ref;
+    case "ref": return inside(n.a) ? values[cellIndex(n.a)] : E.ref;
+    case "range": return E.value;
+    case "paren": return evaluate(n.e);
+    case "chain": {
+      let v = evaluate(n.first);
+      for (const [op, e] of n.rest) v = binary(op, v, evaluate(e));
+      return v;
+    }
+    case "signs": {
+      let v = evaluate(n.e);
+      for (let k = n.signs.length - 1; k >= 0; k--) {
+        v = toNum(v);
+        if (isErr(v)) return v;
+        v = num(n.signs[k] === "-" ? -v : v);
+      }
+      return v;
+    }
+    case "pct": {
+      let v = evaluate(n.e);
+      for (let k = 0; k < n.n; k++) {
+        v = toNum(v);
+        if (isErr(v)) return v;
+        v = num(v / 100);
+      }
+      return v;
+    }
+    case "call": return call(n.name, n.args);
+  }
+}
+const isRangeArg = n => n.t === "ref" || n.t === "range" || n.t === "referr";
+function area(n) {
+  if (n.t === "referr") return E.ref;
+  const a = n.a, b = n.t === "range" ? n.b : n.a;
+  if (!inside(a) || !inside(b)) return E.ref;
+  const cells = [], c1 = colIndex(a.col), c2 = colIndex(b.col), r1 = Number(a.row) - 1, r2 = Number(b.row) - 1;
+  for (let r = r1; r <= r2; r++) for (let c = c1; c <= c2; c++) cells.push(r * COLS + c);
+  return { cells, w: c2 - c1 + 1, h: r2 - r1 + 1 };
+}
+// Evaluates arguments in order with the given conversions; returns the first error.
+function convert(args, fns) {
+  const out = [];
+  for (let k = 0; k < args.length; k++) {
+    const v = fns[k](evaluate(args[k]));
+    if (isErr(v)) return v;
+    out.push(v);
+  }
+  return out;
+}
+function typed(fns, body) {
+  return [fns.length, fns.length, args => { const v = convert(args, fns); return isErr(v) ? v : body(...v); }];
+}
+function aggregate(kind) {
+  return [1, Infinity, args => {
+    const list = [];
+    let count = 0;
+    for (const arg of args) {
+      if (isRangeArg(arg)) {
+        const a = area(arg);
+        if (isErr(a)) return a;
+        for (const i of a.cells) {
+          const v = values[i];
+          if (isErr(v)) return v;
+          if (kind === "COUNTA") { if (v !== null) count++; }
+          else if (typeof v === "number") list.push(v);
+        }
+      } else {
+        const v = evaluate(arg);
+        if (isErr(v)) return v;
+        if (kind === "COUNTA") count++;
+        else if (kind === "COUNT") { if (typeof v === "number") list.push(v); }
+        else {
+          const x = toNum(v);
+          if (isErr(x)) return x;
+          list.push(x);
+        }
+      }
+    }
+    if (kind === "COUNTA") return count;
+    if (kind === "COUNT") return list.length;
+    if (kind === "MIN") return list.length ? num(list.reduce((a, b) => Math.min(a, b))) : 0;
+    if (kind === "MAX") return list.length ? num(list.reduce((a, b) => Math.max(a, b))) : 0;
+    const sum = list.reduce((a, b) => a + b, 0);
+    if (kind === "SUM") return num(sum);
+    return list.length ? num(sum / list.length) : E.div;
+  }];
+}
+function logic(isAnd) {
+  return [1, Infinity, args => {
+    const v = convert(args, args.map(() => toBool));
+    return isErr(v) ? v : isAnd ? v.every(Boolean) : v.some(Boolean);
+  }];
+}
+function criterionOf(v) {
+  if (typeof v === "number" || typeof v === "boolean") return ["=", v];
+  if (v === null) return ["=", ""];
+  const m = /^(>=|<=|<>|>|<|=)([\s\S]*)$/.exec(v);
+  if (!m) return ["=", v];
+  let operand = entryNumber(m[2]);
+  if (operand === null) operand = /^(true|false)$/i.test(m[2]) ? m[2].toUpperCase() === "TRUE" : m[2];
+  return [m[1], operand];
+}
+function matches(v, [op, operand]) {
+  const same = typeof v === typeof operand;
+  if (op === "=") return same && compare(v, operand) === 0;
+  if (op === "<>") return !(same && compare(v, operand) === 0);
+  return same && test(op, compare(v, operand));
+}
+function conditional(isSum) {
+  const n = isSum ? 3 : 2;
+  return [n, n, args => {
+    if (!isRangeArg(args[0]) || (isSum && !isRangeArg(args[2]))) return E.value;
+    const a = area(args[0]);
+    if (isErr(a)) return a;
+    let s;
+    if (isSum) {
+      s = area(args[2]);
+      if (isErr(s)) return s;
+      if (s.w !== a.w || s.h !== a.h) return E.value;
+    }
+    const c = evaluate(args[1]);
+    if (isErr(c)) return c;
+    const crit = criterionOf(c);
+    let total = 0;
+    for (let k = 0; k < a.cells.length; k++) {
+      const v = values[a.cells[k]];
+      if (isErr(v)) return v;
+      if (v === null || !matches(v, crit)) continue;
+      if (!isSum) { total++; continue; }
+      const w = values[s.cells[k]];
+      if (isErr(w)) return w;
+      if (typeof w === "number") total += w;
+    }
+    return num(total);
+  }];
+}
+const FUNCTIONS = new Map(Object.entries({
+  SUM: aggregate("SUM"), AVERAGE: aggregate("AVERAGE"), MIN: aggregate("MIN"), MAX: aggregate("MAX"),
+  COUNT: aggregate("COUNT"), COUNTA: aggregate("COUNTA"),
+  ROUND: typed([toNum, toInt], (x, d) => {
+    if (d < -9 || d > 9) return E.num;
+    const r = decimal(x, d);
+    return num(Number(r.sign + r.int + (r.frac ? "." + r.frac : "")));
+  }),
+  ABS: typed([toNum], x => num(Math.abs(x))),
+  INT: typed([toNum], x => num(Math.floor(x))),
+  MOD: typed([toNum, toNum], (a, b) => b === 0 ? E.div : num(a - b * Math.floor(a / b))),
+  IF: [3, 3, ([c, a, b]) => { const v = toBool(evaluate(c)); return isErr(v) ? v : evaluate(v ? a : b); }],
+  AND: logic(true), OR: logic(false),
+  NOT: typed([toBool], a => !a),
+  IFERROR: [2, 2, ([x, y]) => { const v = evaluate(x); return isErr(v) ? evaluate(y) : v; }],
+  ISERROR: [1, 1, ([x]) => isErr(evaluate(x))],
+  ISBLANK: [1, 1, ([x]) => {
+    if (!isRangeArg(x)) { const v = evaluate(x); return isErr(v) ? v : false; }
+    const a = area(x);
+    if (isErr(a)) return a;
+    return x.t === "range" ? E.value : cells[a.cells[0]].raw === "";
+  }],
+  LEN: typed([toText], t => t.length),
+  UPPER: typed([toText], t => t.toUpperCase()),
+  LEFT: typed([toText, toInt], (t, n) => n < 0 ? E.value : t.slice(0, n)),
+  RIGHT: typed([toText, toInt], (t, n) => n < 0 ? E.value : t.slice(Math.max(0, t.length - n))),
+  MID: typed([toText, toInt, toInt], (t, s, n) => s < 1 || n < 0 ? E.value : t.slice(s - 1, s - 1 + n)),
+  CONCAT: [1, Infinity, args => {
+    let out = "";
+    for (const arg of args) {
+      let list;
+      if (isRangeArg(arg)) {
+        const a = area(arg);
+        if (isErr(a)) return a;
+        list = a.cells.map(i => values[i]);
+      } else list = [evaluate(arg)];
+      for (const v of list) {
+        const t = toText(v);
+        if (isErr(t)) return t;
+        out += t;
+      }
+    }
+    return out;
+  }],
+  COUNTIF: conditional(false), SUMIF: conditional(true)
+}));
+function call(name, args) {
+  const f = FUNCTIONS.get(name);
+  if (!f) return E.name;
+  if (args.length < f[0] || args.length > f[1]) return E.args;
+  return f[2](args);
+}
+function literalValue(raw) {
+  if (raw === "") return null;
+  if (raw[0] === "'") return raw.slice(1);
+  const t = raw.replace(/^ +| +$/g, "");
+  const n = entryNumber(t);
+  if (n !== null) return n;
+  if (/^(true|false)$/i.test(t)) return t.toUpperCase() === "TRUE";
+  return raw;
+}
+function precedentsOf(tree) {
+  const set = new Set(), stack = [tree];
+  while (stack.length) {
+    const n = stack.pop();
+    if (n.t === "ref") { if (inside(n.a)) set.add(cellIndex(n.a)); }
+    else if (n.t === "range") { const a = area(n); if (!isErr(a)) a.cells.forEach(i => set.add(i)); }
+    else if (n.t === "chain") { stack.push(n.first); for (const r of n.rest) stack.push(r[1]); }
+    else if (n.t === "call") for (const a of n.args) stack.push(a);
+    else if (n.e) stack.push(n.e);
+  }
+  return [...set];
+}
+function recalculate() {
+  const trees = [], prec = [];
+  values = cells.map((c, i) => {
+    prec[i] = [];
+    if (c.raw[0] !== "=") return literalValue(c.raw);
+    const f = analyze(c.raw);
+    if (!f) return E.syntax;
+    trees[i] = f.tree;
+    prec[i] = precedentsOf(f.tree);
+    return null;
+  });
+  const circular = prec.map((list, start) => {
+    const seen = new Set(), stack = [...list];
+    while (stack.length) {
+      const i = stack.pop();
+      if (i === start) return true;
+      if (!seen.has(i)) { seen.add(i); stack.push(...prec[i]); }
+    }
+    return false;
+  });
+  const done = [];
+  circular.forEach((c, i) => { if (c) { values[i] = E.cycle; done[i] = true; } });
+  function visit(i) {
+    if (done[i]) return;
+    done[i] = true;
+    prec[i].forEach(visit);
+    if (!trees[i]) return;
+    let v;
+    try { v = evaluate(trees[i]); } catch (e) { v = E.value; } // string or stack limits
+    values[i] = v === null ? 0 : v;
+  }
+  for (let i = 0; i < cells.length; i++) visit(i);
+}
+
+/* ---------- state ---------- */
+const emptyCell = () => ({ raw: "", fmt: "general" });
+let cells = Array.from({ length: COLS * ROWS }, emptyCell);
+let anchor = { c: 0, r: 0 }, active = { c: 0, r: 0 };
+let editing = false, clipboard = null;
+const undoStack = [], redoStack = [];
+
+const $ = id => document.querySelector('[data-testid="' + id + '"]');
+const grid = $("grid"), input = $("formula-input"), select = $("format-select"), nameBox = $("name-box"), summary = $("selection-summary");
+
+const index = p => p.r * COLS + p.c;
+const address = (c, r) => LETTERS[c] + (r + 1);
+const bounds = () => ({
+  c1: Math.min(anchor.c, active.c), c2: Math.max(anchor.c, active.c),
+  r1: Math.min(anchor.r, active.r), r2: Math.max(anchor.r, active.r)
+});
+function selected() {
+  const b = bounds(), out = [];
+  for (let r = b.r1; r <= b.r2; r++) for (let c = b.c1; c <= b.c2; c++) out.push(r * COLS + c);
+  return out;
+}
+
+const cellEls = [];
+function div(parent, cls, role, testid, text) {
+  const el = document.createElement("div");
+  el.className = cls;
+  el.setAttribute("role", role);
+  if (testid) el.setAttribute("data-testid", testid);
+  if (text !== undefined) el.textContent = text;
+  parent.appendChild(el);
+  return el;
+}
+const head = div(grid, "row", "row");
+div(head, "corner", "presentation");
+for (const l of LETTERS) div(head, "ch", "columnheader", "col-header-" + l, l);
+for (let r = 0; r < ROWS; r++) {
+  const row = div(grid, "row", "row");
+  div(row, "rh", "rowheader", "row-header-" + (r + 1), String(r + 1));
+  for (let c = 0; c < COLS; c++) {
+    const el = div(row, "cell", "gridcell", "cell-" + address(c, r), "");
+    el.id = "c-" + address(c, r);
+    el.dataset.c = c;
+    el.dataset.r = r;
+    cellEls.push(el);
+  }
+}
+
+function setText(el, text) { if (el.textContent !== text) el.textContent = text; }
+function render() {
+  const b = bounds();
+  cellEls.forEach((el, i) => {
+    const v = values[i], c = i % COLS, r = Math.floor(i / COLS);
+    let text = "", kind = "empty";
+    if (isErr(v)) { text = v.code; kind = "error"; }
+    else if (typeof v === "number") { text = formatNumber(v, cells[i].fmt); kind = "number"; }
+    else if (typeof v === "boolean") { text = v ? "TRUE" : "FALSE"; kind = "logical"; }
+    else if (v !== null) { text = v; kind = "text"; }
+    setText(el, text);
+    el.dataset.kind = kind;
+    el.setAttribute("aria-selected", String(c === active.c && r === active.r));
+    el.dataset.inSelection = String(c >= b.c1 && c <= b.c2 && r >= b.r1 && r <= b.r2);
+  });
+  grid.setAttribute("aria-activedescendant", "c-" + address(active.c, active.r));
+  const tl = address(b.c1, b.r1), br = address(b.c2, b.r2);
+  setText(nameBox, tl === br ? tl : tl + ":" + br);
+
+  let n = 0, sum = 0;
+  for (const i of selected()) if (typeof values[i] === "number") { n++; sum += values[i]; }
+  if (n) {
+    const show = x => { const v = num(x); return isErr(v) ? v.code : general(v); };
+    setText(summary, "Sum: " + show(sum) + " | Average: " + show(sum / n) + " | Count: " + n);
+  } else setText(summary, "");
+  summary.hidden = !n;
+
+  if (!editing) {
+    const cell = cells[index(active)];
+    if (input.value !== cell.raw) input.value = cell.raw;
+    select.value = cell.fmt;
+  }
+  input.dataset.editing = String(editing);
+  document.querySelectorAll('[data-testid="toolbar"] button, [data-testid="toolbar"] select').forEach(el => {
+    const id = el.dataset.testid;
+    el.disabled = editing || (id === "undo-button" && !undoStack.length) ||
+      (id === "redo-button" && !redoStack.length) || (id === "paste-button" && !clipboard);
+  });
+}
+function refresh() { recalculate(); render(); }
+
+/* ---------- history ---------- */
+const snapshot = () => ({ cells: cells.map(c => ({ ...c })), anchor: { ...anchor }, active: { ...active } });
+function record(before) {
+  undoStack.push({ before, after: snapshot() });
+  if (undoStack.length > 20) undoStack.shift();
+  redoStack.length = 0;
+}
+function restore(s) {
+  cells = s.cells.map(c => ({ ...c }));
+  anchor = { ...s.anchor };
+  active = { ...s.active };
+  refresh();
+}
+function undo() {
+  const step = undoStack.pop();
+  if (step) { redoStack.push(step); restore(step.before); }
+}
+function redo() {
+  const step = redoStack.pop();
+  if (step) { undoStack.push(step); restore(step.after); }
+}
+
+/* ---------- editing ---------- */
+// Returns the state before the edit when the commit changes the sheet, otherwise null.
+function commit() {
+  if (!editing) return null;
+  let raw = input.value;
+  if (raw[0] === "=") {
+    const f = analyze(raw);
+    if (f) raw = serialize(f.tokens);
+  }
+  editing = false;
+  const i = index(active);
+  if (cells[i].raw === raw) return null;
+  const before = snapshot();
+  cells[i].raw = raw;
+  return before;
+}
+function finish(before) {
+  if (before) record(before);
+  refresh();
+}
+
+/* ---------- actions ---------- */
+function clearSelection() {
+  const list = selected();
+  if (list.every(i => cells[i].raw === "")) return;
+  const before = snapshot();
+  for (const i of list) cells[i].raw = "";
+  finish(before);
+}
+function setFormat(fmt) {
+  const list = selected();
+  if (list.every(i => cells[i].fmt === fmt)) return;
+  const before = snapshot();
+  for (const i of list) cells[i].fmt = fmt;
+  finish(before);
+}
+
+// map(n) gives the new 1-based position, or null when removed.
+function rewrite(raw, mapRef, mapRange) {
+  if (raw[0] !== "=") return raw;
+  const f = analyze(raw);
+  if (!f) return raw;
+  const t = f.tokens, out = [], removed = { t: "referr", s: "#REF!" };
+  for (let i = 0; i < t.length; i++) {
+    if (t[i].t !== "ref") { out.push(t[i]); continue; }
+    if (t[i + 1] && t[i + 1].s === ":") {
+      const a = t[i], b = t[i + 2];
+      if (!inside(a) || !inside(b)) out.push(a, t[i + 1], b);
+      else {
+        const r = mapRange(a, b);
+        if (r) out.push(r[0], t[i + 1], r[1]); else out.push(removed);
+      }
+      i += 2;
+    } else if (!inside(t[i])) out.push(t[i]);
+    else out.push(mapRef(t[i]) || removed);
+  }
+  return serialize(out);
+}
+function structural(isRow, isInsert) {
+  const before = snapshot();
+  const at = isRow ? active.r : active.c, size = isRow ? ROWS : COLS;
+  const old = cells;
+  cells = old.map((_, i) => {
+    const r = Math.floor(i / COLS), c = i % COLS, p = isRow ? r : c;
+    let from = p;
+    if (p >= at) from = isInsert ? (p === at ? -1 : p - 1) : (p + 1 < size ? p + 1 : -1);
+    if (from < 0) return emptyCell();
+    return { ...old[isRow ? from * COLS + c : r * COLS + from] };
+  });
+  const r = at + 1;
+  const key = isRow ? "row" : "col";
+  const get = ref => isRow ? Number(ref.row) : colIndex(ref.col) + 1;
+  const put = (ref, n) => ({ ...ref, [key]: isRow ? String(n) : LETTERS[n - 1] });
+  const move = n => n < r ? n : n + 1;
+  const mapRef = ref => {
+    const n = get(ref);
+    if (isInsert) return move(n) > size ? null : put(ref, move(n));
+    return n === r ? null : put(ref, n < r ? n : n - 1);
+  };
+  const mapRange = (a, b) => {
+    let t = get(a), u = get(b);
+    if (isInsert) {
+      t = move(t); u = move(u);
+      if (t > size) return null;
+      u = Math.min(u, size);
+    } else if (r <= u) {
+      if (r < t) { t--; u--; }
+      else if (t === u) return null;
+      else u--;
+    }
+    return [put(a, t), put(b, u)];
+  };
+  for (const cell of cells) cell.raw = rewrite(cell.raw, mapRef, mapRange);
+  finish(before);
+}
+
+function take(mode) {
+  const b = bounds();
+  clipboard = { mode, c: b.c1, r: b.r1, w: b.c2 - b.c1 + 1, h: b.r2 - b.r1 + 1, cells: selected().map(i => ({ ...cells[i] })) };
+  render();
+}
+function adjust(raw, dc, dr) {
+  const shift = ref => {
+    const c = colIndex(ref.col) + (ref.ca ? 0 : dc), r = Number(ref.row) + (ref.ra ? 0 : dr);
+    if (c < 0 || c >= COLS || r < 1 || r > ROWS) return null;
+    return { ...ref, col: LETTERS[c], row: String(r) };
+  };
+  return rewrite(raw, shift, (a, b) => { const x = shift(a), y = shift(b); return x && y ? [x, y] : null; });
+}
+function paste() {
+  if (!clipboard) return;
+  const before = snapshot(), block = clipboard, b = bounds(), cut = block.mode === "cut";
+  if (cut) {
+    for (let y = 0; y < block.h; y++) for (let x = 0; x < block.w; x++)
+      cells[(block.r + y) * COLS + block.c + x] = emptyCell();
+  }
+  const dc = b.c1 - block.c, dr = b.r1 - block.r;
+  for (let y = 0; y < block.h; y++) for (let x = 0; x < block.w; x++) {
+    const c = b.c1 + x, r = b.r1 + y;
+    if (c >= COLS || r >= ROWS) continue;
+    const src = block.cells[y * block.w + x];
+    cells[r * COLS + c] = { raw: cut ? src.raw : adjust(src.raw, dc, dr), fmt: src.fmt };
+  }
+  if (cut) clipboard = null;
+  anchor = { c: b.c1, r: b.r1 };
+  active = { ...anchor };
+  finish(before);
+}
+
+/* ---------- events ---------- */
+grid.addEventListener("mousedown", e => { if (e.target.closest(".cell")) e.preventDefault(); });
+grid.addEventListener("click", e => {
+  const el = e.target.closest(".cell");
+  if (!el) return;
+  const before = commit();
+  active = { c: Number(el.dataset.c), r: Number(el.dataset.r) };
+  if (!e.shiftKey) anchor = { ...active };
+  grid.focus({ preventScroll: true });
+  finish(before);
+});
+
+const ARROWS = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] };
+const clamp = (n, max) => Math.max(0, Math.min(max - 1, n));
+function moveBy(dc, dr, extend) {
+  active = { c: clamp(active.c + dc, COLS), r: clamp(active.r + dr, ROWS) };
+  if (!extend) anchor = { ...active };
+}
+grid.addEventListener("keydown", e => {
+  if (e.target !== grid) return;
+  const k = e.key, letter = k.toLowerCase();
+  const plain = !e.ctrlKey && !e.altKey && !e.metaKey;
+  const history = e.ctrlKey && !e.shiftKey && !e.altKey && !e.metaKey && (letter === "z" || letter === "y");
+  if (!history && !(plain && (ARROWS[k] || k === "Delete" || k === "Backspace" || k === "Enter"))) return;
+  e.preventDefault();
+  if (k === "Enter") { input.focus(); return; }
+  if (editing) return;
+  if (history) { if (letter === "z") undo(); else redo(); }
+  else if (ARROWS[k]) {
+    moveBy(...ARROWS[k], e.shiftKey);
+    render();
+    cellEls[index(active)].scrollIntoView({ block: "nearest", inline: "nearest" });
+  } else clearSelection();
+});
+
+input.addEventListener("input", () => {
+  if (!editing) { editing = true; render(); }
+});
+input.addEventListener("keydown", e => {
+  if (e.key === "Enter" || (e.key === "Tab" && !e.shiftKey)) {
+    e.preventDefault();
+    const before = commit();
+    if (e.key === "Enter") moveBy(0, 1); else moveBy(1, 0);
+    finish(before);
+    input.focus();
+  } else if (e.key === "Escape") {
+    e.preventDefault();
+    editing = false;
+    render();
+    grid.focus();
+  }
+});
+
+select.addEventListener("change", () => { if (!editing) setFormat(select.value); });
+const ACTIONS = {
+  "undo-button": undo, "redo-button": redo,
+  "copy-button": () => take("copy"), "cut-button": () => take("cut"), "paste-button": paste,
+  "clear-button": clearSelection,
+  "insert-row": () => structural(true, true), "delete-row": () => structural(true, false),
+  "insert-col": () => structural(false, true), "delete-col": () => structural(false, false)
+};
+for (const [id, action] of Object.entries(ACTIONS))
+  $(id).addEventListener("click", () => { if (!editing) action(); });
+
+refresh();
+})();
+</script>
+</body>
+</html>

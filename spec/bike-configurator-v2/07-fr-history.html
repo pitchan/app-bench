@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bike Configurator v2 — 07-fr-history</title>
+<style>
+:root { --fond: #fbfbfa; --texte: #1d1d1b; --doux: #6b6b66; --bord: #deded8; --accent: #2f5bd3; --code: #f0f0ec; }
+@media (prefers-color-scheme: dark) {
+  :root { --fond: #151515; --texte: #e8e8e4; --doux: #9a9a94; --bord: #34342f; --accent: #8aa8ff; --code: #22221f; }
+}
+body { margin: 0; background: var(--fond); color: var(--texte); font: 16px/1.55 system-ui, sans-serif; }
+main { max-width: 900px; margin: 0 auto; padding: 24px 16px 64px; }
+nav { font-size: 14px; color: var(--doux); border-bottom: 1px solid var(--bord); padding-bottom: 12px; margin-bottom: 24px; }
+a { color: var(--accent); }
+table { border-collapse: collapse; display: block; overflow-x: auto; margin: 16px 0; }
+th, td { border: 1px solid var(--bord); padding: 6px 10px; text-align: left; vertical-align: top; }
+code { background: var(--code); padding: 1px 4px; border-radius: 4px; font-size: 0.9em; }
+pre { background: var(--code); padding: 12px; overflow-x: auto; border-radius: 6px; }
+pre code { padding: 0; }
+h3[id] { scroll-margin-top: 16px; }
+:target { background: color-mix(in srgb, var(--accent) 14%, transparent); }
+</style>
+</head>
+<body>
+<main>
+<nav><a href="../../#/epreuve/bike-configurator/v2">← Résultats</a> · <a href="README.html">README</a> · <a href="01-product-overview.html">01-product-overview</a> · <a href="02-catalog-and-rules.html">02-catalog-and-rules</a> · <a href="03-ui-contract.html">03-ui-contract</a> · <a href="04-fr-fit.html">04-fr-fit</a> · <a href="05-fr-options.html">05-fr-options</a> · <a href="06-fr-pricing.html">06-fr-pricing</a> · <strong>07-fr-history</strong> · <a href="08-fr-saved.html">08-fr-saved</a> · <a href="09-fr-order.html">09-fr-order</a> · <a href="10-dr-rendering.html">10-dr-rendering</a> · <a href="11-non-functional.html">11-non-functional</a></nav>
+<h1 id="7-functional-requirements--history">7. Functional requirements — History</h1>
+<p>The system keeps two lists of configuration states (02-catalog-and-rules, 2.1): the <strong>undo history</strong> and the <strong>redo history</strong>. Both are empty when the page loads and after FR-ORD-05.</p>
+<h3 id="FR-HIS-01">FR-HIS-01 History entries</h3>
+<ul>
+<li><strong>Statement:</strong> Before each user action that changes the configuration state, and before each opening of a saved bike (FR-SAV-05), the system shall add the current configuration state to the end of the undo history and empty the redo history. A user action that leaves the configuration state unchanged (such as clicking an unavailable card) shall record nothing. Height changes, automatic frame changes, promo code actions, saving and deleting saved bikes shall record nothing and shall leave both histories unchanged. The re-activation of the selected frame of FR-FIT-05 while automatic frame mode is on changes the configuration state, since it ends automatic frame mode.</li>
+<li><strong>Rationale:</strong> Each deliberate choice of the customer can be taken back, with everything the system changed with it.</li>
+<li><strong>Verification:</strong> Test</li>
+<li><strong>Acceptance criteria:</strong></li>
+</ul>
+<pre><code class="language-gherkin">Scenario: One entry per user action, cascades included
+  When the user selects card-frame-M
+  And the user selects card-drivetrain-pro
+  Then undo-button is enabled
+  When the user activates undo-button
+  Then the radios &quot;Frame M&quot;, &quot;27.5\&quot; wheels&quot; and &quot;Essential 1×10&quot; are checked
+  When the user activates undo-button
+  Then no frame radio is checked
+  And undo-button is disabled
+
+Scenario: Height changes are not recorded
+  When the user fills height-input with &quot;178&quot;
+  And the user fills height-input with &quot;190&quot;
+  Then undo-button is disabled
+</code></pre>
+<h3 id="FR-HIS-02">FR-HIS-02 Undo</h3>
+<ul>
+<li><strong>Statement:</strong> When the user activates the enabled <code>undo-button</code>, the system shall add the current configuration state to the end of the redo history, remove the last state of the undo history and restore it exactly: frame, wheels, drivetrain, color, accessories, quantity and automatic frame mode. Restoring a state shall apply no cascade and shall not select a frame, even while the restored automatic frame mode is on: automatic frame mode acts again under FR-FIT-04, the next time the height becomes valid or changes to another valid value. Undo shall hide <code>notice</code> and leave the height field and the applied promo code unchanged.</li>
+<li><strong>Rationale:</strong> One undo takes back one choice, and only that.</li>
+<li><strong>Verification:</strong> Test</li>
+<li><strong>Acceptance criteria:</strong></li>
+</ul>
+<pre><code class="language-gherkin">Scenario: Undo restores automatic frame mode without selecting a frame
+  Given the user filled height-input with &quot;178&quot;
+  And the user selected card-color-sand
+  When the user selects card-frame-XL
+  And the user fills height-input with &quot;160&quot;
+  Then the radio &quot;Frame XL&quot; is checked
+  When the user activates undo-button
+  Then the radio &quot;Frame L&quot; is checked
+  And the radio &quot;Sand&quot; is checked
+  When the user fills height-input with &quot;161&quot;
+  Then the radio &quot;Frame S&quot; is checked
+</code></pre>
+<h3 id="FR-HIS-03">FR-HIS-03 Redo</h3>
+<ul>
+<li><strong>Statement:</strong> When the user activates the enabled <code>redo-button</code>, the system shall add the current configuration state to the end of the undo history, remove the last state of the redo history and restore it with the rules of FR-HIS-02 (no cascade, no frame selection, notice hidden, height field and promo code unchanged).</li>
+<li><strong>Rationale:</strong> An undo made by mistake is taken back in one step.</li>
+<li><strong>Verification:</strong> Test</li>
+<li><strong>Acceptance criteria:</strong></li>
+</ul>
+<pre><code class="language-gherkin">Scenario: Undo then redo
+  Given the user selected card-frame-M and card-drivetrain-pro
+  When the user activates undo-button
+  And the user activates redo-button
+  Then the radios &quot;Pro Electronic 2×12&quot; and &quot;29\&quot; wheels&quot; are checked
+  And redo-button is disabled
+
+Scenario: A new choice clears the redo history
+  Given the user selected card-frame-M and card-color-sand
+  When the user activates undo-button
+  And the user selects card-color-red
+  Then redo-button is disabled
+</code></pre>
+<h3 id="FR-HIS-04">FR-HIS-04 History limit</h3>
+<ul>
+<li><strong>Statement:</strong> The system shall keep at most the 20 most recent states in the undo history: when a 21st state is added, the oldest one shall be removed. The same limit applies to the redo history.</li>
+<li><strong>Rationale:</strong> The history covers a working session without growing without bound.</li>
+<li><strong>Verification:</strong> Test</li>
+<li><strong>Acceptance criteria:</strong></li>
+</ul>
+<pre><code class="language-gherkin">Scenario: The oldest state is dropped
+  Given the user selected card-frame-M
+  When the user makes 20 more user actions that each change the configuration state
+  And the user activates undo-button 20 times
+  Then undo-button is disabled
+  And the radio &quot;Frame M&quot; is checked
+</code></pre>
+<h3 id="FR-HIS-05">FR-HIS-05 History buttons</h3>
+<ul>
+<li><strong>Statement:</strong> While the undo history is empty, the system shall disable <code>undo-button</code>; while the redo history is empty, the system shall disable <code>redo-button</code>. Otherwise each button shall be enabled.</li>
+<li><strong>Rationale:</strong> The customer sees whether there is anything to take back or to redo.</li>
+<li><strong>Verification:</strong> Test</li>
+<li><strong>Acceptance criteria:</strong></li>
+</ul>
+<pre><code class="language-gherkin">Scenario: At load
+  When the page loads
+  Then undo-button and redo-button are disabled
+  When the user selects card-color-sand
+  Then undo-button is enabled and redo-button is disabled
+</code></pre>
+<h3 id="FR-HIS-06">FR-HIS-06 Keyboard shortcuts</h3>
+<ul>
+<li><strong>Statement:</strong> When the user presses Ctrl+Z while the focus is neither in <code>height-input</code> nor in <code>promo-input</code>, the system shall act as <code>undo-button</code> if it is enabled. When the user presses Ctrl+Y or Ctrl+Shift+Z under the same condition, the system shall act as <code>redo-button</code> if it is enabled. While the focus is in <code>height-input</code> or <code>promo-input</code>, these keys shall keep their native text-editing behavior and shall not act as <code>undo-button</code> or <code>redo-button</code>: they shall leave the undo and redo histories unchanged. An <code>input</code> event produced by that native text editing is handled like any other <code>input</code> event of the field (FR-FIT-02 to FR-FIT-04, FR-PRM-03).</li>
+<li><strong>Rationale:</strong> Keyboard users undo without reaching for the button, and text fields keep their own undo.</li>
+<li><strong>Verification:</strong> Test</li>
+<li><strong>Acceptance criteria:</strong></li>
+</ul>
+<pre><code class="language-gherkin">Scenario: Ctrl+Z on an option
+  Given the user selected card-color-sand
+  And the radio &quot;Sand&quot; has the keyboard focus
+  When the user presses Ctrl+Z
+  Then the radio &quot;Graphite&quot; is checked
+  When the user presses Ctrl+Shift+Z
+  Then the radio &quot;Sand&quot; is checked
+
+Scenario: Ctrl+Z in the height field
+  Given the user selected card-color-sand
+  And height-input has the keyboard focus
+  When the user presses Ctrl+Z
+  Then the radio &quot;Sand&quot; is still checked
+
+Scenario: Native text undo in the height field
+  Given the user filled height-input with &quot;178&quot;
+  And the user filled height-input with &quot;160&quot;
+  And height-input has the keyboard focus
+  When the user presses Ctrl+Z
+  Then height-input has the value &quot;178&quot;
+  And the radio &quot;Frame L&quot; is checked
+  And undo-button is disabled
+</code></pre>
+
+</main>
+</body>
+</html>
