@@ -1357,7 +1357,19 @@
      "nom": "Canvas 2D",
      "famille": "rendu"
     }
-   ]
+   ],
+   "score": {
+    "exigences": 74,
+    "exigencesTenues": 70,
+    "tests": 824,
+    "testsVerts": 810,
+    "ratees": [
+     "FR-FIT-05",
+     "FR-PRV-05",
+     "FR-PRV-08",
+     "NFR-A11Y-02"
+    ]
+   }
   },
   {
    "id": "bike-configurator-3d/2026-11-19-cc-claude-sonnet-5-5-2",
@@ -1386,7 +1398,20 @@
      "nom": "Canvas 2D",
      "famille": "rendu"
     }
-   ]
+   ],
+   "score": {
+    "exigences": 74,
+    "exigencesTenues": 69,
+    "tests": 824,
+    "testsVerts": 802,
+    "ratees": [
+     "FR-FIT-05",
+     "FR-PRV-05",
+     "FR-PRV-08",
+     "DR-CMP-04",
+     "DR-STA-05"
+    ]
+   }
   },
   {
    "id": "bike-configurator-3d/2026-11-19-codex-gpt-6-1-sol-2",
@@ -1415,7 +1440,16 @@
      "nom": "Canvas 2D",
      "famille": "rendu"
     }
-   ]
+   ],
+   "score": {
+    "exigences": 74,
+    "exigencesTenues": 73,
+    "tests": 824,
+    "testsVerts": 822,
+    "ratees": [
+     "DR-CMP-06"
+    ]
+   }
   },
   {
    "id": "bike-configurator-3d/2026-11-19-codex-gpt-6-luna-2",
@@ -1444,7 +1478,89 @@
      "nom": "Canvas 2D",
      "famille": "rendu"
     }
-   ]
+   ],
+   "score": {
+    "exigences": 74,
+    "exigencesTenues": 0,
+    "tests": 824,
+    "testsVerts": 1,
+    "ratees": [
+     "FR-FIT-01",
+     "FR-FIT-02",
+     "FR-FIT-03",
+     "FR-FIT-04",
+     "FR-FIT-05",
+     "FR-FIT-06",
+     "FR-FIT-07",
+     "FR-OPT-01",
+     "FR-OPT-02",
+     "FR-OPT-03",
+     "FR-OPT-04",
+     "FR-OPT-05",
+     "FR-OPT-06",
+     "FR-OPT-07",
+     "FR-OPT-08",
+     "FR-OPT-09",
+     "FR-PRV-01",
+     "FR-PRV-02",
+     "FR-PRV-03",
+     "FR-PRV-04",
+     "FR-PRV-05",
+     "FR-PRV-06",
+     "FR-PRV-07",
+     "FR-PRV-08",
+     "FR-QTY-01",
+     "FR-QTY-02",
+     "FR-PRM-01",
+     "FR-PRM-02",
+     "FR-PRM-03",
+     "FR-PRM-04",
+     "FR-PRM-05",
+     "FR-PRM-06",
+     "FR-PRC-01",
+     "FR-PRC-02",
+     "FR-PRC-03",
+     "FR-SUM-01",
+     "FR-SUM-02",
+     "FR-SUM-03",
+     "FR-DLV-01",
+     "FR-DLV-02",
+     "FR-ORD-01",
+     "FR-ORD-02",
+     "FR-ORD-03",
+     "FR-ORD-04",
+     "FR-ORD-05",
+     "DR-TOK-01",
+     "DR-TOK-02",
+     "DR-LAY-01",
+     "DR-LAY-02",
+     "DR-LAY-03",
+     "DR-LAY-04",
+     "DR-LAY-05",
+     "DR-CMP-01",
+     "DR-CMP-02",
+     "DR-CMP-03",
+     "DR-CMP-04",
+     "DR-CMP-05",
+     "DR-CMP-06",
+     "DR-CMP-07",
+     "DR-CMP-08",
+     "DR-CMP-09",
+     "DR-CMP-10",
+     "DR-STA-01",
+     "DR-STA-02",
+     "DR-STA-03",
+     "DR-STA-04",
+     "DR-STA-05",
+     "DR-THM-01",
+     "DR-MOT-01",
+     "NFR-PKG-01",
+     "NFR-NET-01",
+     "NFR-DLG-01",
+     "NFR-A11Y-01",
+     "NFR-A11Y-02"
+    ]
+   }
   },
   {
    "id": "bike-configurator-3d/2026-11-19-cc-claude-opus-5-5-4",
@@ -1473,7 +1589,22 @@
      "nom": "Canvas 2D",
      "famille": "rendu"
     }
-   ]
+   ],
+   "score": {
+    "exigences": 74,
+    "exigencesTenues": 67,
+    "tests": 824,
+    "testsVerts": 784,
+    "ratees": [
+     "FR-FIT-05",
+     "FR-OPT-02",
+     "FR-PRV-03",
+     "FR-PRV-05",
+     "FR-PRV-08",
+     "DR-CMP-04",
+     "DR-STA-05"
+    ]
+   }
   },
   {
    "id": "bike-configurator-3d/2026-11-19-cc-claude-fable-5-2-8",
@@ -1506,7 +1637,16 @@
      "nom": "SVG",
      "famille": "rendu"
     }
-   ]
+   ],
+   "score": {
+    "exigences": 74,
+    "exigencesTenues": 73,
+    "tests": 824,
+    "testsVerts": 823,
+    "ratees": [
+     "FR-FIT-05"
+    ]
+   }
   },
   {
    "id": "bike-configurator-3d/2026-11-19-codex-gpt-6-astra-10",
@@ -1535,7 +1675,16 @@
      "nom": "Canvas 2D",
      "famille": "rendu"
     }
-   ]
+   ],
+   "score": {
+    "exigences": 74,
+    "exigencesTenues": 73,
+    "tests": 824,
+    "testsVerts": 823,
+    "ratees": [
+     "FR-FIT-05"
+    ]
+   }
   },
   {
    "id": "buoyancy-tank-3d/2026-11-26-cc-claude-fable-5-2",
@@ -2070,7 +2219,14 @@
      "nom": "SVG",
      "famille": "rendu"
     }
-   ]
+   ],
+   "score": {
+    "exigences": 74,
+    "exigencesTenues": 74,
+    "tests": 824,
+    "testsVerts": 824,
+    "ratees": []
+   }
   },
   {
    "id": "foucault-pendulum-3d/2026-11-26-codex-gpt-6-2-sol",
@@ -2705,7 +2861,14 @@
      "nom": "Canvas 2D",
      "famille": "rendu"
     }
-   ]
+   ],
+   "score": {
+    "exigences": 74,
+    "exigencesTenues": 74,
+    "tests": 824,
+    "testsVerts": 824,
+    "ratees": []
+   }
   },
   {
    "id": "tally-grid/2026-12-23-cc-claude-sonnet-5-6",
