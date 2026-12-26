@@ -1,0 +1,1128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Claude Opus 5.6</title>
+<link rel="icon" href="data:,">
+<style>
+:root {
+  --color-bg: #F6F4F0;
+  --color-surface: #FFFFFF;
+  --color-text: #1B1A18;
+  --color-muted: #67625B;
+  --color-border: #DCD6CC;
+  --color-accent: #0E6B58;
+  --color-accent-contrast: #FFFFFF;
+  --color-danger: #B42318;
+  --color-disabled-bg: #ECE8E1;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --radius-control: 8px;
+  --radius-card: 12px;
+  --radius-pill: 999px;
+  --text-sm: 14px;
+  --text-md: 16px;
+  --text-lg: 20px;
+  --text-xl: 28px;
+  --duration-fast: 150ms;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-bg: #121110;
+    --color-surface: #1D1B19;
+    --color-text: #F3F0EA;
+    --color-muted: #A59F96;
+    --color-border: #38342F;
+    --color-accent: #3BC4A5;
+    --color-accent-contrast: #0B0A09;
+    --color-danger: #F97066;
+    --color-disabled-bg: #2A2724;
+  }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font: 400 var(--text-md)/24px system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  -webkit-text-size-adjust: 100%;
+}
+button, input { font: inherit; }
+
+/* Layout */
+.page {
+  width: 100%;
+  max-width: 1200px;
+  margin-inline: auto;
+  padding-inline: var(--space-5);
+}
+.app-header { padding-block: var(--space-5); }
+.app-header h1 {
+  margin: 0;
+  font-size: var(--text-xl);
+  line-height: 36px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  gap: var(--space-6);
+  align-items: start;
+  padding-bottom: 96px;
+}
+.configurator {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+.summary { position: sticky; top: 24px; min-width: 0; }
+
+.panel {
+  padding: var(--space-5);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+}
+.panel h2 {
+  margin: 0 0 var(--space-4);
+  font-size: var(--text-lg);
+  line-height: 28px;
+  font-weight: 600;
+}
+
+.grid { display: grid; gap: var(--space-3); }
+.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+@media (max-width: 1023.98px) {
+  .page { padding-inline: var(--space-4); }
+  main { grid-template-columns: minmax(0, 1fr); }
+  .summary { position: static; }
+  .cols-3 { grid-template-columns: minmax(0, 1fr); }
+  .cols-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* Option cards */
+.card {
+  --card-border: 1px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  /* The padding gives back what the thicker selected border takes, so the card keeps its size. */
+  padding: calc(17px - var(--card-border));
+  background: var(--color-surface);
+  border: var(--card-border) solid var(--color-border);
+  border-radius: var(--radius-card);
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.card, button {
+  transition-property: border-color, background-color, color;
+  transition-duration: var(--duration-fast);
+}
+.card input {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+.card:hover { border-color: var(--color-muted); }
+.card:has(input:checked) { --card-border: 2px; border-color: var(--color-accent); }
+.card:has(input:disabled) { border-color: var(--color-border); opacity: 0.45; cursor: not-allowed; }
+.card:has(input:focus-visible),
+button:focus-visible,
+input:focus-visible,
+canvas:focus-visible,
+h2:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+
+.card [data-role="name"] {
+  padding-right: var(--space-3);
+  font-size: var(--text-md);
+  font-weight: 600;
+  color: var(--color-text);
+}
+.card [data-role="price"] {
+  font-size: var(--text-sm);
+  color: var(--color-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.card .range { font-size: var(--text-sm); color: var(--color-muted); }
+.card [data-role="reason"] {
+  font-size: var(--text-sm);
+  line-height: 20px;
+  visibility: hidden;
+}
+.card:has(input:disabled) [data-role="reason"] { visibility: visible; }
+.card [data-role="check"] {
+  position: absolute;
+  top: calc(20px - var(--card-border));
+  right: calc(11px - var(--card-border));
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--color-accent);
+  color: var(--color-accent-contrast);
+  visibility: hidden;
+}
+.card:has(input:checked) [data-role="check"] { visibility: visible; }
+.card [data-role="check"] svg { display: block; }
+.card [data-role="badge"] {
+  position: absolute;
+  z-index: 1;
+  top: calc(0px - var(--card-border));
+  left: 50%;
+  transform: translate(-50%, -50%);
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  background: var(--color-accent);
+  color: var(--color-accent-contrast);
+  font-size: var(--text-sm);
+  line-height: 20px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.card [data-role="swatch"] {
+  width: 32px;
+  height: 32px;
+  margin-bottom: var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: 50%;
+}
+
+/* Fields */
+.field-label { display: block; margin-bottom: var(--space-1); font-weight: 600; }
+.field {
+  height: 40px;
+  padding: 0 var(--space-3);
+  background: var(--color-surface);
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+}
+.field[aria-invalid="true"] { border-color: var(--color-danger); }
+.height-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); }
+.height-row .field { width: 120px; font-variant-numeric: tabular-nums; }
+.height-row [data-testid="height-recommendation"] { font-weight: 600; }
+.hint, .error { font-size: var(--text-sm); }
+.hint { color: var(--color-muted); }
+.error { color: var(--color-danger); }
+.warning {
+  margin-top: var(--space-3);
+  padding-left: var(--space-3);
+  border-left: 4px solid var(--color-danger);
+  font-size: var(--text-sm);
+}
+
+/* Buttons */
+button { cursor: pointer; }
+.secondary {
+  height: 40px;
+  padding: 0 var(--space-4);
+  background: transparent;
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  white-space: nowrap;
+}
+.secondary:disabled { opacity: 0.45; cursor: not-allowed; }
+.primary {
+  display: block;
+  width: 100%;
+  height: 48px;
+  margin-top: var(--space-4);
+  padding: 0 var(--space-4);
+  background: var(--color-accent);
+  color: var(--color-accent-contrast);
+  border: 0;
+  border-radius: var(--radius-control);
+  font-size: var(--text-md);
+  font-weight: 600;
+}
+.primary:disabled { background: var(--color-disabled-bg); color: var(--color-muted); cursor: not-allowed; }
+
+.stepper { display: flex; align-items: center; gap: var(--space-3); }
+.stepper .secondary { width: 40px; padding: 0; font-size: var(--text-lg); }
+.stepper [data-testid="qty-value"] {
+  min-width: 32px;
+  text-align: center;
+  font-size: var(--text-lg);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Summary */
+canvas {
+  display: block;
+  width: 100%;
+  height: 260px;
+  background: #EDEDF2;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+canvas.turning { cursor: grabbing; }
+.preview-hint { margin: var(--space-1) 0 var(--space-3); text-align: center; }
+.lines { margin: 0; font-size: var(--text-sm); }
+.line {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-2);
+  padding-block: 1px;
+  white-space: nowrap;
+}
+.line dt { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.line dd { flex: none; margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+.line-unit { margin-top: var(--space-2); padding-top: var(--space-2); border-top: 1px solid var(--color-border); }
+.line-discount dd { color: var(--color-accent); }
+.line-total {
+  margin-top: var(--space-2);
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--color-border);
+  font-size: var(--text-xl);
+  line-height: 36px;
+  font-weight: 700;
+}
+.line-vat { color: var(--color-muted); }
+
+.promo { margin-top: var(--space-4); }
+.promo-row { display: flex; gap: var(--space-2); }
+.promo-row .field { flex: 1; min-width: 0; }
+.promo .error, .promo-status { margin-top: var(--space-2); }
+.promo-status { font-size: var(--text-sm); color: var(--color-muted); }
+.promo-status.active { color: var(--color-accent); }
+.promo .promo-remove { margin-top: var(--space-2); font-size: var(--text-sm); }
+.order-hint { margin-top: var(--space-2); text-align: center; }
+
+/* Notice and confirmation */
+.notice {
+  position: fixed;
+  z-index: 10;
+  left: var(--space-4);
+  right: var(--space-4);
+  bottom: 24px;
+  width: fit-content;
+  max-width: 480px;
+  margin-inline: auto;
+  padding: 12px 16px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-left: 4px solid var(--color-accent);
+  border-radius: var(--radius-control);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.18);
+  pointer-events: none;
+}
+.confirmation .panel { max-width: 560px; margin: var(--space-6) auto; }
+.confirmation h2 { font-size: var(--text-xl); line-height: 36px; }
+.confirmation dl { margin: 0 0 var(--space-5); }
+.confirmation dl div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 var(--space-4);
+  padding-block: var(--space-3);
+  border-top: 1px solid var(--color-border);
+}
+.confirmation dt { color: var(--color-muted); }
+.confirmation dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0s !important; animation-duration: 0s !important; }
+}
+</style>
+</head>
+<body>
+<header class="app-header page" data-testid="app-header"><h1>Claude Opus 5.6</h1></header>
+
+<main class="page" id="main">
+  <div class="configurator" data-testid="configurator">
+    <section class="panel" data-testid="section-rider">
+      <h2>1. Rider</h2>
+      <label class="field-label" for="height-input">Your height (cm)</label>
+      <div class="height-row">
+        <input class="field" type="text" inputmode="numeric" autocomplete="off" id="height-input" data-testid="height-input">
+        <div class="error" id="height-error" data-testid="height-error" hidden>Enter a height between 150 and 200 cm.</div>
+        <div data-testid="height-recommendation" aria-live="polite" hidden></div>
+      </div>
+    </section>
+    <section class="panel" data-testid="section-frame">
+      <h2 id="h-frame">2. Frame</h2>
+      <div class="grid cols-4" data-group="frame" role="radiogroup" aria-labelledby="h-frame"></div>
+      <div class="warning" data-testid="frame-warning" aria-live="polite" hidden></div>
+    </section>
+    <section class="panel" data-testid="section-wheels">
+      <h2 id="h-wheels">3. Wheels</h2>
+      <div class="grid cols-2" data-group="wheels" role="radiogroup" aria-labelledby="h-wheels"></div>
+    </section>
+    <section class="panel" data-testid="section-drivetrain">
+      <h2 id="h-drivetrain">4. Drivetrain</h2>
+      <div class="grid cols-3" data-group="drivetrain" role="radiogroup" aria-labelledby="h-drivetrain"></div>
+    </section>
+    <section class="panel" data-testid="section-color">
+      <h2 id="h-color">5. Color</h2>
+      <div class="grid cols-4" data-group="color" role="radiogroup" aria-labelledby="h-color"></div>
+    </section>
+    <section class="panel" data-testid="section-accessories">
+      <h2 id="h-accessory">6. Accessories</h2>
+      <div class="grid cols-2" data-group="accessory" role="group" aria-labelledby="h-accessory"></div>
+    </section>
+    <section class="panel" data-testid="section-quantity">
+      <h2 id="h-quantity">7. Quantity</h2>
+      <div class="stepper" role="group" aria-labelledby="h-quantity">
+        <button type="button" class="secondary" data-testid="qty-decrease" aria-label="Decrease quantity">−</button>
+        <span data-testid="qty-value" aria-live="polite">1</span>
+        <button type="button" class="secondary" data-testid="qty-increase" aria-label="Increase quantity">+</button>
+      </div>
+    </section>
+  </div>
+
+  <aside class="summary panel" data-testid="summary" aria-label="Summary">
+    <canvas data-testid="bike-preview" tabindex="0" role="img" aria-label="Bike preview"></canvas>
+    <p class="hint preview-hint">Drag or use the arrow keys to turn.</p>
+    <dl class="lines" id="lines"></dl>
+    <div class="promo">
+      <label class="field-label" for="promo-input">Promo code</label>
+      <div class="promo-row">
+        <input class="field" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" id="promo-input" data-testid="promo-input">
+        <button type="button" class="secondary" data-testid="promo-apply" disabled>Apply</button>
+      </div>
+      <div class="error" id="promo-error" data-testid="promo-error" hidden>This code is not valid.</div>
+      <div aria-live="polite">
+        <div class="promo-status" data-testid="promo-status" hidden></div>
+      </div>
+      <button type="button" class="secondary promo-remove" data-testid="promo-remove" hidden>Remove code</button>
+    </div>
+    <button type="button" class="primary" data-testid="order-button" disabled>Order 1 bike</button>
+    <div class="hint order-hint" data-testid="order-hint">Enter your height to continue.</div>
+  </aside>
+</main>
+
+<section class="confirmation page" data-testid="confirmation" aria-labelledby="confirmation-title" hidden>
+  <div class="panel">
+    <h2 id="confirmation-title" data-testid="confirmation-title" tabindex="-1">Order confirmed</h2>
+    <dl>
+      <div><dt>Reference</dt><dd data-testid="confirmation-reference"></dd></div>
+      <div><dt>Total</dt><dd data-testid="confirmation-total"></dd></div>
+      <div><dt>Estimated delivery</dt><dd data-testid="confirmation-delivery"></dd></div>
+    </dl>
+    <button type="button" class="secondary" data-testid="confirmation-new">Configure another bike</button>
+  </div>
+</section>
+
+<div role="status"><div class="notice" data-testid="notice" hidden></div></div>
+
+<script>
+'use strict';
+(() => {
+  /* ---------- Catalog (amounts in cents) ---------- */
+  const CATALOG = {
+    frame: [
+      { id: 'S', name: 'Frame S', price: 119000, min: 150, max: 164, tube: 430 },
+      { id: 'M', name: 'Frame M', price: 119000, min: 165, max: 174, tube: 470 },
+      { id: 'L', name: 'Frame L', price: 124000, min: 175, max: 184, tube: 510 },
+      { id: 'XL', name: 'Frame XL', price: 129000, min: 185, max: 200, tube: 550 },
+    ],
+    wheels: [
+      { id: '275', name: '27.5" wheels', price: 0, radius: 350 },
+      { id: '29', name: '29" wheels', price: 12000, radius: 375, reason: 'Not available with frame S' },
+    ],
+    drivetrain: [
+      { id: 'essential', name: 'Essential 1×10', price: 0, days: 5 },
+      { id: 'sport', name: 'Sport 1×12', price: 24000, days: 7 },
+      { id: 'pro', name: 'Pro Electronic 2×12', price: 69000, days: 12 },
+    ],
+    color: [
+      { id: 'graphite', name: 'Graphite', price: 0, hex: '#3A3A3C' },
+      { id: 'sand', name: 'Sand', price: 0, hex: '#D8C7A6' },
+      { id: 'red', name: 'Racing Red', price: 6000, hex: '#C8102E' },
+      { id: 'glacier', name: 'Glacier', price: 0, hex: '#A9D6E5', reason: 'Out of stock' },
+    ],
+    accessory: [
+      { id: 'mudguards', name: 'Mudguards', price: 4500 },
+      { id: 'rack', name: 'Rear rack', price: 6900 },
+      { id: 'lights', name: 'Lights', price: 3990 },
+      { id: 'kickstand', name: 'Kickstand', price: 2450 },
+    ],
+  };
+  const PROMO_CODES = ['SPRING10', 'WELCOME50', 'FREESHIP'];
+  const CLOSED_DAYS = ['2026-12-24', '2026-12-25', '2026-12-31', '2027-01-01'];
+  const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August',
+    'September', 'October', 'November', 'December'];
+  const MSG_WHEELS = '29" wheels were replaced by 27.5" wheels: not available with frame S.';
+  const MSG_MUDGUARDS = 'Mudguards were added: required by the rear rack.';
+  const MSG_RACK = 'Rear rack was removed: it requires mudguards.';
+  const DASH = '—';
+
+  const $ = id => document.querySelector(`[data-testid="${id}"]`);
+  const option = (group, id) => CATALOG[group].find(o => o.id === id);
+
+  /* ---------- State ---------- */
+  const initialState = () => ({
+    height: '', auto: true,
+    frame: null, wheels: '275', drivetrain: 'essential', color: 'graphite',
+    accessory: new Set(),
+    qty: 1, code: null, promoError: false, notice: '',
+  });
+  let state = initialState();
+  let orders = 0;
+
+  /* ---------- Rules ---------- */
+  function recommendedFrame() {
+    const text = state.height.trim();
+    if (!/^[0-9]+$/.test(text)) return null;
+    const height = Number(text);
+    return CATALOG.frame.find(f => height >= f.min && height <= f.max) || null;
+  }
+  const isDisabled = (group, id) =>
+    (group === 'color' && id === 'glacier') || (group === 'wheels' && id === '29' && state.frame === 'S');
+  const isWaived = o => o.id === 'red' && state.drivetrain === 'pro';
+  const surcharge = o => isWaived(o) ? 0 : o.price;
+
+  /* n / d rounded half up, on non-negative integers. */
+  function divRound(n, d) {
+    const x = 2 * n + d;
+    return (x - x % (2 * d)) / (2 * d);
+  }
+
+  function computePrice() {
+    const { qty, code } = state;
+    let unit = 0;
+    if (state.frame) {
+      unit = option('frame', state.frame).price;
+      for (const g of ['wheels', 'drivetrain', 'color']) unit += surcharge(option(g, state[g]));
+      for (const a of CATALOG.accessory) if (state.accessory.has(a.id)) unit += a.price;
+    }
+    const subtotal = unit * qty;
+    const qtyDiscount = qty >= 3 ? divRound(subtotal * 5, 100) : 0;
+    const afterQty = subtotal - qtyDiscount;
+    const promoActive = code === 'FREESHIP' || (code === 'WELCOME50' && qty < 3)
+      || (code === 'SPRING10' && afterQty >= 150000);
+    let promo = 0;
+    if (promoActive && code === 'SPRING10') promo = divRound(afterQty * 10, 100);
+    if (promoActive && code === 'WELCOME50') promo = 5000;
+    const merchandise = afterQty - promo;
+    const shipping = code === 'FREESHIP' || merchandise >= 200000 ? 0 : 4900;
+    const total = merchandise + shipping;
+    /* Without a frame there is no price: only promoActive is meaningful. */
+    return { unit, subtotal, qtyDiscount, promoActive, promo, shipping, total, vat: divRound(total * 20, 120) };
+  }
+
+  const pad = (n, size) => String(n).padStart(size, '0');
+  const ymd = (d, sep) => [d.getFullYear(), pad(d.getMonth() + 1, 2), pad(d.getDate(), 2)].join(sep);
+
+  function deliveryDate() {
+    let left = option('drivetrain', state.drivetrain).days
+      + (state.color === 'red' ? 3 : 0) + (state.qty >= 3 ? 2 : 0);
+    const now = new Date();
+    /* Noon keeps the date safe from daylight saving changes. */
+    const day = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 12);
+    while (left > 0) {
+      day.setDate(day.getDate() + 1);
+      const weekend = day.getDay() === 0 || day.getDay() === 6;
+      if (!weekend && !CLOSED_DAYS.includes(ymd(day, '-'))) left--;
+    }
+    return `${WEEKDAYS[day.getDay()]}, ${day.getDate()} ${MONTHS[day.getMonth()]} ${day.getFullYear()}`;
+  }
+
+  /* ---------- Formats ---------- */
+  function amount(cents) {
+    const rest = cents % 100;
+    const euros = String((cents - rest) / 100).replace(/\B(?=(\d{3})+$)/g, ',');
+    return `€${euros}.${pad(rest, 2)}`;
+  }
+  const signed = cents => cents === 0 ? 'Included' : '+' + amount(cents);
+  const discount = cents => '−' + amount(cents);
+
+  /* ---------- Static construction ---------- */
+  const cards = [];
+  for (const [group, options] of Object.entries(CATALOG)) {
+    const grid = document.querySelector(`[data-group="${group}"]`);
+    for (const o of options) {
+      const key = `${group}-${o.id}`;
+      const card = document.createElement('label');
+      card.className = 'card';
+      card.dataset.testid = `card-${key}`;
+      card.innerHTML = `
+        <input type="${group === 'accessory' ? 'checkbox' : 'radio'}" name="${group}" value="${o.id}" autocomplete="off">
+        ${group === 'color' ? `<span data-role="swatch" style="background-color:${o.hex}"></span>` : ''}
+        <span data-role="name"></span>
+        ${group === 'frame' ? `<span class="range">${o.min}–${o.max} cm</span>` : ''}
+        <span data-role="price" id="price-${key}"></span>
+        ${o.reason ? `<span data-role="reason" id="reason-${key}">${o.reason}</span>` : ''}
+        ${group === 'frame' ? '<span data-role="badge" hidden>Recommended</span>' : ''}
+        <span data-role="check" aria-hidden="true"><svg viewBox="0 0 18 18" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9.4 7.8 12 13 6.4"/></svg></span>`;
+      const input = card.querySelector('input');
+      const role = r => card.querySelector(`[data-role="${r}"]`);
+      input.setAttribute('aria-label', o.name);
+      role('name').textContent = o.name;
+      grid.append(card);
+      cards.push({ group, o, key, input, price: role('price'), badge: role('badge') });
+    }
+  }
+
+  const lines = {};
+  for (const key of ['frame', 'wheels', 'drivetrain', 'color', ...CATALOG.accessory.map(a => `accessory-${a.id}`),
+    'unit', 'quantity', 'subtotal', 'qty-discount', 'promo', 'shipping', 'total', 'vat', 'delivery']) {
+    const row = document.createElement('div');
+    row.className = `line line-${key}${key === 'qty-discount' || key === 'promo' ? ' line-discount' : ''}`;
+    row.dataset.testid = `summary-line-${key}`;
+    row.innerHTML = '<dt data-role="label"></dt><dd data-role="value"></dd>';
+    document.getElementById('lines').append(row);
+    lines[key] = { row, label: row.firstChild, value: row.lastChild };
+  }
+
+  /* ---------- Rendering ---------- */
+  function setText(el, text) { if (el.textContent !== text) el.textContent = text; }
+  /* A null text hides the element. */
+  function show(el, text) {
+    if (text !== null) setText(el, text);
+    el.hidden = text === null;
+  }
+  function setLine(key, label, value) {
+    const line = lines[key];
+    line.row.hidden = value === null;
+    if (value === null) return;
+    setText(line.label, label);
+    setText(line.value, value);
+  }
+  function setError(input, error, visible) {
+    error.hidden = !visible;
+    if (visible) {
+      input.setAttribute('aria-invalid', 'true');
+      input.setAttribute('aria-describedby', error.id);
+    } else {
+      input.removeAttribute('aria-invalid');
+      input.removeAttribute('aria-describedby');
+    }
+  }
+
+  function frameWarning(recommended) {
+    if (!recommended || !state.frame) return null;
+    const gap = CATALOG.frame.indexOf(option('frame', state.frame)) - CATALOG.frame.indexOf(recommended);
+    if (Math.abs(gap) < 2) return null;
+    return `Frame ${state.frame} is ${Math.abs(gap)} sizes ${gap > 0 ? 'larger' : 'smaller'} than recommended.`;
+  }
+  function promoStatus(active) {
+    if (!state.code) return null;
+    if (active) return `Code ${state.code} applied.`;
+    return state.code === 'SPRING10'
+      ? 'SPRING10 requires €1,500.00 or more after the quantity discount.'
+      : 'WELCOME50 cannot be combined with the quantity discount.';
+  }
+
+  function render() {
+    const recommended = recommendedFrame();
+    const price = computePrice();
+    const hasFrame = state.frame !== null;
+
+    setError($('height-input'), $('height-error'), !recommended && state.height.trim() !== '');
+    show($('height-recommendation'), recommended ? `Recommended frame: ${recommended.id}` : null);
+    show($('frame-warning'), frameWarning(recommended));
+
+    for (const { group, o, key, input, price: priceEl, badge } of cards) {
+      const disabled = isDisabled(group, o.id);
+      input.checked = group === 'accessory' ? state.accessory.has(o.id) : state[group] === o.id;
+      input.disabled = disabled;
+      input.setAttribute('aria-describedby', `price-${key}${disabled ? ` reason-${key}` : ''}`);
+      setText(priceEl, group === 'frame' ? amount(o.price) : isWaived(o) ? 'Included with Pro' : signed(o.price));
+      if (badge) badge.hidden = o !== recommended;
+    }
+
+    setText($('qty-value'), String(state.qty));
+    $('qty-decrease').disabled = state.qty <= 1;
+    $('qty-increase').disabled = state.qty >= 5;
+
+    const money = cents => hasFrame ? amount(cents) : DASH;
+    const reduction = cents => hasFrame && cents > 0 ? discount(cents) : null;
+    if (hasFrame) setLine('frame', `Frame ${state.frame}`, amount(option('frame', state.frame).price));
+    else setLine('frame', 'Frame', DASH);
+    for (const g of ['wheels', 'drivetrain', 'color']) {
+      const o = option(g, state[g]);
+      setLine(g, o.name, signed(surcharge(o)));
+    }
+    for (const a of CATALOG.accessory) {
+      setLine(`accessory-${a.id}`, a.name, state.accessory.has(a.id) ? signed(a.price) : null);
+    }
+    setLine('unit', 'Unit price', money(price.unit));
+    setLine('quantity', 'Quantity', `× ${state.qty}`);
+    setLine('subtotal', 'Subtotal', money(price.subtotal));
+    setLine('qty-discount', 'Quantity discount (5%)', reduction(price.qtyDiscount));
+    setLine('promo', `Code ${state.code}`, reduction(price.promo));
+    setLine('shipping', 'Shipping', hasFrame && price.shipping === 0 ? 'Free' : money(price.shipping));
+    setLine('total', 'Total', money(price.total));
+    setLine('vat', 'Including VAT (20%)', money(price.vat));
+    setLine('delivery', 'Estimated delivery', deliveryDate());
+
+    $('promo-status').classList.toggle('active', price.promoActive);
+    show($('promo-status'), promoStatus(price.promoActive));
+    $('promo-remove').hidden = !state.code;
+    $('promo-apply').disabled = $('promo-input').value.trim() === '';
+    setError($('promo-input'), $('promo-error'), state.promoError);
+
+    setText($('order-button'), state.qty === 1 ? 'Order 1 bike' : `Order ${state.qty} bikes`);
+    $('order-button').disabled = !recommended || !hasFrame;
+    $('order-hint').hidden = recommended !== null;
+
+    show($('notice'), state.notice || null);
+    drawPreview();
+  }
+
+  /* ---------- Configuration changes ---------- */
+  /* Runs a change made by the user; its return value is the cascade message, if any. */
+  function configure(change) {
+    state.notice = change() || '';
+    render();
+  }
+  function selectFrame(id) {
+    state.frame = id;
+    if (id === 'S' && state.wheels === '29') {
+      state.wheels = '275';
+      return MSG_WHEELS;
+    }
+  }
+  function toggleAccessory(id, checked) {
+    const set = state.accessory;
+    if (checked) {
+      set.add(id);
+      if (id === 'rack' && !set.has('mudguards')) {
+        set.add('mudguards');
+        return MSG_MUDGUARDS;
+      }
+    } else {
+      set.delete(id);
+      if (id === 'mudguards' && set.delete('rack')) return MSG_RACK;
+    }
+  }
+
+  $('height-input').addEventListener('input', e => {
+    if (e.target.value === state.height) return;
+    configure(() => {
+      state.height = e.target.value;
+      const recommended = recommendedFrame();
+      if (state.auto && recommended) return selectFrame(recommended.id);
+    });
+  });
+
+  for (const { group, o, input } of cards) {
+    if (group === 'frame') {
+      /* A click also covers the frame already selected, for which no change event is fired.
+         Chromium does not even fire a click for Space on a checked radio. */
+      input.addEventListener('click', () => { state.auto = false; });
+      input.addEventListener('keydown', e => { if (e.key === ' ') state.auto = false; });
+    }
+    input.addEventListener('change', () => configure(() => {
+      if (group === 'accessory') return toggleAccessory(o.id, input.checked);
+      if (group === 'frame') return selectFrame(o.id);
+      state[group] = o.id;
+    }));
+  }
+
+  /* When a button activated from the keyboard becomes unavailable, the focus moves next to it. */
+  function moveFocus(event, target) {
+    const button = event.currentTarget;
+    if (event.detail === 0 && (button.disabled || button.hidden)) target.focus();
+  }
+  function step(event, delta, other) {
+    configure(() => { state.qty += delta; });
+    moveFocus(event, other);
+  }
+  $('qty-decrease').addEventListener('click', e => step(e, -1, $('qty-increase')));
+  $('qty-increase').addEventListener('click', e => step(e, 1, $('qty-decrease')));
+
+  /* ---------- Promo code ---------- */
+  function applyPromo() {
+    const input = $('promo-input');
+    const text = input.value.trim();
+    if (!text) return;
+    /* The test keeps out letters such as "ı", whose capital is a plain ASCII letter. */
+    const code = /^[a-z0-9]+$/i.test(text) ? text.toUpperCase() : '';
+    state.promoError = !PROMO_CODES.includes(code);
+    if (!state.promoError) {
+      state.code = code;
+      input.value = '';
+    }
+    render();
+  }
+  $('promo-input').addEventListener('input', () => {
+    state.promoError = false;
+    render();
+  });
+  $('promo-input').addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.isComposing) applyPromo();
+  });
+  $('promo-apply').addEventListener('click', e => {
+    applyPromo();
+    moveFocus(e, $('promo-input'));
+  });
+  $('promo-remove').addEventListener('click', e => {
+    state.code = null;
+    render();
+    moveFocus(e, $('promo-input'));
+  });
+
+  /* ---------- Order ---------- */
+  function showConfirmation(visible) {
+    $('confirmation').hidden = !visible;
+    document.getElementById('main').hidden = visible;
+    window.scrollTo(0, 0);
+  }
+  $('order-button').addEventListener('click', () => {
+    orders++;
+    state.notice = '';
+    render();
+    setText($('confirmation-reference'), `BK-${ymd(new Date(), '')}-${pad(orders, 3)}`);
+    setText($('confirmation-total'), lines.total.value.textContent);
+    setText($('confirmation-delivery'), lines.delivery.value.textContent);
+    showConfirmation(true);
+    $('confirmation-title').focus();
+  });
+  $('confirmation-new').addEventListener('click', () => {
+    state = initialState();
+    $('height-input').value = '';
+    $('promo-input').value = '';
+    showConfirmation(false);
+    render();
+    $('height-input').focus();
+  });
+
+  /* ---------- 3D preview: model ---------- */
+  const canvas = $('bike-preview');
+  const context = canvas.getContext('2d', { alpha: false, willReadFrequently: true });
+  const BACKGROUND = [0xED, 0xED, 0xF2];
+  const DEG = Math.PI / 180;
+  const view = { yaw: 0, pitch: 10, width: 310, height: 260 };
+
+  const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+  const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+  const mul = (a, k) => [a[0] * k, a[1] * k, a[2] * k];
+  const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  const normalize = a => mul(a, 1 / Math.sqrt(dot(a, a)));
+
+  const cap = (P, Q, radius) => ({ P, Q, radius });
+  const box = (min, max) => ({ min, max });
+
+  function arc(center, arcRadius, radius, from, count) {
+    const at = k => {
+      const angle = ((from + 10 * k) % 360) * DEG;
+      return add(center, [arcRadius * Math.cos(angle), arcRadius * Math.sin(angle), 0]);
+    };
+    return Array.from({ length: count }, (_, k) => cap(at(k), at(k + 1), radius));
+  }
+
+  function buildParts() {
+    const R = option('wheels', state.wheels).radius;
+    const L = state.frame ? option('frame', state.frame).tube : 470;
+    const RA = [0, R, 0], FA = [1080, R, 0], BB = [420, 300, 0];
+    const ST = [420 - 0.25 * L, 300 + L, 0], HT = [1000, 340 + L, 0], HB = [1020, 220 + L, 0];
+    const SP = add(ST, [-15, 60, 0]), HS = add(HT, [-60, 60, 0]);
+    const wheel = axle => [...arc(axle, R, 22, 0, 36), cap(add(axle, [0, 0, -50]), add(axle, [0, 0, 50]), 15)];
+    const has = id => state.accessory.has(id);
+    return [
+      { name: 'frame', color: option('color', state.color).hex, prims: [
+        cap(BB, ST, 18), cap(ST, HT, 18), cap(BB, HB, 20), cap(HB, HT, 20), cap(ST, RA, 16), cap(BB, RA, 16),
+        cap(HB, FA, 16), cap(ST, SP, 13), cap(HT, HS, 15), cap(add(HS, [0, 0, -260]), add(HS, [0, 0, 260]), 16)] },
+      { name: 'saddle', color: '#1C1C1E', prims: [cap(add(SP, [-90, 0, 0]), add(SP, [80, 0, 0]), 24)] },
+      { name: 'wheel-rear', color: '#1C1C1E', prims: wheel(RA) },
+      { name: 'wheel-front', color: '#1C1C1E', prims: wheel(FA) },
+      has('mudguards') && { name: 'mudguard-rear', color: '#2C2C2E', prims: arc(RA, R + 45, 25, 30, 12) },
+      has('mudguards') && { name: 'mudguard-front', color: '#2C2C2E', prims: arc(FA, R + 45, 25, 30, 12) },
+      has('rack') && { name: 'rack', color: '#48484A', prims: [
+        box([-120, 2 * R + 80, -90], [260, 2 * R + 92, 90]), cap([-100, 2 * R + 86, 0], RA, 14)] },
+      has('lights') && { name: 'light', color: '#FFD60A', prims: [
+        box(add(HT, [20, -60, -25]), add(HT, [70, -20, 25]))] },
+      has('kickstand') && { name: 'kickstand', color: '#8E8E93', prims: [cap([380, 300, 60], [300, 0, 160], 20)] },
+    ].filter(Boolean);
+  }
+
+  /* ---------- 3D preview: camera and rays ----------
+     A ray is f + x·r + y·u, so its parameter t is the depth along f. Every dot product
+     between the ray and a fixed vector is linear in x and y: only the three products of
+     that vector with f, r and u are stored. */
+  let scene = null;
+
+  function getScene() {
+    /* During the confirmation the canvas has no size: the last one is kept. */
+    if (canvas.clientWidth) {
+      view.width = canvas.clientWidth;
+      view.height = canvas.clientHeight;
+    }
+    const { width: W, height: H } = view;
+    const key = [W, H, view.yaw, view.pitch, state.frame, state.wheels, state.color,
+      ...CATALOG.accessory.map(a => state.accessory.has(a.id))].join();
+    if (scene && scene.key === key) return scene;
+
+    const yaw = view.yaw * DEG, pitch = view.pitch * DEG;
+    const back = [Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch)];
+    const E = add([540, 450, 0], mul(back, 3600));
+    const f = mul(back, -1);
+    const r = normalize(cross(f, [0, 1, 0]));
+    const u = cross(r, f);
+    const F = (H / 2) / Math.tan(15 * DEG);
+    const light = normalize([-0.75, -0.3, 0.6]); /* along f, r, u: above the camera's left shoulder */
+    const lightWorld = add(add(mul(f, light[0]), mul(r, light[1])), mul(u, light[2]));
+    const onAxes = v => [dot(v, f), dot(v, r), dot(v, u)];
+
+    /* Conservative rectangle around the projection, in CSS pixels. */
+    function bounds(p) {
+      const points = p.radius ? [p.P, p.Q] : [0, 1, 2, 3, 4, 5, 6, 7].map(i =>
+        [i & 1 ? p.max[0] : p.min[0], i & 2 ? p.max[1] : p.min[1], i & 4 ? p.max[2] : p.min[2]]);
+      const out = [Infinity, Infinity, -Infinity, -Infinity];
+      for (const Q of points) {
+        const [z, x, y] = onAxes(sub(Q, E));
+        const margin = p.radius ? 1.2 * F * p.radius / (z - p.radius) + 1 : 1;
+        const px = W / 2 + F * x / z, py = H / 2 - F * y / z;
+        out[0] = Math.min(out[0], px - margin);
+        out[1] = Math.min(out[1], py - margin);
+        out[2] = Math.max(out[2], px + margin);
+        out[3] = Math.max(out[3], py + margin);
+      }
+      return out;
+    }
+
+    const parts = buildParts();
+    const prims = parts.flatMap((part, index) => part.prims.map(p => {
+      const common = { part: index, bounds: bounds(p) };
+      if (!p.radius) return { ...common, min: sub(p.min, E), max: sub(p.max, E) };
+      const ba = sub(p.Q, p.P), oa = sub(E, p.P), ob = sub(E, p.Q), r2 = p.radius * p.radius;
+      return {
+        ...common, radius: p.radius, ba: onAxes(ba), oa: onAxes(oa), ob: onAxes(ob),
+        baba: dot(ba, ba), baoa: dot(ba, oa), ca: dot(oa, oa) - r2, cb: dot(ob, ob) - r2,
+        oaLight: dot(oa, lightWorld), baLight: dot(ba, lightWorld),
+      };
+    }));
+
+    scene = { key, W, H, F, f, r, u, light, lightWorld, parts, prims };
+    return scene;
+  }
+
+  let boxAxis = 0; /* axis of the face met by the last box hit */
+
+  /* Depth at which the ray (x, y) enters the primitive, or Infinity. The camera is always outside. */
+  function hit(s, p, x, y) {
+    if (!p.radius) return hitBox(s, p, x, y);
+    const { ba, oa, ob, baba, baoa } = p;
+    const rdrd = 1 + x * x + y * y;
+    const bard = ba[0] + x * ba[1] + y * ba[2];
+    const rdoa = oa[0] + x * oa[1] + y * oa[2];
+    const a = baba * rdrd - bard * bard;
+    if (a > 1e-9 * baba * rdrd) {
+      const b = baba * rdoa - baoa * bard;
+      const h = b * b - a * (baba * p.ca - baoa * baoa);
+      if (h < 0) return Infinity;
+      const t = (-b - Math.sqrt(h)) / a;
+      const along = baoa + t * bard;
+      if (along > 0 && along < baba) return t;
+      return along <= 0 ? hitBall(rdrd, rdoa, p.ca)
+        : hitBall(rdrd, ob[0] + x * ob[1] + y * ob[2], p.cb);
+    }
+    /* Ray parallel to the capsule: it enters through one of the ends. */
+    return Math.min(hitBall(rdrd, rdoa, p.ca), hitBall(rdrd, ob[0] + x * ob[1] + y * ob[2], p.cb));
+  }
+  function hitBall(rdrd, b, c) {
+    const h = b * b - rdrd * c;
+    return h < 0 ? Infinity : (-b - Math.sqrt(h)) / rdrd;
+  }
+  function hitBox(s, p, x, y) {
+    let near = -Infinity, far = Infinity;
+    for (let i = 0; i < 3; i++) {
+      const d = s.f[i] + x * s.r[i] + y * s.u[i] || 1e-12;
+      const t1 = p.min[i] / d, t2 = p.max[i] / d;
+      const enter = t1 < t2 ? t1 : t2, leave = t1 < t2 ? t2 : t1;
+      if (enter > near) { near = enter; boxAxis = i; }
+      if (leave < far) far = leave;
+    }
+    return near <= far && near > 0 ? near : Infinity;
+  }
+
+  /* Shading factor, from 0.42 to 1, of the primitive at depth t on the ray (x, y). */
+  function shade(s, p, x, y, t) {
+    let n; /* surface normal · light */
+    if (p.radius) {
+      const along = (p.baoa + t * (p.ba[0] + x * p.ba[1] + y * p.ba[2])) / p.baba;
+      const k = along < 0 ? 0 : along > 1 ? 1 : along;
+      n = (p.oaLight + t * (s.light[0] + x * s.light[1] + y * s.light[2]) - k * p.baLight) / p.radius;
+    } else {
+      hitBox(s, p, x, y);
+      const facing = s.f[boxAxis] + x * s.r[boxAxis] + y * s.u[boxAxis] < 0 ? 1 : -1;
+      n = facing * s.lightWorld[boxAxis];
+    }
+    return 0.42 + 0.58 * Math.min(1, Math.max(0, n));
+  }
+
+  /* ---------- 3D preview: drawing ----------
+     Rays are cast on a grid of half pixels. Outlines are smoothed by averaging the 3 × 3 samples
+     around the pixel center, but only where the part seen changes within 1.5 px (3 samples); anywhere
+     else the pixel keeps the pure shaded color of its part. */
+  let drawn = '';
+  let buffers = null;
+
+  function drawPreview() {
+    if (!canvas.clientWidth) return;
+    const s = getScene();
+    const scale = Math.min(2, Math.max(1, window.devicePixelRatio || 1));
+    const key = `${s.key}|${scale}`;
+    if (key === drawn) return;
+    drawn = key;
+
+    const w = Math.round(s.W * scale), h = Math.round(s.H * scale);
+    if (canvas.width !== w || canvas.height !== h) {
+      canvas.width = w;
+      canvas.height = h;
+    }
+    /* Sample (i, j) is the point ((i - 2)·step, (j - 2)·step). */
+    const step = 1 / (2 * scale);
+    const cols = 2 * w + 5, rows = 2 * h + 5, size = cols * rows;
+    if (!buffers || buffers.size !== size) {
+      buffers = { size, depth: new Float64Array(size), prim: new Int16Array(size),
+        part: new Uint8Array(size), tone: new Float32Array(size) };
+    }
+    const { depth, prim, part, tone } = buffers;
+    depth.fill(Infinity);
+    part.fill(0);
+    tone.fill(1);
+    const rayX = i => ((i - 2) * step - s.W / 2) / s.F;
+    const rayY = j => -((j - 2) * step - s.H / 2) / s.F;
+
+    s.prims.forEach((p, index) => {
+      const [x0, y0, x1, y1] = p.bounds;
+      const i0 = Math.max(0, Math.floor(x0 / step) + 2), i1 = Math.min(cols - 1, Math.ceil(x1 / step) + 2);
+      const j0 = Math.max(0, Math.floor(y0 / step) + 2), j1 = Math.min(rows - 1, Math.ceil(y1 / step) + 2);
+      for (let j = j0; j <= j1; j++) {
+        const y = rayY(j);
+        for (let i = i0, o = j * cols + i0; i <= i1; i++, o++) {
+          const t = hit(s, p, rayX(i), y);
+          if (t < depth[o]) {
+            depth[o] = t;
+            prim[o] = index;
+            part[o] = p.part + 1;
+          }
+        }
+      }
+    });
+    for (let j = 0, o = 0; j < rows; j++) {
+      const y = rayY(j);
+      for (let i = 0; i < cols; i++, o++) {
+        if (part[o]) tone[o] = shade(s, s.prims[prim[o]], rayX(i), y, depth[o]);
+      }
+    }
+
+    const colors = [BACKGROUND, ...s.parts.map(p => [1, 3, 5].map(k => parseInt(p.color.slice(k, k + 2), 16)))];
+    const image = context.createImageData(w, h);
+    const data = image.data;
+    const far = [-3 * cols - 3, -3 * cols, -3 * cols + 3, -3, 3, 3 * cols - 3, 3 * cols, 3 * cols + 3];
+    const near = [-cols - 1, -cols, -cols + 1, -1, 0, 1, cols - 1, cols, cols + 1];
+    for (let j = 0, d = 0; j < h; j++) {
+      for (let i = 0, o = (2 * j + 3) * cols + 3; i < w; i++, o += 2, d += 4) {
+        const own = part[o];
+        let edge = false;
+        for (let k = 0; k < 8 && !edge; k++) edge = part[o + far[k]] !== own;
+        let red = 0, green = 0, blue = 0, count = 0;
+        for (let k = 0; k < 9; k++) {
+          const q = o + near[k];
+          if (!edge && part[q] !== own) continue;
+          const c = colors[part[q]], v = tone[q];
+          red += c[0] * v;
+          green += c[1] * v;
+          blue += c[2] * v;
+          count++;
+        }
+        data[d] = red / count;
+        data[d + 1] = green / count;
+        data[d + 2] = blue / count;
+        data[d + 3] = 255;
+      }
+    }
+    context.putImageData(image, 0, 0);
+  }
+
+  window.bikePreviewState = () => ({
+    yaw: view.yaw, pitch: view.pitch, parts: getScene().parts.map(p => p.name),
+  });
+  window.bikePickAt = (px, py) => {
+    const s = getScene();
+    const x = (px - s.W / 2) / s.F, y = -(py - s.H / 2) / s.F;
+    let best = Infinity, name = null;
+    for (const p of s.prims) {
+      const t = hit(s, p, x, y);
+      if (t < best) {
+        best = t;
+        name = s.parts[p.part].name;
+      }
+    }
+    return name;
+  };
+
+  /* ---------- 3D preview: turning ---------- */
+  function turn(dYaw, dPitch) {
+    /* Rounding removes the floating-point drift of long drags. */
+    const yaw = Math.round((view.yaw + dYaw) * 1e6) / 1e6;
+    view.yaw = ((yaw % 360) + 360) % 360;
+    view.pitch = Math.min(60, Math.max(-20, view.pitch + dPitch));
+    drawPreview();
+  }
+
+  let drag = null;
+  function endDrag() {
+    drag = null;
+    canvas.classList.remove('turning');
+  }
+  canvas.addEventListener('pointerdown', e => {
+    if (e.button !== 0 || !e.isPrimary) return;
+    drag = { id: e.pointerId, x: e.clientX, y: e.clientY };
+    canvas.setPointerCapture(e.pointerId);
+    canvas.classList.add('turning');
+  });
+  canvas.addEventListener('pointermove', e => {
+    if (!drag || e.pointerId !== drag.id) return;
+    if (!(e.buttons & 1)) return endDrag();
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    drag.x = e.clientX;
+    drag.y = e.clientY;
+    turn(0.9 * dx, 0.5 * dy);
+  });
+  for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) canvas.addEventListener(type, endDrag);
+
+  const TURN_KEYS = { ArrowRight: [15, 0], ArrowLeft: [-15, 0], ArrowUp: [0, 5], ArrowDown: [0, -5] };
+  canvas.addEventListener('keydown', e => {
+    if (e.ctrlKey || e.altKey || e.metaKey) return;
+    if (e.key === 'Home') {
+      view.yaw = 0;
+      view.pitch = 10;
+      drawPreview();
+    } else if (TURN_KEYS[e.key]) {
+      turn(...TURN_KEYS[e.key]);
+    } else {
+      return;
+    }
+    e.preventDefault();
+  });
+
+  new ResizeObserver(drawPreview).observe(canvas);
+  window.addEventListener('resize', drawPreview);
+
+  render();
+})();
+</script>
+</body>
+</html>
